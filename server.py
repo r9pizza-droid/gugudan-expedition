@@ -1,6 +1,6 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-import json, os, re, tempfile, webbrowser, threading, socket, secrets, hmac, base64, hashlib, getpass
+import json, os, re, tempfile, webbrowser, threading, socket, secrets, hmac, base64, hashlib, getpass, mimetypes
 from urllib.parse import urlsplit
 import sys
 from datetime import datetime
@@ -120,11 +120,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.auth(): return
         try:
-            if self.path=='/': return self.reply(200,(ROOT/'gugudan.html').read_bytes(),'text/html; charset=utf-8')
-            if self.path=='/api/data':
+            path=urlsplit(self.path).path
+            if path=='/': return self.reply(200,(ROOT/'gugudan.html').read_bytes(),'text/html; charset=utf-8')
+            if path.startswith('/assets/'):
+                assets=(ROOT/'assets').resolve(); target=(ROOT/path.lstrip('/')).resolve()
+                if assets not in target.parents or not target.is_file(): return self.reply(404,b'{}')
+                typ=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
+                return self.reply(200,target.read_bytes(),typ)
+            if path=='/api/data':
                 raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
-            if self.path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local()}).encode())
-            if self.path=='/connect.svg':
+            if path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local()}).encode())
+            if path=='/connect.svg':
                 import io
                 out=io.BytesIO(); qrcode.make(self.server.lan_url,image_factory=SvgPathImage).save(out); return self.reply(200,out.getvalue(),'image/svg+xml')
             self.reply(404,b'{}')
@@ -167,7 +173,7 @@ if __name__=='__main__':
         password=secrets.token_urlsafe(12)
         server.record=store_password(password)
         message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
-    print(f'구구단 원정대 V32\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
+    print(f'구구단 원정대 V34\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
     threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass
