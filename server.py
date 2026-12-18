@@ -25,7 +25,7 @@ def valid(v):
         if not isinstance(s,dict): return False
         if 'practice' in s and not valid_practice(s['practice']): return False
         p=s.get('passed')
-        if not isinstance(p,list) or not all(type(d) is int and 1<=d<=23 for d in p) or len(set(p))!=len(p) or not counts(s.get('wrong')) or not counts(s.get('finalWrong',{})) or type(s.get('crown')) is not bool: return False
+        if not isinstance(p,list) or not all(type(d) is int and 1<=d<=23 for d in p) or len(set(p))!=len(p) or not counts(s.get('wrong')) or not counts(s.get('finalWrong',{})) or type(s.get('crown')) is not bool or ('character' in s and s['character'] not in ('boy','girl')): return False
     return True
 def atomic(path,raw):
     fd,tmp=tempfile.mkstemp(dir=path.parent)
@@ -173,7 +173,7 @@ if __name__=='__main__':
         password=secrets.token_urlsafe(12)
         server.record=store_password(password)
         message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
-    print(f'구구단 원정대 V34\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
+    print(f'구구단 원정대 V36\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
     threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass
