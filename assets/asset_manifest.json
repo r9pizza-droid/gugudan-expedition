@@ -1,5 +1,5 @@
 {
-  "version": "V36",
+  "version": "V37",
   "map": {
     "file": "assets/maps/school_map.png",
     "checkpointLayout": "assets/maps/checkpoint_coordinates.json",
