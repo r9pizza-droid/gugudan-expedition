@@ -1,0 +1,15 @@
+
+# 학생 개인정보 및 비밀번호
+gugudan_data*.json
+gugudan_auth.json
+gugudan_backup*.json
+backups/
+data/
+
+# 압축 및 임시 파일
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
