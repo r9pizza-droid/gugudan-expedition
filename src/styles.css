@@ -119,6 +119,9 @@ body:not([data-view=days]) .learning-view-switch{display:none}
   image-rendering:auto;
   overflow:hidden;
 }
+/* Wait for the matching sprite sheet before exposing its lettering. */
+.map-character[data-sheet="movement"]:not([data-movement-ready]) .sprite-wordmark,
+.map-character[data-sheet="idle"]:not([data-idle-ready]) .sprite-wordmark{visibility:hidden}
 .map-character .sprite-wordmark text{
   font-family:Arial,Helvetica,sans-serif;
   font-weight:900;
@@ -1325,3 +1328,45 @@ body[data-learning-view=map] #outfitDialog button.primary{
   #outfitDialog .outfit-gender label{padding:4px}
   body[data-learning-view=map] #outfitDialog{padding:8px}
 }
+
+/* Teacher student management is a separate route from the learning list. */
+#studentManagement{display:none}
+body[data-view=students][data-learning-view=list]:not(.testing):not(.dashboard-home) #studentManagement{display:block}
+body[data-view=students][data-learning-view=list]:not(.testing) :is(.page-intro,.student-panel,#home,#result){display:none!important}
+body[data-learning-view=list] .student-panel>.row{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-learning-view=list] .student-panel #add,
+body[data-learning-view=list] .student-panel label:has(#characterSettings){display:none}
+.student-management-tab{display:none!important}
+.student-management-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.student-management-heading h2{font-size:1.75rem;margin:0}
+.student-management-heading p{margin-top:4px}
+.managed-students{display:grid;gap:8px}
+.managed-student{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
+.managed-student-select{display:flex;align-items:center;gap:16px;flex:1;min-width:0;padding:8px;border-color:transparent;background:transparent;text-align:left}
+.managed-student-select[aria-current=true]{border-color:var(--accent);background:var(--soft)}
+.managed-avatar{width:48px;height:56px;display:grid;place-items:center;flex:none}
+.managed-avatar .map-character{--char-scale:.9}
+.managed-student-info{display:grid;gap:4px;min-width:0}
+.managed-student-info strong{overflow-wrap:anywhere}
+.managed-student-info small{font-weight:500;color:var(--muted);line-height:1.5}
+.managed-student-actions{display:flex;gap:8px;flex:none}
+.managed-student-actions button{min-height:48px;min-width:96px;padding:8px}
+#bulkOutfitTools{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+#bulkOutfitTools button{width:100%;min-height:48px}
+#bulkOutfitTools p{text-align:center;margin:0}
+@media screen and (min-width:1024px) and (hover:hover), screen and (min-width:1024px) and (pointer:fine){
+  body[data-view=students][data-learning-view=list] .view-tabs{display:none}
+}
+@media screen and (max-width:1023px), screen and (pointer:coarse) and (hover:none){
+  body[data-learning-view=list] .view-tabs .student-management-tab{display:flex!important}
+  .view-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media screen and (max-width:760px){
+  body[data-learning-view=list] .student-panel>.row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-learning-view=list] .student-panel>.row label:nth-child(3){grid-column:auto}
+  .view-tabs button{padding:8px 2px;gap:4px}
+  .managed-student{flex-direction:column;align-items:stretch;gap:8px}
+  .managed-student-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .managed-student-actions button{min-width:0}
+}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .student-panel>.row{grid-template-columns:1fr}
