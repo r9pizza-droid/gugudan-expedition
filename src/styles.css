@@ -1228,3 +1228,84 @@ body[data-learning-view="map"] #result .result-actions button{
 :root[data-text-scale="200"] body[data-learning-view="map"] #result .result-actions{
   grid-template-columns:1fr;
 }
+
+/* Student character and outfit selection */
+#characterSettings,#settingsOutfitButton{
+  min-height:48px;
+  width:100%;
+  white-space:normal;
+  font-size:.875rem;
+}
+#settingsOutfitButton{margin:8px 0}
+#outfitDialog{
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--paper);
+  color:var(--ink);
+  width:min(480px,calc(100% - 32px));
+  max-height:calc(100dvh - 32px);
+  padding:24px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 16px 64px #17243733;
+}
+#outfitDialog::backdrop{background:#17243780}
+#outfitDialog form{display:grid;gap:16px}
+#outfitDialog fieldset{min-width:0;margin:0;padding:0;border:0}
+#outfitDialog legend{font-weight:700;margin-bottom:8px}
+#outfitDialog .outfit-gender-options,#outfitChoices,#outfitDialog .outfit-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#outfitDialog .outfit-gender label{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  border:1px solid var(--control-line);border-radius:8px;padding:8px;font-weight:650;cursor:pointer;
+}
+#outfitDialog input[type=radio]{
+  position:absolute;z-index:1;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;padding:0;cursor:pointer;
+}
+#outfitDialog .outfit-gender label:has(input:checked){
+  border-color:var(--accent);background:var(--soft);color:var(--accent);
+}
+#outfitDialog label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+#outfitDialog .outfit-choice{
+  position:relative;display:grid;justify-items:center;gap:8px;min-width:0;
+  min-height:136px;padding:16px 8px 8px;border:2px solid var(--line);border-radius:12px;
+  background:var(--subtle);cursor:pointer;text-align:center;
+}
+#outfitDialog .outfit-choice:has(input:checked){border-color:var(--accent);background:var(--soft)}
+#outfitDialog .outfit-choice:has(input:disabled){opacity:.6;cursor:default}
+#outfitDialog .outfit-preview{display:grid;place-items:center;min-height:96px}
+#outfitDialog .outfit-preview .map-character{--char-scale:1.8}
+#outfitDialog .outfit-check{position:absolute;right:8px;top:8px;color:var(--success);font-weight:900;visibility:hidden}
+#outfitDialog .outfit-choice:has(input:checked) .outfit-check{visibility:visible}
+#outfitStatus:empty{display:none}
+#outfitStatus{color:var(--danger);font-size:.875rem}
+.dashboard-avatar .map-character{--char-scale:.72}
+body[data-learning-view=map] #outfitDialog{
+  border:16px solid transparent;
+  border-radius:0;
+  border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  background:transparent;
+  color:#292016;
+}
+body[data-learning-view=map] #outfitDialog :is(h2,p,legend,label,strong){color:#292016}
+body[data-learning-view=map] #outfitDialog .outfit-choice,
+body[data-learning-view=map] #outfitDialog .outfit-gender label,
+body[data-learning-view=map] #outfitDialog button{
+  border:10px solid transparent;border-radius:0;
+  border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  background:transparent;color:#292016;image-rendering:pixelated;
+}
+body[data-learning-view=map] #outfitDialog .outfit-choice:has(input:checked),
+body[data-learning-view=map] #outfitDialog .outfit-gender label:has(input:checked),
+body[data-learning-view=map] #outfitDialog button.primary{
+  border-image-source:url("../assets/ui/button_selected.png");
+}
+@media(max-width:520px){
+  #outfitDialog{padding:16px}
+  #outfitDialog .outfit-preview .map-character{--char-scale:1.6}
+  #outfitDialog .outfit-gender label{padding:4px}
+  body[data-learning-view=map] #outfitDialog{padding:8px}
+}

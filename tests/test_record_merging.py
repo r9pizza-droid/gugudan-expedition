@@ -1,7 +1,7 @@
 import copy
 import unittest
 from unittest.mock import patch
-from server import DEFAULT, merge_document, public_data
+from server import DEFAULT, merge_document, public_data, valid
 from api.cloud import CloudRecords, AuthenticationError, authenticate
 
 
@@ -22,6 +22,30 @@ class RecordMergeTests(unittest.TestCase):
         self.assertEqual(second['students']['학생 1']['passed'], [1, 2])
         self.assertEqual(second['students']['학생 1']['wrong'], {})
         self.assertIs(merge_document(payload(self.base, b, 'b'), second), second)
+
+    def test_outfit_legacy_compatibility_and_validation(self):
+        record = self.base['students']['학생 1']
+        record.pop('outfitId', None)
+        self.assertTrue(valid(self.base))
+        for outfit in ('default', 'school'):
+            record['outfitId'] = outfit
+            self.assertTrue(valid(self.base))
+        record['outfitId'] = 'unknown'
+        self.assertFalse(valid(self.base))
+
+    def test_outfit_change_merges_with_other_student_progress(self):
+        base = copy.deepcopy(self.base)
+        base['students']['가상 학생 B'] = copy.deepcopy(base['students']['학생 1'])
+        desired, current = copy.deepcopy(base), copy.deepcopy(base)
+        desired['students']['학생 1']['outfitId'] = 'school'
+        current['students']['학생 1']['passed'] = [1]
+        current['students']['학생 1']['wrong'] = {'2,3': 1}
+        current['students']['가상 학생 B']['outfitId'] = 'default'
+        result = merge_document(payload(base, desired, 'e'), current)
+        self.assertEqual(result['students']['학생 1']['outfitId'], 'school')
+        self.assertEqual(result['students']['학생 1']['passed'], [1])
+        self.assertEqual(result['students']['학생 1']['wrong'], {'2,3': 1})
+        self.assertEqual(result['students']['가상 학생 B']['outfitId'], 'default')
 
     def test_removal_keeps_other_records(self):
         base = copy.deepcopy(self.base)

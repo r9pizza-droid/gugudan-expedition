@@ -1,0 +1,58 @@
+[
+  {
+    "id": "default",
+    "name": "기본 의상",
+    "available": true,
+    "unlockCondition": null,
+    "movementManifest": "/assets/characters/default/sprite_manifest.json",
+    "idleManifest": "/assets/characters/default/idle_manifest.json",
+    "characters": {
+      "boy": {
+        "movement": "/assets/characters/default/boy_sprites.png",
+        "idle": "/assets/characters/default/boy_idle_sprites.png",
+        "preview": {
+          "image": "/assets/characters/default/boy_sprites.png",
+          "action": "walk_front",
+          "frame": 1
+        }
+      },
+      "girl": {
+        "movement": "/assets/characters/default/girl_sprites.png",
+        "idle": "/assets/characters/default/girl_idle_sprites.png",
+        "preview": {
+          "image": "/assets/characters/default/girl_sprites.png",
+          "action": "walk_front",
+          "frame": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "school",
+    "name": "학교 의상",
+    "available": true,
+    "unlockCondition": null,
+    "movementManifest": "/assets/characters/school/sprite_manifest.json",
+    "idleManifest": "/assets/characters/school/idle_manifest.json",
+    "characters": {
+      "boy": {
+        "movement": "/assets/characters/school/boy_sprites.png",
+        "idle": "/assets/characters/school/boy_idle_sprites.png",
+        "preview": {
+          "image": "/assets/characters/school/boy_sprites.png",
+          "action": "walk_front",
+          "frame": 1
+        }
+      },
+      "girl": {
+        "movement": "/assets/characters/school/girl_sprites.png",
+        "idle": "/assets/characters/school/girl_idle_sprites.png",
+        "preview": {
+          "image": "/assets/characters/school/girl_sprites.png",
+          "action": "walk_front",
+          "frame": 1
+        }
+      }
+    }
+  }
+]

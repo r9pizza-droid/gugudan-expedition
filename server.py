@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'gugudan_data.json'
 BACKUP=ROOT/'gugudan_data.previous.json'
 AUTH=ROOT/'gugudan_auth.json'
-DEFAULT={'students':{'학생 1':{'passed':[],'wrong':{},'finalWrong':{},'crown':False}},'active':'학생 1'}
+DEFAULT={'students':{'학생 1':{'passed':[],'wrong':{},'finalWrong':{},'crown':False,'outfitId':'default'}},'active':'학생 1'}
 def counts(v):
     return isinstance(v,dict) and all(re.fullmatch(r'[2-9],[1-9]',k) and type(n) is int and 0<n<=9007199254740991 for k,n in v.items())
 def valid_practice(p):
@@ -24,6 +24,7 @@ def valid(v):
     for s in v['students'].values():
         if not isinstance(s,dict): return False
         if 'practice' in s and not valid_practice(s['practice']): return False
+        if 'outfitId' in s and s['outfitId'] not in ('default','school'): return False
         p=s.get('passed')
         if not isinstance(p,list) or not all(type(d) is int and 1<=d<=23 for d in p) or len(set(p))!=len(p) or not counts(s.get('wrong')) or not counts(s.get('finalWrong',{})) or type(s.get('crown')) is not bool or ('character' in s and s['character'] not in ('boy','girl')): return False
     return True

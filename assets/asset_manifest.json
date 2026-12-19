@@ -402,7 +402,8 @@
   "characters": {
     "boy": "assets/characters/student_sprite_assets/boy_sprites.png",
     "girl": "assets/characters/student_sprite_assets/girl_sprites.png",
-    "manifest": "assets/characters/student_sprite_assets/sprite_manifest.json"
+    "manifest": "assets/characters/student_sprite_assets/sprite_manifest.json",
+    "outfits": "assets/characters/outfits.json"
   },
   "notes": [
     "Pixel-art style high-resolution PNG; use image-rendering: pixelated for scaled character/checkpoint graphics after visual check.",
