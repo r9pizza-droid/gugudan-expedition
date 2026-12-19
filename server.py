@@ -3,6 +3,9 @@ from pathlib import Path
 import json, os, re, tempfile, webbrowser, threading, socket, secrets, hmac, base64, hashlib, getpass, mimetypes
 from urllib.parse import urlsplit
 import sys
+import time
+import io
+from http.cookies import SimpleCookie, CookieError
 from datetime import datetime
 from copy import deepcopy
 sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
@@ -12,6 +15,10 @@ ROOT=Path(__file__).resolve().parent
 DATA=ROOT/'gugudan_data.json'
 BACKUP=ROOT/'gugudan_data.previous.json'
 AUTH=ROOT/'gugudan_auth.json'
+DEVICES=ROOT/'gugudan_auth_devices.json'
+PAIR_TTL=120
+DEVICE_TTL=365*24*60*60
+DEVICE_COOKIE='gugudan_device'
 DEFAULT={'students':{'학생 1':{'passed':[],'wrong':{},'finalWrong':{},'crown':False,'outfitId':'default'}},'active':'학생 1'}
 def counts(v):
     return isinstance(v,dict) and all(re.fullmatch(r'[2-9],[1-9]',k) and type(n) is int and 0<n<=9007199254740991 for k,n in v.items())
@@ -107,9 +114,50 @@ def read_data():
     raw=DATA.read_bytes(); v=json.loads(raw)
     if not valid(v): raise ValueError('Invalid data file')
     return raw
+def token_digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+class DeviceRegistry:
+    def __init__(self, path):
+        self.path=path
+        self.devices=json.loads(path.read_text()) if path.exists() else {}
+        self.pending=None
+
+    def active(self):
+        return {key:expiry for key,expiry in self.devices.items() if expiry>time.time()}
+
+    def issue(self):
+        token=secrets.token_urlsafe(32)
+        self.pending=(token_digest(token),time.monotonic()+PAIR_TTL)
+        return token
+
+    def redeem(self, token):
+        if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}',token) or not self.pending:
+            return None
+        digest,expiry=self.pending
+        if expiry<=time.monotonic() or not hmac.compare_digest(digest,token_digest(token)):
+            return None
+        device=secrets.token_urlsafe(32)
+        updated={**self.active(),token_digest(device):int(time.time())+DEVICE_TTL}
+        atomic(self.path,json.dumps(updated).encode())
+        self.devices=updated
+        self.pending=None
+        return device
+
+    def authorized(self, token):
+        return bool(token and re.fullmatch(r'[A-Za-z0-9_-]{43}',token) and self.devices.get(token_digest(token),0)>time.time())
+
+    def revoke(self):
+        atomic(self.path,b'{}')
+        self.devices={}
+        self.pending=None
+
 class Handler(BaseHTTPRequestHandler):
-    def reply(self,status,raw,typ='application/json'):
-        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def reply(self,status,raw,typ='application/json',cookie=None):
+        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(raw)))
+        self.send_header('Referrer-Policy','no-referrer')
+        if cookie: self.send_header('Set-Cookie',cookie)
+        self.end_headers(); self.wfile.write(raw)
     def allowed(self):
         return self.headers.get('Host') in self.server.hosts
     def local(self):
@@ -117,6 +165,11 @@ class Handler(BaseHTTPRequestHandler):
     def auth(self):
         if not self.allowed(): self.reply(403,b'{}'); return False
         if self.local(): return True
+        try:
+            cookie=SimpleCookie(self.headers.get('Cookie',''))
+            device=cookie.get(DEVICE_COOKIE)
+            if device and self.server.devices.authorized(device.value): return True
+        except CookieError: pass
         try:
             scheme,encoded=self.headers.get('Authorization','').split(' ',1)
             user,password=base64.b64decode(encoded,validate=True).decode().split(':',1)
@@ -126,9 +179,12 @@ class Handler(BaseHTTPRequestHandler):
     def revision(self,raw): return hashlib.sha256(raw).hexdigest()
 
     def do_GET(self):
+        path=urlsplit(self.path).path
+        if path=='/pair':
+            if not self.allowed(): return self.reply(403,b'{}')
+            return self.reply(200,(ROOT/'pair.html').read_bytes(),'text/html; charset=utf-8')
         if not self.auth(): return
         try:
-            path=urlsplit(self.path).path
             if path in ('/','/index.html'):
                 built=ROOT/'dist'/'index.html'
                 page=built if built.is_file() else ROOT/'gugudan.html'
@@ -142,13 +198,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,target.read_bytes(),typ)
             if path=='/api/data':
                 raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
-            if path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local()}).encode())
+            if path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local(),'canPair':self.local(),'registeredDevices':len(self.server.devices.active()) if self.local() else None}).encode())
             if path=='/connect.svg':
-                import io
                 out=io.BytesIO(); qrcode.make(self.server.lan_url,image_factory=SvgPathImage).save(out); return self.reply(200,out.getvalue(),'image/svg+xml')
             self.reply(404,b'{}')
         except Exception as e: print(e); self.reply(500,b'{}')
+    def pairing_request(self):
+        if not self.allowed() or self.headers.get('Origin')!='http://'+self.headers.get('Host','') or self.headers.get('Content-Type')!='application/json':
+            return self.reply(403,b'{}')
+        if self.path!='/api/pair' and not self.local(): return self.reply(403,b'{}')
+        try:
+            size=int(self.headers.get('Content-Length','0'))
+            if not 0<size<=1024: return self.reply(400,b'{}')
+            payload=json.loads(self.rfile.read(size))
+            if not isinstance(payload,dict): return self.reply(400,b'{}')
+            if self.path=='/api/pair':
+                device=self.server.devices.redeem(payload.get('token'))
+                if not device: return self.reply(403,b'{}')
+                cookie=f'{DEVICE_COOKIE}={device}; Max-Age={DEVICE_TTL}; Path=/; HttpOnly; SameSite=Lax'
+                return self.reply(200,b'{"ok":true}',cookie=cookie)
+            if self.path=='/api/devices/revoke':
+                self.server.devices.revoke()
+                return self.reply(200,b'{"ok":true}')
+            token=self.server.devices.issue()
+            out=io.BytesIO()
+            qrcode.make(self.server.lan_url+'pair#'+token,image_factory=SvgPathImage).save(out)
+            return self.reply(200,out.getvalue(),'image/svg+xml')
+        except (ValueError,TypeError): return self.reply(400,b'{}')
+        except OSError: return self.reply(500,b'{}')
+
     def do_POST(self):
+        if self.path in ('/api/pair','/api/pairing','/api/devices/revoke'):
+            return self.pairing_request()
         if not self.auth(): return
         if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')) or self.headers.get('Content-Type')!='application/json' or self.path not in ('/api/data','/api/password','/api/changes'): return self.reply(403,b'{}')
         try:
@@ -179,6 +260,7 @@ if __name__=='__main__':
     server=HTTPServer(('0.0.0.0',8765),Handler)
     server.hosts={f'{h}:8765' for h in ('127.0.0.1','localhost',ip)}
     server.lan_url=f'http://{ip}:8765/'
+    server.devices=DeviceRegistry(DEVICES)
     if AUTH.exists():
         server.record=json.loads(AUTH.read_text())
         message='기존 비밀번호 유지 (컴퓨터 웹앱에서 변경 가능)'
@@ -186,7 +268,7 @@ if __name__=='__main__':
         password=secrets.token_urlsafe(12)
         server.record=store_password(password)
         message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
-    print(f'구구단 원정대 V37\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
+    print(f'구구단 원정대 V37\n아이폰 주소: {server.lan_url}\n컴퓨터의 기기 연결 메뉴에서 QR코드를 발급하세요.\n기존 비밀번호 접속 사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
     if not os.environ.get('GUGUDAN_NO_BROWSER'): threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass

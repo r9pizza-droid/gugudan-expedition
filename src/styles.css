@@ -243,7 +243,13 @@ body.practice #level{background:var(--success-bg);color:var(--success)}
 #passwordForm{margin:var(--space-2) 0}
 #passwordForm p,#passwordForm button{margin-top:var(--space-1)}
 #connectPanel input{width:100%;min-width:0}
-#lanQR{display:block;margin:var(--space-2) auto;width:176px;height:176px}
+#lanQR,#pairQR{display:block;margin:var(--space-2) auto;width:176px;height:176px}
+#lanQR[hidden],#pairQR[hidden],#pairControls[hidden],#legacyConnect[hidden]{display:none!important}
+#pairQR{background:white}
+#pairControls{display:grid;gap:8px;margin:16px 0;line-height:1.5}
+.pair-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pair-actions button{min-height:48px;white-space:normal}
+#legacyConnect summary{min-height:48px;cursor:pointer;padding:8px 0}
 #lanAddress{overflow-wrap:anywhere}
 body:has(#connectPanel[open]){overflow:hidden}
 @media screen and (max-width:900px){

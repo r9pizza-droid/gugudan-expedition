@@ -55,7 +55,65 @@ async function pollRemote(){
 }
 setInterval(pollRemote,1500);
 $('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();else refreshRemote();if(diskReady)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'))};
-apiFetch('/api/connect').then(r=>r.json()).then(async r=>{$('lanAddress').textContent=r.url;$('lanAddress').href=r.url;if(cloudMode){const qr=await apiFetch('/connect.svg');if(qr.ok)$('lanQR').src=URL.createObjectURL(await qr.blob())}else $('lanQR').src='/connect.svg';$('passwordForm').hidden=!r.canChangePassword}).catch(()=>{});$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value,status=$('passwordStatus');if(!/^(?:[0-9]{4}|[!-~]{8,64})$/.test(p)){status.textContent='공백 없이 숫자 4자리 또는 영문·숫자·기호 8~64자를 입력하세요.';return}if(p!==c){status.textContent='비밀번호가 일치하지 않습니다.';return}try{const r=await apiFetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});if(!r.ok)throw Error();e.target.reset();status.textContent='비밀번호 변경 완료. 아이폰에서 새 비밀번호로 로그인하세요.'}catch{status.textContent='변경 실패. 컴퓨터에서 접속 중인지 확인하세요.'}});window.addEventListener('online',save);window.addEventListener('focus',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(!diskReady||JSON.stringify(data)!==lastSaved))save()});$('exportData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='gugudan_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+let pairingUrl='',pairingTimer,devicePoll;
+const pairRequest=path=>apiFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+function clearPairQR(){
+ clearTimeout(pairingTimer);
+ if(pairingUrl)URL.revokeObjectURL(pairingUrl);
+ pairingUrl='';$('pairQR').hidden=true;$('pairQR').removeAttribute('src');
+}
+async function refreshDeviceCount(){
+ const response=await apiFetch('/api/connect');
+ if(!response.ok)throw Error();
+ const info=await response.json();
+ $('deviceCount').textContent=`등록된 기기 ${info.registeredDevices}대`;
+ $('revokeDevices').disabled=!info.registeredDevices;
+ return info;
+}
+async function issuePairQR(){
+ clearPairQR();$('refreshPair').disabled=true;$('pairStatus').textContent='QR코드 발급 중…';
+ try{
+  const response=await pairRequest('/api/pairing');
+  if(!response.ok)throw Error();
+  const blob=await response.blob();
+  if(!$('connectPanel').open)return;
+  pairingUrl=URL.createObjectURL(blob);$('pairQR').src=pairingUrl;$('pairQR').hidden=false;
+  $('pairStatus').textContent='2분 동안 유효하며 한 번만 사용할 수 있습니다.';
+  pairingTimer=setTimeout(()=>{clearPairQR();$('pairStatus').textContent='유효 시간이 지났습니다. 새 QR코드를 발급하세요.'},120000);
+ }catch{$('pairStatus').textContent='QR코드 발급 실패. 컴퓨터의 연결 상태를 확인하세요.'}
+ finally{$('refreshPair').disabled=false}
+}
+async function openDeviceConnection(){
+ try{
+  const response=await apiFetch('/api/connect');
+  if(!response.ok)throw Error();
+  const info=await response.json();
+  if(!$('connectPanel').open)return;
+  $('lanAddress').textContent=info.url;$('lanAddress').href=info.url;
+  $('passwordForm').hidden=!info.canChangePassword;$('legacyConnect').hidden=!info.canChangePassword;
+  $('pairControls').hidden=!info.canPair;
+  if(info.canPair){
+   $('lanQR').hidden=true;
+   await refreshDeviceCount();
+   await issuePairQR();
+   if($('connectPanel').open)devicePoll=setInterval(()=>refreshDeviceCount().catch(()=>{}),3000);
+  }else if(cloudMode){
+   const qr=await apiFetch('/connect.svg');
+   if(qr.ok){$('lanQR').src=URL.createObjectURL(await qr.blob());$('lanQR').hidden=false}
+  }else $('connectHelp').textContent='새 기기 등록은 컴퓨터의 기기 연결 메뉴에서 할 수 있습니다.';
+ }catch{$('connectHelp').textContent='기기 연결 정보를 불러오지 못했습니다.'}
+}
+$('refreshPair').onclick=issuePairQR;
+$('revokeDevices').onclick=async()=>{
+ if(!confirm('등록된 모든 기기의 자동 로그인을 해제할까요?'))return;
+ try{
+  const response=await pairRequest('/api/devices/revoke');
+  if(!response.ok)throw Error();
+  clearPairQR();await refreshDeviceCount();$('pairStatus').textContent='등록 기기를 모두 해제했습니다. 새 QR코드를 발급할 수 있습니다.';
+ }catch{$('pairStatus').textContent='등록 해제에 실패했습니다.'}
+};
+$('connectPanel').addEventListener('close',()=>{clearPairQR();clearInterval(devicePoll);if(cloudMode&&$('lanQR').src.startsWith('blob:'))URL.revokeObjectURL($('lanQR').src)});
+$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value,status=$('passwordStatus');if(!/^(?:[0-9]{4}|[!-~]{8,64})$/.test(p)){status.textContent='공백 없이 숫자 4자리 또는 영문·숫자·기호 8~64자를 입력하세요.';return}if(p!==c){status.textContent='비밀번호가 일치하지 않습니다.';return}try{const r=await apiFetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});if(!r.ok)throw Error();e.target.reset();status.textContent='비밀번호 변경 완료. 아이폰에서 새 비밀번호로 로그인하세요.'}catch{status.textContent='변경 실패. 컴퓨터에서 접속 중인지 확인하세요.'}});window.addEventListener('online',save);window.addEventListener('focus',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(!diskReady||JSON.stringify(data)!==lastSaved))save()});$('exportData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='gugudan_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('importData').onclick=()=>{if(!run)$('importFile').click()};$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f||run)return;try{const v=JSON.parse(await f.text());delete v._applied;if(!validData(v))throw Error('잘못된 저장파일');if(run||!confirm('현재 모든 학생 기록을 이 백업으로 교체할까요?'))return;data=v;save();$('result').hidden=true;render()}catch(e){alert('백업을 불러올 수 없습니다: '+e.message)}};
 window.addEventListener('beforeunload',e=>{if(queue.length||JSON.stringify(data)!==lastQueued){e.preventDefault();e.returnValue=''}});
 function readPreference(name, allowed, fallback){
@@ -625,7 +683,7 @@ if(document.body.dataset.learningView==='map'){
  retry.onclick=()=>r.mode==='bubble'?start(r.d,'bubble'):prepare(r.d);result.append(retry);
 }$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;$('result').hidden=true;render()};$('add').onclick=()=>{let n=prompt('학생 이름')?.trim();if(!n)return;if(Object.hasOwn(data.students,n)){alert('이미 있는 이름입니다.');return}Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;$('result').hidden=true;render()};render();
 ;
-(()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open)panel.showModal();});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();document.getElementById('connectShortcut').focus();});})();
+(()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();document.getElementById('connectShortcut').focus();});})();
 ;
 (()=>{const root=document.documentElement,appearance=document.getElementById('appearance'),scale=document.getElementById('textScale'),displayTools=document.getElementById('displayTools');const mapSetting=document.createElement('label');mapSetting.className='map-setting';mapSetting.htmlFor='mapEnabled';mapSetting.innerHTML='<span>모험 맵 사용<small>학습 목록과 23개 체크포인트 맵을 전환합니다.</small></span><span class="switch-control"><input id="mapEnabled" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span></span>';displayTools.insertBefore(mapSetting,displayTools.lastElementChild);const mapEnabled=mapSetting.querySelector('input'),viewSwitch=document.createElement('div');viewSwitch.id='learningViewSwitch';viewSwitch.className='learning-view-switch';viewSwitch.setAttribute('role','group');viewSwitch.setAttribute('aria-label','학습 화면 선택');viewSwitch.innerHTML='<button id="listView" type="button">목록 보기</button><button id="mapView" type="button">모험 맵 보기</button>';document.querySelector('.view-tabs').before(viewSwitch);const listView=viewSwitch.firstElementChild,mapView=viewSwitch.lastElementChild;
 const values={appearance:['auto','light','dark'],textScale:['100','112','125','150','200'],mapEnabled:['off','on'],learningView:['list','map']};
