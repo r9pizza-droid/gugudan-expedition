@@ -113,6 +113,22 @@ body:not([data-view=days]) .learning-view-switch{display:none}
 .map-party{position:absolute;left:var(--map-x);top:var(--map-y);display:flex;align-items:flex-end;transform:translate(-50%,-91%);z-index:3;pointer-events:none;filter:drop-shadow(0 2px 0 #17243770)}
 .map-character{position:relative;display:block;width:calc(48px * var(--char-scale,2));height:calc(56px * var(--char-scale,2));overflow:hidden;image-rendering:pixelated;image-rendering:crisp-edges}
 .map-character img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.map-character .sprite-wordmark{
+  position:absolute;
+  pointer-events:none;
+  image-rendering:auto;
+  overflow:hidden;
+}
+.map-character .sprite-wordmark text{
+  font-family:Arial,Helvetica,sans-serif;
+  font-weight:900;
+  fill:#fff;
+  stroke:#fff;
+  stroke-width:.15;
+  paint-order:stroke fill;
+  text-rendering:geometricPrecision;
+}
+
 .map-rewards{position:absolute;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:4px;z-index:3;padding:4px;border-radius:8px;background:#17243799;pointer-events:none}
 .map-rewards img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
 .reward-celebration{position:absolute;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;gap:8px;background:#10251d99;color:#fff;text-align:center;pointer-events:none}
@@ -1277,7 +1293,7 @@ body[data-learning-view="map"] #result .result-actions button{
 #outfitDialog .outfit-choice:has(input:checked){border-color:var(--accent);background:var(--soft)}
 #outfitDialog .outfit-choice:has(input:disabled){opacity:.6;cursor:default}
 #outfitDialog .outfit-preview{display:grid;place-items:center;min-height:96px}
-#outfitDialog .outfit-preview .map-character{--char-scale:1.8}
+#outfitDialog .outfit-preview .map-character{--char-scale:2}
 #outfitDialog .outfit-check{position:absolute;right:8px;top:8px;color:var(--success);font-weight:900;visibility:hidden}
 #outfitDialog .outfit-choice:has(input:checked) .outfit-check{visibility:visible}
 #outfitStatus:empty{display:none}
@@ -1305,7 +1321,7 @@ body[data-learning-view=map] #outfitDialog button.primary{
 }
 @media(max-width:520px){
   #outfitDialog{padding:16px}
-  #outfitDialog .outfit-preview .map-character{--char-scale:1.6}
+  #outfitDialog .outfit-preview .map-character{--char-scale:1.8}
   #outfitDialog .outfit-gender label{padding:4px}
   body[data-learning-view=map] #outfitDialog{padding:8px}
 }

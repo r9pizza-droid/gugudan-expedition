@@ -63,6 +63,42 @@ class OutfitAssetTests(unittest.TestCase):
                         total += 1
             self.assertEqual(total, 160, outfit['id'])
 
+    def test_school_wordmark_is_inside_visible_shirt_frames(self):
+        root = ROOT / 'assets/characters'
+        outfits = read_manifest(root / 'outfits.json')
+        self.assertEqual(outfits[1]['wordmark'], ['GRACE', 'SAEMMUL'])
+        total = 0
+        for outfit in outfits:
+            for variant, manifest_key in [('movement', 'movementManifest'), ('idle', 'idleManifest')]:
+                manifest = read_manifest(asset_path(outfit[manifest_key]))
+                for character in manifest['characters'].values():
+                    for action, animation in character['animations'].items():
+                        frames = animation if variant == 'movement' else animation['frames']
+                        for frame in frames:
+                            lines = frame.get('wordmark')
+                            exposed = outfit['id'] == 'school' and (
+                                (variant == 'movement' and action in ('walk_front', 'run_front', 'jump', 'celebrate', 'idle_front'))
+                                or (variant == 'idle' and (action in ('walk_in_place', 'look_around', 'blink_stand', 'stretch')
+                                    or (action == 'read_book' and frame['index'] in (0, 1))))
+                            )
+                            self.assertEqual(bool(lines), exposed)
+                            if not lines:
+                                continue
+                            self.assertEqual(len(lines), 2)
+                            bounds = frame['visibleBounds']
+                            x = bounds['x'] + (frame['x'] if variant == 'idle' else 0)
+                            y = bounds['y'] + (frame['y'] if variant == 'idle' else 0)
+                            for line in lines:
+                                self.assertGreater(line['width'], 0)
+                                self.assertGreater(line['height'], 0)
+                                self.assertLessEqual(x, line['x'])
+                                self.assertLessEqual(y, line['y'])
+                                self.assertLessEqual(line['x'] + line['width'], x + bounds['width'])
+                                self.assertLessEqual(line['y'] + line['height'], y + bounds['height'])
+                                self.assertRegex(line['fill'], r'^#[0-9a-f]{6}$')
+                            total += 1
+        self.assertEqual(total, 76)
+
     def test_school_animation_sequences_match_default(self):
         root = ROOT / 'assets/characters'
         default_movement = read_manifest(root / 'default/sprite_manifest.json')

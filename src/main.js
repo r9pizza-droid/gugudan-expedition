@@ -283,6 +283,42 @@ function createAnimatedStudent(record,enableIdle=false,preview=false){
  function clipImage(image,x,y,width,height,sheetWidth,sheetHeight){
   image.style.clipPath=`inset(${100*y/sheetHeight}% ${100*(sheetWidth-x-width)/sheetWidth}% ${100*(sheetHeight-y-height)/sheetHeight}% ${100*x/sheetWidth}%)`;
  }
+ // Render the school name as real vector text over the supplied shirt print.
+ // The rectangles travel with each visible frame; covered or rear-facing prints have no overlay.
+ const wordmarkLines=bundle.definition.wordmark;
+ const svgNS='http://www.w3.org/2000/svg';
+ const wordmark=wordmarkLines?document.createElementNS(svgNS,'svg'):null;
+ const wordmarkParts=[];
+ if(wordmark){
+  wordmark.classList.add('sprite-wordmark');wordmark.setAttribute('aria-hidden','true');
+  for(const line of wordmarkLines){
+   const background=document.createElementNS(svgNS,'rect'),text=document.createElementNS(svgNS,'text');
+   text.textContent=line;
+   text.setAttribute('text-anchor','middle');
+   text.setAttribute('lengthAdjust','spacingAndGlyphs');
+   wordmarkParts.push({background,text});wordmark.append(background);
+  }
+  for(const part of wordmarkParts)wordmark.append(part.text);
+ }
+ function positionWordmark(lines,offsetX,offsetY,factor){
+  if(!wordmark)return;
+  const visible=Array.isArray(lines)&&lines.length===wordmarkParts.length;
+  wordmark.toggleAttribute('hidden',!visible);
+  if(!visible)return;
+  const x=Math.min(...lines.map(line=>line.x)),y=Math.min(...lines.map(line=>line.y));
+  const width=Math.max(...lines.map(line=>line.x+line.width))-x,height=Math.max(...lines.map(line=>line.y+line.height))-y;
+  wordmark.setAttribute('viewBox',`${x} ${y} ${width} ${height}`);
+  wordmark.style.left=scaled(offsetX+x*factor);wordmark.style.top=scaled(offsetY+y*factor);
+  wordmark.style.width=scaled(width*factor);wordmark.style.height=scaled(height*factor);
+  lines.forEach((line,index)=>{
+   const {background,text}=wordmarkParts[index];
+   for(const key of ['x','y','width','height','fill'])background.setAttribute(key,line[key]);
+   text.setAttribute('x',line.x+line.width/2);
+   text.setAttribute('y',line.y+line.height*.86);
+   text.setAttribute('font-size',line.height*1.08);
+   text.setAttribute('textLength',Math.max(1,line.width-2));
+  });
+ }
  sizeImage(img,character.image_width,character.image_height,scale);
  img.src=preview?assets.preview.image:assets.movement;frame.append(img);
  let idleImage=null,idleFailed=false,idleTimer=null,idleRequested=false,lastIdleAction=null;
@@ -293,13 +329,16 @@ function createAnimatedStudent(record,enableIdle=false,preview=false){
   idleImage.src=assets.idle;
   frame.append(idleImage);
  }
+ if(wordmark)frame.append(wordmark);
  function showMovement(action,index=0){
   const frames=character.animations[action],frameIndex=((index%frames.length)+frames.length)%frames.length;
   const bounds=frames[frameIndex].visibleBounds;
   const grounded=enableIdle&&/^(walk|run|idle)_/.test(action);
   const baseline=grounded?bounds.y+bounds.height:Math.max(...frames.map(item=>item.visibleBounds.y+item.visibleBounds.height));
-  img.style.left=scaled(anchorX-(bounds.x+bounds.width/2)*scale);
-  img.style.top=scaled(anchorY-baseline*scale);
+  const offsetX=anchorX-(bounds.x+bounds.width/2)*scale,offsetY=anchorY-baseline*scale;
+  img.style.left=scaled(offsetX);
+  img.style.top=scaled(offsetY);
+  positionWordmark(frames[frameIndex].wordmark,offsetX,offsetY,scale);
   clipImage(img,bounds.x,bounds.y,bounds.width,bounds.height,character.image_width,character.image_height);
   img.style.visibility='visible';if(idleImage)idleImage.style.visibility='hidden';
   frame.dataset.action=action;frame.dataset.frame=String(frameIndex);frame.dataset.sheet='movement';
@@ -311,8 +350,10 @@ function createAnimatedStudent(record,enableIdle=false,preview=false){
  function setFrame(action,index=0){stopIdle();showMovement(action,index)}
  function showIdle(action,index){
   const cell=idleCharacter.animations[action].frames.find(item=>item.index===index);
-  idleImage.style.left=scaled(anchorX-(idleCharacter.footAnchor.x+cell.x)*idleDisplayScale);
-  idleImage.style.top=scaled(anchorY-(idleCharacter.footAnchor.y+cell.y)*idleDisplayScale);
+  const offsetX=anchorX-(idleCharacter.footAnchor.x+cell.x)*idleDisplayScale,offsetY=anchorY-(idleCharacter.footAnchor.y+cell.y)*idleDisplayScale;
+  idleImage.style.left=scaled(offsetX);
+  idleImage.style.top=scaled(offsetY);
+  positionWordmark(cell.wordmark,offsetX,offsetY,idleDisplayScale);
   // Keep the frame's supplied visible bounds while retaining its original foot anchor.
   const bounds=cell.visibleBounds;
   clipImage(idleImage,cell.x+bounds.x,cell.y+bounds.y,bounds.width,bounds.height,idleCharacter.sheetWidth,idleCharacter.sheetHeight);
