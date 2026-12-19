@@ -8,7 +8,16 @@ function validPractice(p){if(p===undefined)return true;const obj=v=>v&&typeof v=
 const pendingPrefix='gugudan-v27-pending:'+journalScope(), copy=v=>JSON.parse(JSON.stringify(v));
 let queue=[],lastQueued='',localOK=true,pendingPassResult=null,lastSaveTime='';
 function disk(method,body){const x=new XMLHttpRequest();x.open(method,method==='POST'?'/api/changes':'/api/data',false);if(body)x.setRequestHeader('Content-Type','application/json');authorizeRequest(x);x.send(body||null);if(x.status!==200){const e=Error('저장 서버 오류 '+x.status);e.status=x.status;throw e;}return JSON.parse(x.responseText)}
-function status(message,error=false){$('diskStatus').textContent=message;$('diskStatus').dataset.error=String(error);$('settingsSaveStatus').textContent=message;$('settingsSaveStatus').dataset.error=String(error);$('testSaveStatus').hidden=!error;$('testSaveStatus').textContent=error?message:''}
+let saveNoticeTimer;
+function status(message,error=false,showSaveNotice=false){
+ const headerStatus=$('diskStatus');
+ headerStatus.textContent=message;headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':'connected';
+ if(error||showSaveNotice){
+  clearTimeout(saveNoticeTimer);delete headerStatus.dataset.recentSave;
+  if(!error){headerStatus.dataset.recentSave='true';saveNoticeTimer=setTimeout(()=>delete headerStatus.dataset.recentSave,2500)}
+ }
+ $('settingsSaveStatus').textContent=message;$('settingsSaveStatus').dataset.error=String(error);$('testSaveStatus').hidden=!error;$('testSaveStatus').textContent=error?message:''
+}
 function readJournal(){try{const found=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(pendingPrefix)){const v=JSON.parse(localStorage.getItem(k));if(v&&validData(v.base)&&validData(v.data)&&/^[a-f0-9]{32}$/.test(v.id))found.push(v)}}return found.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id))}catch{localOK=false;return []}}
 function journal(entry){try{localStorage.setItem(pendingPrefix+entry.id,JSON.stringify(entry))}catch{localOK=false}}
 function forget(entry){try{localStorage.removeItem(pendingPrefix+entry.id)}catch{localOK=false}}
@@ -25,7 +34,7 @@ function applyRemote(v){
 }
 function flushQueue(){let latest=null;while(queue.length){const entry=queue[0];try{const remote=disk('POST',JSON.stringify(entry));if(!validData(remote.data)||!remote.ok)throw Error('저장 확인 오류');revision=remote.revision;latest=remote.data;queue.shift();forget(entry);lastSaveTime=new Date().toLocaleTimeString('ko-KR')}catch(e){diskReady=false;conflict=e.status===409;status(conflict?'기록 충돌 — 미저장 기록을 백업하고 관리자에게 확인하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);return false}}
  if(latest){const before=JSON.stringify(data);applyRemote(latest);if(!run&&before!==JSON.stringify(data))setTimeout(()=>{if(!run&&diskReady)render()},0)}
- diskReady=true;conflict=false;status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료');if(pendingPassResult){if(pendingPassResult.element.isConnected)pendingPassResult.element.textContent=pendingPassResult.connectedText;pendingPassResult=null}return true}
+ diskReady=true;conflict=false;status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료',false,Boolean(latest));if(pendingPassResult){if(pendingPassResult.element.isConnected)pendingPassResult.element.textContent=pendingPassResult.connectedText;pendingPassResult=null}return true}
 try{const remote=disk('GET');data=remote.data;revision=remote.revision;if(!validData(data))throw Error('저장파일 형식 오류');lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}else status('● 파일 저장 연결 완료')}catch(e){queue=readJournal();if(queue.length){data=copy(queue[queue.length-1].data);lastSaved=JSON.stringify(queue[0].base);lastQueued=JSON.stringify(data);status('저장 대기 · 서버 연결 후 재시도',true)}else{status('저장파일을 열 수 없습니다. 실행.command로 앱을 다시 실행해 주세요.',true);throw e}}
 const save=()=>{const body=JSON.stringify(data);if(body!==lastQueued){const entry={id:newID(),time:Date.now(),base:JSON.parse(lastQueued),data:JSON.parse(body)};journal(entry);queue.push(entry);lastQueued=body}if(queue.length)return flushQueue();return diskReady};
 function refreshRemote(){if(run||queue.length||JSON.stringify(data)!==lastQueued)return;try{const r=disk('GET');if(!validData(r.data))throw Error('저장 형식 오류');const before=JSON.stringify(data);revision=r.revision;applyRemote(r.data);diskReady=true;conflict=false;if(before!==JSON.stringify(data))render();status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료')}catch(e){diskReady=false;status('연결 끊김 — 서버를 확인하세요.',true)}}
@@ -54,7 +63,7 @@ async function pollRemote(){
  }finally{pollingRemote=false}
 }
 setInterval(pollRemote,1500);
-$('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();else refreshRemote();if(diskReady)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'))};
+$('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();else refreshRemote();if(diskReady)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
 let pairingUrl='',pairingTimer,devicePoll;
 const pairRequest=path=>apiFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
 function clearPairQR(){

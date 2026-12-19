@@ -1682,9 +1682,17 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
  body:not(.testing)[data-learning-view="list"] .head-actions{display:flex}
 }
 @media screen and (max-width:1023px),screen and (pointer:coarse) and (hover:none){
- body[data-learning-view="list"]:not(.testing) .head-inner{grid-template-columns:minmax(0,1fr) auto}
+ body[data-learning-view="list"]:not(.testing) .head-inner{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
  body[data-learning-view="list"]:not(.testing) .brand{grid-column:1;grid-row:1}
- body[data-learning-view="list"]:not(.testing) #diskStatus{grid-column:1/-1;grid-row:2;text-align:left}
- body[data-learning-view="list"]:not(.testing) .head-actions{grid-column:2;grid-row:1;grid-template-columns:1fr;justify-items:end}
+ body[data-learning-view="list"]:not(.testing) #diskStatus{grid-column:2;grid-row:1;position:relative;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-inline-size:64px;font-size:0;line-height:0;text-align:right}
+ body[data-learning-view="list"]:not(.testing) #diskStatus::before{content:"";display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+ body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="connected"]::before{background:var(--success)}
+ body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="error"]::before{background:var(--danger)}
+ body[data-learning-view="list"]:not(.testing) #diskStatus[data-recent-save="true"]::after{content:"저장 완료";font-size:.75rem;line-height:1.5;white-space:nowrap}
+ body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="error"]::after{content:"저장 오류";font-size:.75rem;line-height:1.5;white-space:nowrap}
+ body[data-learning-view="list"]:not(.testing) .head-actions{grid-column:3;grid-row:1;grid-template-columns:1fr;justify-items:end}
  body[data-learning-view="list"]:not(.testing) .head-actions .teacher-popover{width:auto}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) .brand{grid-column:1/-1}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) #diskStatus{grid-row:2}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) .head-actions{grid-row:2}
 }
