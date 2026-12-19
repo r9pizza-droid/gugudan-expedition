@@ -14,6 +14,7 @@ function copyRuntimeAssets() {
       const destination = resolve('dist/assets');
       mkdirSync(destination, { recursive: true });
       cpSync('assets/asset_manifest.json', resolve(destination, 'asset_manifest.json'));
+      cpSync('assets/fonts/Galmuri-OFL.txt', resolve(destination, 'Galmuri-OFL.txt'));
       for (const directory of runtimeDirectories) {
         cpSync(resolve('assets', directory), resolve(destination, directory), {
           recursive: true,

@@ -1370,3 +1370,35 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
   .managed-student-actions button{min-width:0}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .student-panel>.row{grid-template-columns:1fr}
+
+
+/* Galmuri is bundled locally, and used only on adventure-game surfaces. */
+@font-face {
+  font-family:"Galmuri11";
+  src:url("../assets/fonts/Galmuri11.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face {
+  font-family:"Galmuri11";
+  src:url("../assets/fonts/Galmuri11-Bold.woff2") format("woff2");
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
+body[data-learning-view="map"]{
+  --game-font:"Galmuri11",var(--font);
+}
+body[data-learning-view="map"] :is(.adventure-panel,#missionDialog,#outfitDialog,#test,#result){
+  font-family:var(--game-font);
+}
+body[data-learning-view="map"].testing :is(#level,#question,.adventure-test-title),
+body[data-learning-view="map"] #result h2{
+  font-family:var(--game-font);
+}
+body[data-learning-view="map"] #result .result-actions button:only-child{
+  grid-column:1/-1;
+  justify-self:center;
+  width:min(100%,400px);
+}
