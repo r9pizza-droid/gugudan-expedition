@@ -57,6 +57,13 @@ $('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)
 apiFetch('/api/connect').then(r=>r.json()).then(async r=>{$('lanAddress').textContent=r.url;$('lanAddress').href=r.url;if(cloudMode){const qr=await apiFetch('/connect.svg');if(qr.ok)$('lanQR').src=URL.createObjectURL(await qr.blob())}else $('lanQR').src='/connect.svg';$('passwordForm').hidden=!r.canChangePassword}).catch(()=>{});$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value,status=$('passwordStatus');if(!/^(?:[0-9]{4}|[!-~]{8,64})$/.test(p)){status.textContent='공백 없이 숫자 4자리 또는 영문·숫자·기호 8~64자를 입력하세요.';return}if(p!==c){status.textContent='비밀번호가 일치하지 않습니다.';return}try{const r=await apiFetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});if(!r.ok)throw Error();e.target.reset();status.textContent='비밀번호 변경 완료. 아이폰에서 새 비밀번호로 로그인하세요.'}catch{status.textContent='변경 실패. 컴퓨터에서 접속 중인지 확인하세요.'}});window.addEventListener('online',save);window.addEventListener('focus',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(!diskReady||JSON.stringify(data)!==lastSaved))save()});$('exportData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='gugudan_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('importData').onclick=()=>{if(!run)$('importFile').click()};$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f||run)return;try{const v=JSON.parse(await f.text());delete v._applied;if(!validData(v))throw Error('잘못된 저장파일');if(run||!confirm('현재 모든 학생 기록을 이 백업으로 교체할까요?'))return;data=v;save();$('result').hidden=true;render()}catch(e){alert('백업을 불러올 수 없습니다: '+e.message)}};
 window.addEventListener('beforeunload',e=>{if(queue.length||JSON.stringify(data)!==lastQueued){e.preventDefault();e.returnValue=''}});
+function readPreference(name, allowed, fallback){
+ try{const value=localStorage.getItem(name);return allowed.includes(value)?value:fallback}catch{return fallback}
+}
+function writePreference(name,value){try{localStorage.setItem(name,value)}catch{}}
+const modePreference='gugudan-v29-display-testMode';
+$('mode').value=readPreference(modePreference,['oral','type','bubble'],'oral');
+$('mode').addEventListener('change',()=>writePreference(modePreference,$('mode').value));
 const randomSeconds=()=>[2,3,4,5].includes(Number(data.randomLimit))?Number(data.randomLimit):3;$('randomLimit').value=String(randomSeconds());$('randomLimit').onchange=()=>{if(!run){data.randomLimit=Number($('randomLimit').value);save();$('result').hidden=true}};const practiceSeconds=()=>[3,4,5,6].includes(Number(data.practiceLimit))?Number(data.practiceLimit):5;$('practiceLimit').value=String(practiceSeconds());$('practiceLimit').onchange=()=>{if(!run){data.practiceLimit=Number($('practiceLimit').value);save()}};const state=()=>data.students[data.active];
 const practiceRecord=s=>s.practice ||= {days:{},items:{}};
 function choices(a,b,n){const correct=a*b,near=[a*(b-1),a*(b+1),(a-1)*b,(a+1)*b,a*(b-2),a*(b+2),(a-2)*b,(a+2)*b];let opts=[correct,...shuffle([...new Set(near.filter(v=>v>0&&v<=81&&v!==correct))]).slice(0,n-1)];for(const v of shuffle(Array.from({length:81},(_,i)=>i+1)))if(opts.length<n&&!opts.includes(v))opts.push(v);return shuffle(opts)}
@@ -437,16 +444,15 @@ const values={appearance:['auto','light','dark'],textScale:['100','112','125','1
 // Mobile map mode requires an explicit choice on this device.
 
 function displayKey(k){return 'gugudan-v29-display-'+(mobileDisplay.matches&&k==='mapEnabled'?'mobile-':'')+k}
-function get(k,f){try{const v=localStorage.getItem(displayKey(k));return values[k].includes(v)?v:f}catch{return f}}
-function set(k,v){try{localStorage.setItem(displayKey(k),v)}catch{}}
+function get(k,f){return readPreference(displayKey(k),values[k],f)}
+function set(k,v){writePreference(displayKey(k),v)}
 function applyLearningView(view,remember=false){const selected=mapEnabled.checked&&view==='map'?'map':'list';if(selected==='map'&&document.body.dataset.view!=='days')document.querySelector('.view-tabs button[data-view=days]')?.click();document.body.dataset.learningView=selected;listView.setAttribute('aria-pressed',String(selected==='list'));mapView.setAttribute('aria-pressed',String(selected==='map'));if(remember)set('learningView',selected)}
-function apply(){root.dataset.appearance=appearance.value;root.dataset.textScale=scale.value;viewSwitch.hidden=true;applyLearningView(mapEnabled.checked?'map':'list')}
-appearance.value=get('appearance','auto');scale.value=get('textScale','100');function restoreMapMode(){mapEnabled.checked=get('mapEnabled','off')==='on';apply()}
+function apply(){root.dataset.appearance=appearance.value;root.dataset.textScale=scale.value;viewSwitch.hidden=true;applyLearningView(get('learningView',mapEnabled.checked?'map':'list'))}
+appearance.value=get('appearance','auto');scale.value=get('textScale','100');function restoreMapMode(){mapEnabled.checked=get('learningView',get('mapEnabled','off')==='on'?'map':'list')==='map';apply()}
 restoreMapMode();
-mobileDisplay.addEventListener('change',restoreMapMode);
 appearance.addEventListener('change',()=>{apply();set('appearance',appearance.value)});
 scale.addEventListener('change',()=>{apply();set('textScale',scale.value)});
-function leaveAdventureMap(){mapEnabled.checked=false;set('mapEnabled','off');set('learningView','list');apply();const panel=$('settingsPanel');if(panel.open)panel.close();$('settingsShortcut').focus({preventScroll:true})}
+function leaveAdventureMap(){mapEnabled.checked=false;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}));const panel=$('settingsPanel');if(panel.open)panel.close();$('settingsShortcut').focus({preventScroll:true})}
 mapEnabled.addEventListener('change',()=>{const useMap=mapEnabled.checked;set('mapEnabled',useMap?'on':'off');set('learningView',useMap?'map':'list');apply();const panel=$('settingsPanel');if(panel.open)panel.close()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing')&&!$('settingsPanel').open&&!$('connectPanel').open){event.preventDefault();leaveAdventureMap()}});
 listView.addEventListener('click',()=>{applyLearningView('list',true);$('result').hidden=true});
@@ -522,12 +528,15 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  const nextDay=s=>Array.from({length:23},(_,index)=>index+1).find(day=>!s.passed.includes(day))||23;
  const studentIcon=s=>studentCharacter(s)==='girl'?'👧🏻':'👦🏻';
- let dashboardMode=true;
+ const teacherViewPreference='gugudan-v29-display-teacherView';
+ const savedTeacherView=readPreference(teacherViewPreference,['home','days','wrong','sheet','practice'],'home');
+ let dashboardMode=savedTeacherView==='home'&&document.body.dataset.learningView!=='map';
 
  function switchListView(view='days'){
   const toggle=document.getElementById('mapEnabled');
   if(toggle?.checked){toggle.checked=false;toggle.dispatchEvent(new Event('change',{bubbles:true}))}
   dashboardMode=false;document.body.classList.remove('dashboard-home');
+  writePreference(teacherViewPreference,view);
   document.querySelector(`.view-tabs button[data-view="${view}"]`)?.click();
   updateTeacherNav(view);
  }
@@ -535,7 +544,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const toggle=document.getElementById('mapEnabled');
   if(!toggle)return;toggle.checked=true;toggle.dispatchEvent(new Event('change',{bubbles:true}));
  }
- function showDashboard(){dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
+ function showDashboard(){writePreference(teacherViewPreference,'home');dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
  function updateTeacherNav(route){document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>button.setAttribute('aria-current',button.dataset.route===route?'page':'false'))}
 
  function ensureShell(){
@@ -749,7 +758,18 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const panel=[...document.querySelectorAll('#home>.adventure-panel')].at(-1);if(!panel)return;bindMissionPoints(panel);buildGameChrome(panel)
  }
 
- ensureShell();document.body.classList.toggle('dashboard-home',dashboardMode);renderDashboard();enhanceCurrentMap();updateTeacherNav('home');syncTeacherHeader();
+ ensureShell();
+ document.body.classList.toggle('dashboard-home',dashboardMode);
+ if(!dashboardMode&&document.body.dataset.learningView==='list')document.querySelector(`.view-tabs button[data-view="${savedTeacherView==='home'?'days':savedTeacherView}"]`)?.click();
+ renderDashboard();enhanceCurrentMap();updateTeacherNav(dashboardMode?'home':document.body.dataset.view);syncTeacherHeader();
+ document.getElementById('mapEnabled').addEventListener('change',()=>{
+  dashboardMode=false;document.body.classList.remove('dashboard-home');
+  writePreference(teacherViewPreference,'days');updateTeacherNav('days');
+ });
+ document.querySelector('.view-tabs').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-view]');if(!button)return;
+  writePreference(teacherViewPreference,button.dataset.view);
+ });
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncTeacherHeader).observe(document.querySelector('.app-head'));window.addEventListener('resize',syncTeacherHeader);
  const baseRender=render;render=function(){baseRender();renderDashboard();enhanceCurrentMap()};
  mobileDisplay.addEventListener('change',renderDashboard);
