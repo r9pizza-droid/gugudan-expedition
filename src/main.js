@@ -700,7 +700,7 @@ appearance.value=get('appearance','auto');scale.value=get('textScale','100');fun
 restoreMapMode();
 appearance.addEventListener('change',()=>{apply();set('appearance',appearance.value)});
 scale.addEventListener('change',()=>{apply();set('textScale',scale.value)});
-function leaveAdventureMap(){mapEnabled.checked=false;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}));const panel=$('settingsPanel');if(panel.open)panel.close();$('settingsShortcut').focus({preventScroll:true})}
+function leaveAdventureMap(){mapEnabled.checked=false;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}));const panel=$('settingsPanel');if(panel.open)panel.close();document.querySelector('#teacherAdminMenu summary')?.focus({preventScroll:true})}
 mapEnabled.addEventListener('change',()=>{const useMap=mapEnabled.checked;set('mapEnabled',useMap?'on':'off');set('learningView',useMap?'map':'list');$('result').hidden=true;apply();const panel=$('settingsPanel');if(panel.open)panel.close()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing')&&!$('settingsPanel').open&&!$('connectPanel').open){event.preventDefault();if(dashboardGameOrigin){$('result').hidden=true;focusGameCheckpoint(adventureCharacterDays.get(data.active)||1,endDashboardGame())}else leaveAdventureMap()}});
 listView.addEventListener('click',()=>{applyLearningView('list',true);$('result').hidden=true});
@@ -793,7 +793,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   if(!toggle)return;toggle.checked=true;toggle.dispatchEvent(new Event('change',{bubbles:true}));
  }
  function showDashboard(){writePreference(teacherViewPreference,'home');dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
- function updateTeacherNav(route){document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>button.setAttribute('aria-current',button.dataset.route===route?'page':'false'))}
+ function updateTeacherNav(route){document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>{const current=button.dataset.route===route;button.setAttribute('aria-current',current?'page':'false');if(current&&button.closest('details'))button.closest('details').open=true})}
 
  function ensureShell(){
   const main=document.querySelector('main');main.id='mainContent';
@@ -803,23 +803,17 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
    nav.innerHTML=`<div class="teacher-nav-group">
     <button type="button" data-route="home"><span class="teacher-nav-icon" aria-hidden="true">⌂</span>홈</button>
     <button type="button" data-route="students"><span class="teacher-nav-icon" aria-hidden="true">♙</span>학생 관리</button>
+    <details class="teacher-learning-group" open><summary><span class="teacher-nav-icon" aria-hidden="true">▤</span>학습 관리<span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-learning-links">
     <button type="button" data-route="days"><span class="teacher-nav-icon" aria-hidden="true">▦</span>학습 목록</button>
     <button type="button" data-route="wrong"><span class="teacher-nav-icon" aria-hidden="true">◇</span>오답 관리</button>
-    <button type="button" data-route="sheet"><span class="teacher-nav-icon" aria-hidden="true">▤</span>문제지 인쇄</button>
-    <button type="button" data-route="connect"><span class="teacher-nav-icon" aria-hidden="true">⌁</span>기기 연결</button>
-   </div><div class="teacher-nav-divider"></div>
-   <button type="button" data-route="settings"><span class="teacher-nav-icon" aria-hidden="true">⚙</span>설정</button>
-   <div class="teacher-class-card"><small>반 정보</small><strong>2학년 학급 (${Object.keys(data.students).length}명)</strong></div>
-   <button type="button" class="teacher-map-toggle" data-route="map"><span>🎮 모험 맵 모드</span><span aria-hidden="true">●</span></button>`;
+    <button type="button" data-route="sheet"><span class="teacher-nav-icon" aria-hidden="true">▤</span>문제지 인쇄</button></div></details>
+   </div><div class="teacher-class-card"><strong>2학년 학급 (${Object.keys(data.students).length}명)</strong></div>`;
    document.body.append(nav);
    nav.addEventListener('click',event=>{
     const button=event.target.closest('[data-route]');if(!button)return;
     const route=button.dataset.route;
     if(route==='home')showDashboard();
     else if(route==='students')switchListView('students');
-    else if(route==='settings')document.getElementById('settingsShortcut')?.click();
-    else if(route==='connect')document.getElementById('connectShortcut')?.click();
-    else if(route==='map')enterAdventure();
     else switchListView(route);
    });
   }
@@ -838,10 +832,13 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
   if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const actions=document.querySelector('.head-actions');
-  if(actions&&!document.getElementById('backupShortcut')){
-   const badge=document.createElement('span');badge.className='teacher-badge';badge.textContent='교사용 관리 모드';
-   const backup=document.createElement('button');backup.id='backupShortcut';backup.type='button';backup.textContent='백업·복원';backup.onclick=()=>{document.getElementById('settingsShortcut')?.click();setTimeout(()=>document.getElementById('exportData')?.focus({preventScroll:true}),0)};
-   actions.prepend(badge);actions.append(backup)
+  if(actions&&!document.getElementById('teacherAdminMenu')){
+   const menu=document.createElement('details');menu.id='teacherAdminMenu';menu.className='teacher-popover';menu.innerHTML='<summary>관리 <span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-popover-items"></div>';
+   const items=menu.querySelector('.teacher-popover-items');
+   const backup=document.createElement('button');backup.id='backupShortcut';backup.type='button';backup.textContent='백업·복원';backup.onclick=()=>{$('settingsShortcut').click();setTimeout(()=>$('exportData')?.focus({preventScroll:true}),0)};
+   items.append($('settingsShortcut'),$('connectShortcut'),backup);actions.append(menu);
+   menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false});
+   for(const id of ['settingsPanel','connectPanel'])$(id).addEventListener('close',()=>{if(!menu.open&&document.body.dataset.learningView==='list')menu.querySelector('summary').focus({preventScroll:true})});
   }
   ensureMissionDialog();
  }
@@ -1025,16 +1022,17 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   }
  }
  function renderDashboard(){
-  ensureShell();const root=document.getElementById('teacherDashboard');if(!root)return;if(mobileDisplay.matches){root.replaceChildren();return}const s=state(),students=Object.entries(data.students),active=nextDay(s),wrongCount=Object.keys(s.wrong).length,percent=Math.round(s.passed.length/23*100);
-  root.innerHTML=`<div class="dashboard-heading"><h2>구구단 원정대에 오신 것을 환영합니다! 👋</h2><div class="dashboard-view-actions" role="group" aria-label="학습 화면"><button type="button" data-dashboard-list>☷ 학습 목록</button><button type="button" data-dashboard-map aria-pressed="true">🎮 모험 맵</button></div></div><div class="dashboard-grid"><div class="dashboard-map-card dashboard-card"></div><div class="dashboard-side"><section class="dashboard-card"><div class="dashboard-card-head"><h3>학생 선택</h3><span>${students.length}명</span></div><div class="dashboard-students"></div></section><section class="dashboard-card dashboard-profile-card"></section></div></div><div class="dashboard-stats"></div><div class="dashboard-bottom"><section class="dashboard-card dashboard-records"><div class="dashboard-card-head"><h3>최근 통과 기록</h3><span>${s.passed.length}/23</span></div><div class="dashboard-record-list"></div></section><section class="dashboard-card"><div class="dashboard-card-head"><h3>교사 관리</h3></div><div class="dashboard-teacher-actions"><button type="button" class="primary" data-dashboard-pass>✓ 수동 통과 처리</button><button type="button" class="danger-action" data-dashboard-delete>통과 기록 삭제</button><button type="button" data-dashboard-settings>⚙ 설정·백업</button></div></section></div>`;
+  ensureShell();const root=document.getElementById('teacherDashboard');if(!root)return;if(mobileDisplay.matches){root.replaceChildren();return}const s=state(),students=Object.entries(data.students),active=nextDay(s),percent=Math.round(s.passed.length/23*100);
+  root.innerHTML=`<div class="dashboard-heading"><h2>학습 현황</h2></div><div class="dashboard-grid"><section class="dashboard-map-card dashboard-card"><div class="dashboard-card-head"><h3>모험 맵</h3><button type="button" class="primary" data-dashboard-map>모험 맵 열기</button></div></section><div class="dashboard-side"><section class="dashboard-card"><div class="dashboard-card-head"><h3>학생 선택</h3><span>${students.length}명</span></div><div class="dashboard-students"></div></section><section class="dashboard-card dashboard-profile-card"></section></div></div><div class="dashboard-stats"></div><div class="dashboard-bottom"><section class="dashboard-card dashboard-records"><div class="dashboard-card-head"><h3>최근 통과 기록</h3><details class="teacher-popover dashboard-record-menu"><summary>기록 관리 <span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-popover-items"><button type="button" data-dashboard-pass>수동 통과 처리</button><button type="button" class="danger-action" data-dashboard-delete>통과 기록 삭제</button></div></details></div><div class="dashboard-record-list"></div></section></div>`;
   const mapCard=root.querySelector('.dashboard-map-card'),preview=buildAdventureMapV36(s);preview.classList.add('dashboard-preview');mapCard.append(preview);bindMissionPoints(mapCard);
-  const list=root.querySelector('.dashboard-students');for(const [name,record] of students){const button=document.createElement('button');button.type='button';button.className='dashboard-student';button.setAttribute('aria-current',String(name===data.active));button.innerHTML=`<span class="dashboard-avatar" aria-hidden="true"></span><span class="dashboard-student-copy"><strong>${escapeHTML(name)}</strong><small>${record.passed.length}/23 통과</small><span class="dashboard-progress"><i style="width:${record.passed.length/23*100}%"></i></span></span><span>${record.passed.length}/23</span>`;button.onclick=()=>{document.getElementById('student').value=name;document.getElementById('student').dispatchEvent(new Event('change',{bubbles:true}))};button.querySelector('.dashboard-avatar').append(createAnimatedStudent(record).element);list.append(button)}
-  root.querySelector('.dashboard-profile-card').innerHTML=`<div class="dashboard-profile"><span class="dashboard-avatar" aria-hidden="true"></span><div><strong>${escapeHTML(data.active)}</strong><p>학습 진행 상황</p></div><div class="dashboard-profile-count">${s.passed.length}<small> / 23</small></div><div class="bar"><i style="width:${percent}%"></i></div></div>`;
+  const list=root.querySelector('.dashboard-students');for(const [name,record] of students){const button=document.createElement('button');button.type='button';button.className='dashboard-student';button.setAttribute('aria-current',String(name===data.active));button.innerHTML=`<span class="dashboard-avatar" aria-hidden="true"></span><span class="dashboard-student-copy"><strong>${escapeHTML(name)}</strong></span><span>${record.passed.length}/23</span>`;button.onclick=()=>{document.getElementById('student').value=name;document.getElementById('student').dispatchEvent(new Event('change',{bubbles:true}))};button.querySelector('.dashboard-avatar').append(createAnimatedStudent(record).element);list.append(button)}
+  root.querySelector('.dashboard-profile-card').innerHTML=`<div class="dashboard-profile"><span class="dashboard-avatar" aria-hidden="true"></span><div class="dashboard-profile-count">${s.passed.length}<small> / 23일 통과</small></div><div class="bar"><i style="width:${percent}%"></i></div><p class="dashboard-completion">${percent}% 완료</p></div>`;
   root.querySelector('.dashboard-profile-card .dashboard-avatar').append(createAnimatedStudent(s).element);
-  const stats=root.querySelector('.dashboard-stats');for(const [cls,label,value] of [['success','통과 미션',`${s.passed.length}개`],['accent','도전 중',s.passed.length<23?'1개':'0개'],['','미통과',`${23-s.passed.length}개`],['warning','완료율',`${percent}%`]]){const card=document.createElement('div');card.className=`dashboard-stat ${cls}`;card.innerHTML=`<span>${label}</span><strong>${value}</strong>`;stats.append(card)}
+  const stats=root.querySelector('.dashboard-stats');for(const [cls,label,value] of [['success','통과',`${s.passed.length}개`],['accent','도전 중',s.passed.length<23?'1개':'0개'],['','미통과',`${23-s.passed.length}개`]]){const card=document.createElement('div');card.className=`dashboard-stat ${cls}`;card.innerHTML=`<span>${label}</span><strong>${value}</strong>`;stats.append(card)}
   const records=root.querySelector('.dashboard-record-list');for(const day of [...s.passed].sort((a,b)=>b-a).slice(0,4)){const row=document.createElement('div');row.className='dashboard-record-row';row.innerHTML=`<strong>${day}일차</strong><span>${scope(day).join('·')}단</span><span>통과</span>`;records.append(row)}if(!s.passed.length){const empty=document.createElement('p');empty.className='dashboard-empty';empty.textContent='아직 통과 기록이 없습니다.';records.append(empty)}
-  root.querySelector('[data-dashboard-list]').onclick=()=>switchListView('days');root.querySelector('[data-dashboard-map]').onclick=enterAdventure;
-  root.querySelector('[data-dashboard-pass]').onclick=()=>openMission(active);root.querySelector('[data-dashboard-delete]').onclick=()=>s.passed.length?openMission(Math.max(...s.passed)):openMission(active);root.querySelector('[data-dashboard-settings]').onclick=()=>document.getElementById('settingsShortcut')?.click();
+  root.querySelector('[data-dashboard-map]').onclick=enterAdventure;
+  const recordMenu=root.querySelector('.dashboard-record-menu');
+  root.querySelector('[data-dashboard-pass]').onclick=()=>{recordMenu.open=false;openMission(active)};root.querySelector('[data-dashboard-delete]').onclick=()=>{recordMenu.open=false;openMission(s.passed.length?Math.max(...s.passed):active)};
   const card=document.querySelector('.teacher-class-card strong');if(card)card.textContent=`2학년 학급 (${students.length}명)`
  }
 
@@ -1042,6 +1040,8 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const panel=[...document.querySelectorAll('#home>.adventure-panel')].at(-1);if(!panel)return;bindMissionPoints(panel);buildGameChrome(panel)
  }
 
+ document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.teacher-popover[open]'))if(!menu.contains(event.target))menu.open=false});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault()}}});
  ensureShell();
  document.body.classList.toggle('dashboard-home',dashboardMode);
  if(!dashboardMode&&document.body.dataset.learningView==='list')document.querySelector(`.view-tabs button[data-view="${savedTeacherView==='home'?'days':savedTeacherView}"]`)?.click();

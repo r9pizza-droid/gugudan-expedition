@@ -526,18 +526,11 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .teacher-nav button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;border-color:transparent;background:transparent;color:var(--muted);text-align:left}
 .teacher-nav button[aria-current="page"]{background:linear-gradient(135deg,#2488ed,#176ed0);color:#fff;box-shadow:0 8px 20px #176ed033}
 .teacher-nav-icon{display:grid;place-items:center;width:24px;font-size:1.25rem;line-height:1}
-.teacher-nav-divider{height:1px;margin:24px 0;background:var(--line)}
-.teacher-class-card,.teacher-map-toggle{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-sm)}
-.teacher-class-card small{display:block;color:var(--muted)}
+.teacher-class-card{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-sm)}
 .teacher-class-card strong{display:block;margin-top:4px}
-.teacher-map-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;color:var(--ink)}
-.teacher-map-toggle span:last-child{color:var(--accent)}
 .teacher-dashboard{min-width:0}
 .dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .dashboard-heading h2{font-size:clamp(1.5rem,2.4vw,2rem);text-wrap:balance}
-.dashboard-view-actions{display:flex;gap:8px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.dashboard-view-actions button{min-height:40px;padding:4px 16px;border-color:transparent;background:transparent}
-.dashboard-view-actions button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
 .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(288px,.82fr);gap:16px;align-items:start}
 .dashboard-card{margin:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-sm)}
 .dashboard-map-card{padding:0;overflow:hidden}
@@ -556,8 +549,6 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .dashboard-student-copy{min-width:0}
 .dashboard-student-copy strong,.dashboard-student-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dashboard-student-copy small{color:var(--muted)}
-.dashboard-progress{height:6px;margin-top:4px;overflow:hidden;border-radius:6px;background:var(--panel)}
-.dashboard-progress i{display:block;height:100%;background:var(--accent)}
 .dashboard-profile{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
 .dashboard-profile .dashboard-avatar{width:48px;height:48px}
 .dashboard-profile strong{font-size:1.25rem}
@@ -576,10 +567,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .dashboard-record-list{display:grid;gap:8px}
 .dashboard-record-row{display:grid;grid-template-columns:72px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.875rem}
 .dashboard-record-row:last-child{border:0}
-.dashboard-teacher-actions{display:grid;gap:8px}
-.dashboard-teacher-actions button{width:100%}
 .dashboard-empty{padding:24px 8px;text-align:center;color:var(--muted)}
-.teacher-badge{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:12px;background:#d9f7df;color:#14582d;font-size:.8125rem;font-weight:750}
 
 #missionDialog{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:transparent;color:#2b2013;overflow:visible;overscroll-behavior:contain}
 #missionDialog::backdrop{background:#061321b8;backdrop-filter:blur(2px)}
@@ -608,7 +596,6 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  body:not(.testing)[data-learning-view="list"] .head-inner,body:not(.testing)[data-learning-view="list"] .head-right{flex-wrap:nowrap}
  body:not(.testing)[data-learning-view="list"] .head-actions{display:flex;grid-template-columns:none;align-items:center;flex-wrap:nowrap}
  body:not(.testing)[data-learning-view="list"] .head-actions button{inline-size:auto;min-inline-size:80px;padding-inline:12px}
- body:not(.testing)[data-learning-view="list"] #connectShortcut{display:none}
  body:not(.testing)[data-learning-view="list"] #diskStatus{max-width:160px}
  body:not(.testing)[data-learning-view="list"] main{max-width:none;margin-left:232px;padding:24px 32px 64px}
  body.dashboard-home:not(.testing)[data-learning-view="list"] .teacher-dashboard{display:block}
@@ -1656,4 +1643,48 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
     grid-template-columns:1fr;
   }
   :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) #diskStatus{text-align:left}
+}
+
+/* Teacher navigation and compact dashboard menus. */
+.teacher-popover{position:relative;flex:none}
+.teacher-popover summary,.teacher-learning-group summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:700;line-height:1.5}
+.teacher-popover summary::-webkit-details-marker,.teacher-learning-group summary::-webkit-details-marker{display:none}
+.teacher-popover summary{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.teacher-popover[open] .menu-chevron,.teacher-learning-group[open]>summary .menu-chevron{transform:rotate(180deg)}
+.teacher-popover-items{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:grid;width:max-content;min-width:176px;max-width:calc(100vw - 32px);padding:8px;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:var(--shadow-sm)}
+.teacher-popover .teacher-popover-items button{display:flex;justify-content:flex-start;align-items:center;min-height:48px;width:100%;height:auto;padding:8px 16px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);text-align:left;white-space:normal;line-height:1.5}
+.teacher-popover .teacher-popover-items button:hover{background:var(--soft)}
+.teacher-popover .teacher-popover-items .danger-action{color:var(--danger)}
+.teacher-popover summary:focus-visible,.teacher-learning-group summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.teacher-learning-group summary{justify-content:flex-start;padding:8px 12px;color:var(--muted)}
+.teacher-learning-group summary .menu-chevron{margin-left:auto}
+.teacher-learning-links{display:grid;gap:8px;margin:8px 0 0 16px;padding-left:8px;border-left:1px solid var(--line)}
+.teacher-learning-links button{gap:8px;font-size:.875rem;min-height:48px}
+.teacher-class-card{margin-top:auto;padding:8px 16px;border-radius:8px;box-shadow:none}
+.teacher-class-card strong{margin:0;line-height:1.5}
+.dashboard-map-card{padding:16px}
+.dashboard-map-card .adventure-map-viewport,.dashboard-map-card .adventure-map{border-radius:8px}
+.dashboard-map-card .dashboard-card-head button{min-height:48px}
+.dashboard-card-head{margin-bottom:16px}
+.dashboard-students{gap:8px}
+.dashboard-student{padding:8px;border-color:var(--line);border-radius:8px}
+.dashboard-profile{grid-template-columns:48px minmax(0,1fr);gap:8px}
+.dashboard-profile-count small{font-size:1rem;color:var(--ink)}
+.dashboard-completion{grid-column:1/-1;color:var(--muted);line-height:1.5}
+.dashboard-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px;border-radius:16px;background:var(--paper)}
+.dashboard-stat{border-radius:8px}
+.dashboard-bottom{display:block}
+.dashboard-records{overflow:visible}
+.dashboard-record-row{padding:8px 0}
+@media screen and (min-width:1024px) and (hover:hover),screen and (min-width:1024px) and (pointer:fine){
+ body:not(.testing)[data-learning-view="list"] .teacher-nav{display:flex;flex-direction:column;gap:16px;width:208px;padding:16px}
+ body:not(.testing)[data-learning-view="list"] main{margin-left:208px}
+ body:not(.testing)[data-learning-view="list"] .head-actions{display:flex}
+}
+@media screen and (max-width:1023px),screen and (pointer:coarse) and (hover:none){
+ body[data-learning-view="list"]:not(.testing) .head-inner{grid-template-columns:minmax(0,1fr) auto}
+ body[data-learning-view="list"]:not(.testing) .brand{grid-column:1;grid-row:1}
+ body[data-learning-view="list"]:not(.testing) #diskStatus{grid-column:1/-1;grid-row:2;text-align:left}
+ body[data-learning-view="list"]:not(.testing) .head-actions{grid-column:2;grid-row:1;grid-template-columns:1fr;justify-items:end}
+ body[data-learning-view="list"]:not(.testing) .head-actions .teacher-popover{width:auto}
 }
