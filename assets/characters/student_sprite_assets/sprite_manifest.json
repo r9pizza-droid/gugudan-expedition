@@ -1,14 +1,14 @@
 {
-  "format": "source-sprite-sheet-reference-v1",
+  "format": "source-sprite-sheet-reference-v2",
   "notes": "Source artwork uses variable frame placement. Rectangles are based on observed transparent gaps, not a normalized 48x64 export. Validate foot alignment and animation before embedding.",
-  "rows": 5,
+  "rows": 6,
   "columns": 8,
-  "frames_per_character": 40,
+  "frames_per_character": 48,
   "characters": {
     "boy": {
       "file": "boy_sprites.png",
       "image_width": 1586,
-      "image_height": 992,
+      "image_height": 1192,
       "animations": {
         "walk_front": [
           {
@@ -629,16 +629,140 @@
               "height": 177
             }
           }
+        ],
+        "idle_front": [
+          {
+            "index": 0,
+            "sourceRect": {
+              "x": 0,
+              "y": 992,
+              "width": 185,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 51,
+              "y": 1001,
+              "width": 106,
+              "height": 187
+            }
+          },
+          {
+            "index": 1,
+            "sourceRect": {
+              "x": 185,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 232,
+              "y": 1004,
+              "width": 106,
+              "height": 184
+            }
+          },
+          {
+            "index": 2,
+            "sourceRect": {
+              "x": 385,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 432,
+              "y": 999,
+              "width": 106,
+              "height": 189
+            }
+          },
+          {
+            "index": 3,
+            "sourceRect": {
+              "x": 585,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 632,
+              "y": 1002,
+              "width": 106,
+              "height": 186
+            }
+          }
+        ],
+        "idle_back": [
+          {
+            "index": 0,
+            "sourceRect": {
+              "x": 785,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 831,
+              "y": 1001,
+              "width": 107,
+              "height": 187
+            }
+          },
+          {
+            "index": 1,
+            "sourceRect": {
+              "x": 985,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1031,
+              "y": 1004,
+              "width": 107,
+              "height": 184
+            }
+          },
+          {
+            "index": 2,
+            "sourceRect": {
+              "x": 1185,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1231,
+              "y": 999,
+              "width": 107,
+              "height": 189
+            }
+          },
+          {
+            "index": 3,
+            "sourceRect": {
+              "x": 1385,
+              "y": 992,
+              "width": 201,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1432,
+              "y": 1002,
+              "width": 107,
+              "height": 186
+            }
+          }
         ]
       },
       "idle_reference": {
         "front": [
-          "walk_front",
-          1
+          "idle_front",
+          0
         ],
         "back": [
-          "walk_back",
-          1
+          "idle_back",
+          0
         ],
         "left": [
           "walk_left",
@@ -653,7 +777,7 @@
     "girl": {
       "file": "girl_sprites.png",
       "image_width": 1586,
-      "image_height": 992,
+      "image_height": 1192,
       "animations": {
         "walk_front": [
           {
@@ -1274,16 +1398,140 @@
               "height": 170
             }
           }
+        ],
+        "idle_front": [
+          {
+            "index": 0,
+            "sourceRect": {
+              "x": 0,
+              "y": 992,
+              "width": 185,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 49,
+              "y": 1007,
+              "width": 111,
+              "height": 181
+            }
+          },
+          {
+            "index": 1,
+            "sourceRect": {
+              "x": 185,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 229,
+              "y": 1010,
+              "width": 111,
+              "height": 178
+            }
+          },
+          {
+            "index": 2,
+            "sourceRect": {
+              "x": 385,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 429,
+              "y": 1005,
+              "width": 111,
+              "height": 183
+            }
+          },
+          {
+            "index": 3,
+            "sourceRect": {
+              "x": 585,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 629,
+              "y": 1008,
+              "width": 111,
+              "height": 180
+            }
+          }
+        ],
+        "idle_back": [
+          {
+            "index": 0,
+            "sourceRect": {
+              "x": 785,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 829,
+              "y": 1007,
+              "width": 111,
+              "height": 181
+            }
+          },
+          {
+            "index": 1,
+            "sourceRect": {
+              "x": 985,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1029,
+              "y": 1010,
+              "width": 111,
+              "height": 178
+            }
+          },
+          {
+            "index": 2,
+            "sourceRect": {
+              "x": 1185,
+              "y": 992,
+              "width": 200,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1229,
+              "y": 1005,
+              "width": 111,
+              "height": 183
+            }
+          },
+          {
+            "index": 3,
+            "sourceRect": {
+              "x": 1385,
+              "y": 992,
+              "width": 201,
+              "height": 200
+            },
+            "visibleBounds": {
+              "x": 1430,
+              "y": 1008,
+              "width": 111,
+              "height": 180
+            }
+          }
         ]
       },
       "idle_reference": {
         "front": [
-          "walk_front",
-          1
+          "idle_front",
+          0
         ],
         "back": [
-          "walk_back",
-          1
+          "idle_back",
+          0
         ],
         "left": [
           "walk_left",

@@ -1,0 +1,180 @@
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from pathlib import Path
+import json, os, re, tempfile, webbrowser, threading, socket, secrets, hmac, base64, hashlib, getpass, mimetypes
+from urllib.parse import urlsplit
+import sys
+from datetime import datetime
+from copy import deepcopy
+sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
+import qrcode
+from qrcode.image.svg import SvgPathImage
+ROOT=Path(__file__).resolve().parent
+DATA=ROOT/'gugudan_data.json'
+BACKUP=ROOT/'gugudan_data.previous.json'
+AUTH=ROOT/'gugudan_auth.json'
+DEFAULT={'students':{'학생 1':{'passed':[],'wrong':{},'finalWrong':{},'crown':False}},'active':'학생 1'}
+def counts(v):
+    return isinstance(v,dict) and all(re.fullmatch(r'[2-9],[1-9]',k) and type(n) is int and 0<n<=9007199254740991 for k,n in v.items())
+def valid_practice(p):
+    if not isinstance(p,dict) or not isinstance(p.get('days'),dict) or not isinstance(p.get('items'),dict): return False
+    def nonneg(x): return type(x) is int and 0<=x<=9007199254740991
+    return all(re.fullmatch(r'(9|1[0-9]|2[0-5])',k) and isinstance(v,dict) and nonneg(v.get('attempts')) and nonneg(v.get('best')) and v['best']<=100 for k,v in p['days'].items()) and all(re.fullmatch(r'[2-9],[1-9]',k) and isinstance(v,dict) and all(nonneg(v.get(f)) for f in ('wrong','streak','correct')) for k,v in p['items'].items())
+def valid(v):
+    if not isinstance(v,dict) or not isinstance(v.get('students'),dict) or not isinstance(v.get('active'),str) or v['active'] not in v['students']: return False
+    for s in v['students'].values():
+        if not isinstance(s,dict): return False
+        if 'practice' in s and not valid_practice(s['practice']): return False
+        p=s.get('passed')
+        if not isinstance(p,list) or not all(type(d) is int and 1<=d<=23 for d in p) or len(set(p))!=len(p) or not counts(s.get('wrong')) or not counts(s.get('finalWrong',{})) or type(s.get('crown')) is not bool or ('character' in s and s['character'] not in ('boy','girl')): return False
+    return True
+def atomic(path,raw):
+    fd,tmp=tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd,'wb') as f: f.write(raw); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+# Merge changes relative to the exact client snapshot. A selection on another device
+# must never invalidate a completed test. Destructive overlapping edits are rejected.
+MISSING=object()
+class MergeConflict(Exception): pass
+def merge(base,desired,current,path=()):
+    if desired==base: return current
+    if path==('active',): return desired
+    if len(path)==3 and path[:1]==('students',) and path[-1]=='passed' and all(isinstance(x,list) for x in (base,desired,current)):
+        return sorted((set(current)-(set(base)-set(desired))) | (set(desired)-set(base)))
+    if len(path)>=4 and path[0]=='students':
+        counter=(path[2] in ('wrong','finalWrong') and len(path)==4) or (path[2]=='practice' and len(path)==6 and path[-1] in ('attempts','wrong','correct'))
+        if counter and type(desired) is int and (base is MISSING or type(base) is int) and (current is MISSING or type(current) is int):
+            b=0 if base is MISSING else base
+            c=0 if current is MISSING else current
+            if desired>b:
+                if current is MISSING and base is not MISSING: raise MergeConflict('삭제된 기록')
+                return c+desired-b
+        if path[-1]=='best' and all(type(x) is int for x in (base,desired,current)) and desired>=base: return max(desired,current)
+    if isinstance(desired,dict) and isinstance(current,dict) and (isinstance(base,dict) or base is MISSING):
+        if base is MISSING and len(path)==2 and path[0]=='students': raise MergeConflict('동일한 학생 이름')
+        b={} if base is MISSING else base
+        out={}
+        for k in dict.fromkeys([*current,*desired,*b]):
+            v=merge(b.get(k,MISSING),desired.get(k,MISSING),current.get(k,MISSING),path+(k,))
+            if v is not MISSING: out[k]=v
+        return out
+    if current==base or current==desired: return desired
+    raise MergeConflict('동일한 기록이 다른 기기에서 수정됨')
+def public_data(v): return {k:x for k,x in v.items() if k!='_applied'}
+def commit_changes(payload):
+    if not isinstance(payload,dict) or not re.fullmatch(r'[a-f0-9]{32}',str(payload.get('id',''))): raise ValueError('Invalid save ID')
+    base,desired=payload.get('base'),payload.get('data')
+    if not valid(base) or not valid(desired) or '_applied' in base or '_applied' in desired: raise ValueError('Invalid save')
+    old=read_data(); doc=json.loads(old); ids=doc.get('_applied',[])
+    if not isinstance(ids,list): raise ValueError('Invalid receipt history')
+    if payload['id'] in ids: return old
+    current=public_data(doc)
+    updated=merge(base,desired,current)
+    if updated.get('active') not in updated.get('students',{}):
+        updated['active']=next(iter(updated.get('students',{})),'')
+    if not valid(updated): raise MergeConflict('저장된 학생 정보 변경')
+    # One pre-change snapshot per day, plus the previous committed version.
+    if updated!=current:
+        folder=ROOT/'backups'; folder.mkdir(exist_ok=True)
+        daily=folder/('gugudan_data.'+datetime.now().strftime('%Y-%m-%d')+'.json')
+        if not daily.exists(): atomic(daily,old)
+        atomic(BACKUP,old)
+    updated['_applied']=(ids+[payload['id']])[-4096:]
+    raw=json.dumps(updated,ensure_ascii=False,indent=2).encode()
+    atomic(DATA,raw)
+    return raw
+def password_record(password):
+    salt=secrets.token_bytes(16)
+    return {'salt':salt.hex(),'hash':hashlib.pbkdf2_hmac('sha256',password.encode(),salt,300000).hex()}
+def check_password(password,record):
+    return hmac.compare_digest(hashlib.pbkdf2_hmac('sha256',password.encode(),bytes.fromhex(record['salt']),300000).hex(),record['hash'])
+def store_password(password):
+    record=password_record(password)
+    atomic(AUTH,json.dumps(record).encode())
+    return record
+def read_data():
+    if not DATA.exists(): atomic(DATA,json.dumps(DEFAULT,ensure_ascii=False,indent=2).encode())
+    raw=DATA.read_bytes(); v=json.loads(raw)
+    if not valid(v): raise ValueError('Invalid data file')
+    return raw
+class Handler(BaseHTTPRequestHandler):
+    def reply(self,status,raw,typ='application/json'):
+        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def allowed(self):
+        return self.headers.get('Host') in self.server.hosts
+    def local(self):
+        return self.client_address[0]=='127.0.0.1' and self.headers.get('Host') in ('127.0.0.1:8765','localhost:8765')
+    def auth(self):
+        if not self.allowed(): self.reply(403,b'{}'); return False
+        if self.local(): return True
+        try:
+            scheme,encoded=self.headers.get('Authorization','').split(' ',1)
+            user,password=base64.b64decode(encoded,validate=True).decode().split(':',1)
+            if scheme.lower()=='basic' and user=='teacher' and check_password(password,self.server.record): return True
+        except (ValueError,UnicodeError): pass
+        self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="Gugudan Teacher"'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length','0'); self.end_headers(); return False
+    def revision(self,raw): return hashlib.sha256(raw).hexdigest()
+
+    def do_GET(self):
+        if not self.auth(): return
+        try:
+            path=urlsplit(self.path).path
+            if path=='/': return self.reply(200,(ROOT/'gugudan.html').read_bytes(),'text/html; charset=utf-8')
+            if path.startswith('/assets/'):
+                assets=(ROOT/'assets').resolve(); target=(ROOT/path.lstrip('/')).resolve()
+                if assets not in target.parents or not target.is_file(): return self.reply(404,b'{}')
+                typ=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
+                return self.reply(200,target.read_bytes(),typ)
+            if path=='/api/data':
+                raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
+            if path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local()}).encode())
+            if path=='/connect.svg':
+                import io
+                out=io.BytesIO(); qrcode.make(self.server.lan_url,image_factory=SvgPathImage).save(out); return self.reply(200,out.getvalue(),'image/svg+xml')
+            self.reply(404,b'{}')
+        except Exception as e: print(e); self.reply(500,b'{}')
+    def do_POST(self):
+        if not self.auth(): return
+        if self.headers.get('Origin') not in (None,'http://'+self.headers.get('Host','')) or self.headers.get('Content-Type')!='application/json' or self.path not in ('/api/data','/api/password','/api/changes'): return self.reply(403,b'{}')
+        try:
+            n=int(self.headers.get('Content-Length','0'))
+            if not 0<n<=10_000_000: return self.reply(400,b'{}')
+            v=json.loads(self.rfile.read(n))
+            if self.path=='/api/password':
+                if not self.local() or self.headers.get('Origin')!='http://'+self.headers.get('Host',''): return self.reply(403,b'{}')
+                password=v.get('password') if isinstance(v,dict) else None
+                if not isinstance(password,str) or not re.fullmatch(r'(?:[0-9]{4}|[!-~]{8,64})',password): return self.reply(400,b'{}')
+                self.server.record=store_password(password)
+                return self.reply(200,b'{"ok":true}')
+            if self.path=='/api/changes':
+                try: raw=commit_changes(v)
+                except MergeConflict: return self.reply(409,b'{"conflict":true}')
+                except ValueError: return self.reply(400,b'{}')
+                return self.reply(200,json.dumps({'ok':True,'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
+            # Prevent old cached tabs from overwriting V27 data.
+            return self.reply(409,b'{"upgrade":true}')
+        except Exception as e: print(e); self.reply(500,b'{}')
+def lan_ip():
+    try:
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+            sock.connect(('192.0.2.1',80)); return sock.getsockname()[0]
+    except OSError: return '127.0.0.1'
+if __name__=='__main__':
+    ip=lan_ip()
+    server=HTTPServer(('0.0.0.0',8765),Handler)
+    server.hosts={f'{h}:8765' for h in ('127.0.0.1','localhost',ip)}
+    server.lan_url=f'http://{ip}:8765/'
+    if AUTH.exists():
+        server.record=json.loads(AUTH.read_text())
+        message='기존 비밀번호 유지 (컴퓨터 웹앱에서 변경 가능)'
+    else:
+        password=secrets.token_urlsafe(12)
+        server.record=store_password(password)
+        message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
+    print(f'구구단 원정대 V37\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
+    threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
+    try: server.serve_forever()
+    except KeyboardInterrupt: pass
+    finally: server.server_close()

@@ -63,25 +63,32 @@ def merge(base,desired,current,path=()):
     if current==base or current==desired: return desired
     raise MergeConflict('동일한 기록이 다른 기기에서 수정됨')
 def public_data(v): return {k:x for k,x in v.items() if k!='_applied'}
-def commit_changes(payload):
+def merge_document(payload,doc):
+    """Validate and merge one idempotent save against a supplied snapshot."""
     if not isinstance(payload,dict) or not re.fullmatch(r'[a-f0-9]{32}',str(payload.get('id',''))): raise ValueError('Invalid save ID')
     base,desired=payload.get('base'),payload.get('data')
     if not valid(base) or not valid(desired) or '_applied' in base or '_applied' in desired: raise ValueError('Invalid save')
-    old=read_data(); doc=json.loads(old); ids=doc.get('_applied',[])
+    ids=doc.get('_applied',[])
     if not isinstance(ids,list): raise ValueError('Invalid receipt history')
-    if payload['id'] in ids: return old
+    if payload['id'] in ids: return doc
     current=public_data(doc)
     updated=merge(base,desired,current)
     if updated.get('active') not in updated.get('students',{}):
         updated['active']=next(iter(updated.get('students',{})),'')
     if not valid(updated): raise MergeConflict('저장된 학생 정보 변경')
+    updated['_applied']=(ids+[payload['id']])[-4096:]
+    return updated
+
+def commit_changes(payload):
+    old=read_data();doc=json.loads(old)
+    updated=merge_document(payload,doc)
+    if updated is doc: return old
     # One pre-change snapshot per day, plus the previous committed version.
-    if updated!=current:
-        folder=ROOT/'backups'; folder.mkdir(exist_ok=True)
+    if public_data(updated)!=public_data(doc):
+        folder=ROOT/'backups';folder.mkdir(exist_ok=True)
         daily=folder/('gugudan_data.'+datetime.now().strftime('%Y-%m-%d')+'.json')
         if not daily.exists(): atomic(daily,old)
         atomic(BACKUP,old)
-    updated['_applied']=(ids+[payload['id']])[-4096:]
     raw=json.dumps(updated,ensure_ascii=False,indent=2).encode()
     atomic(DATA,raw)
     return raw
@@ -121,9 +128,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.auth(): return
         try:
             path=urlsplit(self.path).path
-            if path=='/': return self.reply(200,(ROOT/'gugudan.html').read_bytes(),'text/html; charset=utf-8')
+            if path in ('/','/index.html'):
+                built=ROOT/'dist'/'index.html'
+                page=built if built.is_file() else ROOT/'gugudan.html'
+                return self.reply(200,page.read_bytes(),'text/html; charset=utf-8')
             if path.startswith('/assets/'):
-                assets=(ROOT/'assets').resolve(); target=(ROOT/path.lstrip('/')).resolve()
+                assets=(ROOT/'dist'/'assets').resolve()
+                if not assets.is_dir(): assets=(ROOT/'assets').resolve()
+                target=(assets/path.removeprefix('/assets/')).resolve()
                 if assets not in target.parents or not target.is_file(): return self.reply(404,b'{}')
                 typ=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
                 return self.reply(200,target.read_bytes(),typ)
@@ -174,7 +186,7 @@ if __name__=='__main__':
         server.record=store_password(password)
         message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
     print(f'구구단 원정대 V37\n아이폰 주소: {server.lan_url}\n사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
-    threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
+    if not os.environ.get('GUGUDAN_NO_BROWSER'): threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: server.server_close()
