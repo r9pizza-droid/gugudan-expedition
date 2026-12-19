@@ -1,0 +1,29 @@
+# PyInstaller spec for macOS and Windows. Only built, public assets are included.
+from pathlib import Path
+import sys
+
+root = Path(SPECPATH).parent
+icon = str(root / 'assets' / 'rewards' / 'star.png')
+is_mac = sys.platform == 'darwin'
+
+analysis = Analysis(
+    [str(root / 'desktop.py')],
+    pathex=[str(root)],
+    datas=[(str(root / 'dist'), 'dist'), (str(root / 'pair.html'), '.')],
+    hiddenimports=['webview.platforms.cocoa'] if is_mac else ['webview.platforms.winforms', 'webview.platforms.edgechromium'],
+    excludes=['PyQt5', 'PyQt6', 'PySide2', 'PySide6', 'gtk'],
+    noarchive=False,
+)
+pyz = PYZ(analysis.pure)
+if is_mac:
+    exe = EXE(pyz, analysis.scripts, [], exclude_binaries=True,
+              name='Gugudan', console=False, icon=icon)
+    coll = COLLECT(exe, analysis.binaries, analysis.datas, name='Gugudan')
+    app = BUNDLE(coll, name='구구단 원정대.app', icon=icon,
+                 bundle_identifier='kr.gugudan.expedition',
+                 info_plist={'CFBundleDisplayName': '구구단 원정대',
+                             'NSLocalNetworkUsageDescription': '아이폰과 학습 기록을 연결할 때 학교 내부망을 사용합니다.',
+                             'NSHighResolutionCapable': True})
+else:
+    exe = EXE(pyz, analysis.scripts, analysis.binaries, analysis.datas,
+              name='구구단 원정대', console=False, icon=icon)

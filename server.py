@@ -12,10 +12,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
 import qrcode
 from qrcode.image.svg import SvgPathImage
 ROOT=Path(__file__).resolve().parent
-DATA=ROOT/'gugudan_data.json'
-BACKUP=ROOT/'gugudan_data.previous.json'
-AUTH=ROOT/'gugudan_auth.json'
-DEVICES=ROOT/'gugudan_auth_devices.json'
+def configure_data_dir(path):
+    global DATA,BACKUP,AUTH,DEVICES
+    path=Path(path).expanduser().resolve()
+    DATA=path/'gugudan_data.json'
+    BACKUP=path/'gugudan_data.previous.json'
+    AUTH=path/'gugudan_auth.json'
+    DEVICES=path/'gugudan_auth_devices.json'
+
+configure_data_dir(ROOT if not getattr(sys,'frozen',False) else Path.home()/'.gugudan-expedition')
 PAIR_TTL=120
 DEVICE_TTL=365*24*60*60
 DEVICE_COOKIE='gugudan_device'
@@ -93,7 +98,7 @@ def commit_changes(payload):
     if updated is doc: return old
     # One pre-change snapshot per day, plus the previous committed version.
     if public_data(updated)!=public_data(doc):
-        folder=ROOT/'backups';folder.mkdir(exist_ok=True)
+        folder=DATA.parent/'backups';folder.mkdir(exist_ok=True)
         daily=folder/('gugudan_data.'+datetime.now().strftime('%Y-%m-%d')+'.json')
         if not daily.exists(): atomic(daily,old)
         atomic(BACKUP,old)
@@ -255,19 +260,28 @@ def lan_ip():
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
             sock.connect(('192.0.2.1',80)); return sock.getsockname()[0]
     except OSError: return '127.0.0.1'
-if __name__=='__main__':
+def create_server():
     ip=lan_ip()
     server=HTTPServer(('0.0.0.0',8765),Handler)
     server.hosts={f'{h}:8765' for h in ('127.0.0.1','localhost',ip)}
     server.lan_url=f'http://{ip}:8765/'
-    server.devices=DeviceRegistry(DEVICES)
-    if AUTH.exists():
-        server.record=json.loads(AUTH.read_text())
-        message='기존 비밀번호 유지 (컴퓨터 웹앱에서 변경 가능)'
-    else:
-        password=secrets.token_urlsafe(12)
-        server.record=store_password(password)
-        message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
+    try:
+        DATA.parent.mkdir(parents=True,exist_ok=True)
+        server.devices=DeviceRegistry(DEVICES)
+        if AUTH.exists():
+            server.record=json.loads(AUTH.read_text())
+            message='기존 비밀번호 유지 (컴퓨터 웹앱에서 변경 가능)'
+        else:
+            password=secrets.token_urlsafe(12)
+            server.record=store_password(password)
+            message=f'최초 비밀번호: {password} (컴퓨터 웹앱에서 변경 가능)'
+        return server,message
+    except Exception:
+        server.server_close()
+        raise
+
+if __name__=='__main__':
+    server,message=create_server()
     print(f'구구단 원정대 V37\n아이폰 주소: {server.lan_url}\n컴퓨터의 기기 연결 메뉴에서 QR코드를 발급하세요.\n기존 비밀번호 접속 사용자 이름: teacher\n{message}\n신뢰할 수 있는 학교 내부망에서만 사용하세요. 종료: Ctrl+C',flush=True)
     if not os.environ.get('GUGUDAN_NO_BROWSER'): threading.Timer(.3,lambda:webbrowser.open('http://127.0.0.1:8765/')).start()
     try: server.serve_forever()
