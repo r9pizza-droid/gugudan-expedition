@@ -828,3 +828,403 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .cloud-login input {width:100%; min-height:48px}
 
 body.cloud-login-active > :not(.cloud-login):not(script) {display:none!important}
+
+/* Adventure-mode exam and result. The existing PNG borders retain their corners. */
+.adventure-test-title{display:none}
+body[data-learning-view="map"].testing,
+body[data-learning-view="map"]:has(#result:not([hidden])){
+  background:#101b35;
+  color:#292016;
+}
+body[data-learning-view="map"].testing{
+  background-color:#10162d;
+  background-image:radial-gradient(#25365b55 1px,transparent 1px);
+  background-size:32px 32px;
+}
+body[data-learning-view="map"].testing main,
+body[data-learning-view="map"]:has(#result:not([hidden])) main{
+  position:relative;
+  inset:auto;
+  display:grid;
+  align-content:center;
+  width:100%;
+  max-width:760px;
+  min-height:100dvh;
+  height:auto;
+  margin:auto;
+  padding:max(64px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  overflow:visible;
+  background:#101b35;
+}
+body[data-learning-view="map"]:has(#result:not([hidden])){
+  overflow:auto;
+}
+body[data-learning-view="map"]:has(#result:not([hidden])) #home{
+  display:none;
+}
+body[data-learning-view="map"].testing #test,
+body[data-learning-view="map"] #result:not([hidden]){
+  position:relative;
+  margin:0;
+  padding:24px 24px 16px;
+  border:16px solid transparent;
+  border-radius:0;
+  border-image:url("../assets/ui/button_default.png") 34 48 34 48 fill stretch;
+  background:transparent;
+  box-shadow:0 0 0 4px #315a9a,0 8px 0 #080f20;
+  color:#292016;
+  line-height:1.5;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"].testing main{
+  align-content:start;
+  padding-top:max(88px,calc(env(safe-area-inset-top,0px) + 64px));
+  background:transparent;
+}
+body[data-learning-view="map"].testing #test{
+  padding:24px 32px 24px;
+  box-shadow:0 0 0 4px #0a1024,0 0 0 8px #315a9a,0 12px 0 #080f20;
+  color:#111a35;
+}
+body[data-learning-view="map"].testing #test::before{
+  content:"";
+  position:absolute;
+  left:8px;
+  right:8px;
+  top:-24px;
+  height:24px;
+  background:#356fc1;
+  border:4px solid #111a35;
+  box-shadow:inset 0 4px #5999e7;
+  pointer-events:none;
+}
+body[data-learning-view="map"].testing .adventure-test-title{
+  display:block;
+  position:absolute;
+  z-index:1;
+  left:50%;
+  top:-56px;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:100%;
+  padding:8px 24px;
+  border:12px solid transparent;
+  border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  background:transparent;
+  box-shadow:0 0 0 4px #315a9a,0 4px 0 #10162d;
+  color:#111a35;
+  text-align:center;
+  font-family:ui-monospace,Menlo,monospace;
+  font-size:clamp(1.125rem,4.5vw,2rem);
+  font-weight:900;
+  line-height:1.2;
+  white-space:nowrap;
+}
+body[data-learning-view="map"] #result:not([hidden])::before{
+  content:"";
+  position:absolute;
+  top:-52px;
+  left:50%;
+  width:192px;
+  height:48px;
+  transform:translateX(-50%);
+  background:url("../assets/ui/result_panel.png") center top / 192px auto no-repeat;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"].testing #test>.row{
+  gap:8px;
+  flex-wrap:wrap;
+  padding-bottom:8px;
+  border-bottom:2px solid #b18b4d;
+}
+body[data-learning-view="map"].testing #level{
+  border-radius:0;
+  padding:4px 12px;
+  border:8px solid transparent;
+  border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  background:transparent;
+  color:#111a35;
+  font-family:ui-monospace,Menlo,monospace;
+  font-size:1rem;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+body[data-learning-view="map"].testing #count{
+  color:#111a35;
+  font-size:1rem;
+  font-weight:750;
+}
+body[data-learning-view="map"].testing #timerPanel{
+  color:#111a35;
+  padding:16px 0 8px;
+}
+body[data-learning-view="map"].testing #timerPanel.urgent{
+  color:#902c29;
+}
+body[data-learning-view="map"].testing #timerPanel #time,
+body[data-learning-view="map"].testing #timerPanel .timer-label{
+  font-size:.875rem;
+}
+body[data-learning-view="map"].testing #timerPanel .timer-track{
+  height:32px;
+  border:8px solid transparent;
+  border-image:url("../assets/ui/progress_track.png") 25 45 25 45 stretch;
+  border-radius:0;
+  background:#51371e;
+  background-clip:padding-box;
+  overflow:hidden;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"].testing #timerFill{
+  border:0;
+  border-radius:0;
+  border-image:url("../assets/ui/progress_fill.png") 20 40 20 40 fill stretch;
+  border-image-width:6px 8px;
+  background:transparent;
+  transition:width 60ms linear,filter 120ms linear;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"].testing #timerPanel.warning #timerFill{
+  filter:hue-rotate(-40deg) saturate(1.6) brightness(1.3);
+}
+body[data-learning-view="map"].testing #timerPanel.urgent #timerFill{
+  filter:hue-rotate(-105deg) saturate(1.6) brightness(.85);
+}
+body[data-learning-view="map"].testing #test>.bar{
+  height:8px;
+  margin-top:8px;
+  border:2px solid #111a35;
+  border-radius:0;
+  background:#405273;
+}
+body[data-learning-view="map"].testing #progress{
+  background:#6f9bdf;
+}
+body[data-learning-view="map"].testing #question{
+  display:grid;
+  place-items:center;
+  min-height:184px;
+  padding:16px 8px;
+  border:24px solid transparent;
+  border-image:url("../assets/ui/button_default.png") 34 48 34 48 fill stretch;
+  color:#111a35;
+  font-size:clamp(2.5rem,9vw,5rem);
+  font-weight:850;
+  margin:24px 0 16px;
+  line-height:1.5;
+  font-family:var(--font);
+}
+body[data-learning-view="map"].testing #question:focus-visible{
+  outline:none;
+}
+body[data-learning-view="map"].testing.practice #question{
+  min-height:128px;
+  margin:16px 0;
+  font-size:clamp(2rem,8vw,4rem);
+}
+body[data-learning-view="map"].testing #test:has(#cancel.primary) #question{
+  font-size:clamp(1.5rem,5vw,2.5rem);
+}
+body[data-learning-view="map"].testing #feedback:empty{
+  min-height:0;
+  margin:0;
+}
+
+body[data-learning-view="map"].testing #feedback,
+body[data-learning-view="map"] #result p{
+  color:#513d26;
+  line-height:1.5;
+}
+body[data-learning-view="map"].testing #testSaveStatus{
+  color:#902c29;
+  background:#fff0d2;
+}
+body[data-learning-view="map"].testing #test button,
+body[data-learning-view="map"] #result button{
+  min-block-size:48px;
+  padding:8px 16px;
+  border:12px solid transparent;
+  border-radius:0;
+  border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  background:transparent;
+  color:#292016;
+  font-weight:800;
+  box-shadow:none;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"].testing #controls>button,
+body[data-learning-view="map"].testing #controls form button{
+  min-block-size:80px;
+  font-size:1.375rem;
+}
+body[data-learning-view="map"].testing #test button.primary,
+body[data-learning-view="map"] #result button.primary{
+  border-image-source:url("../assets/ui/button_selected.png");
+}
+body[data-learning-view="map"].testing #test button:hover:not(:disabled),
+body[data-learning-view="map"] #result button:hover:not(:disabled){
+  background:transparent;
+  filter:brightness(1.04);
+}
+body[data-learning-view="map"].testing #test button:active:not(:disabled),
+body[data-learning-view="map"] #result button:active:not(:disabled){
+  border-image-source:url("../assets/ui/button_pressed.png");
+  filter:none;
+}
+body[data-learning-view="map"].testing #test button:disabled{
+  border-image-source:url("../assets/ui/button_disabled.png");
+  color:#38342c;
+  background:transparent;
+}
+body[data-learning-view="map"].testing #test button:focus-visible,
+body[data-learning-view="map"].testing #test input:focus-visible,
+body[data-learning-view="map"] #result button:focus-visible{
+  outline:3px solid #21558f;
+  outline-offset:2px;
+}
+body[data-learning-view="map"].testing #answer{
+  min-block-size:80px;
+  max-width:100%;
+  border:3px solid #315a9a;
+  border-radius:0;
+  background:#fff7e6;
+  color:#172b49;
+}
+body[data-learning-view="map"].testing #test .bubble-field{
+  gap:16px 8px;
+  padding:8px 0;
+}
+body[data-learning-view="map"].testing #test .bubble{
+  width:100%;
+  max-width:120px;
+  height:auto;
+  min-inline-size:44px;
+  min-block-size:64px;
+  padding:8px;
+  font-size:clamp(1.25rem,5vw,1.75rem);
+}
+body[data-learning-view="map"].testing #test .bubble.hit,
+body[data-learning-view="map"].testing #test .bubble.reveal{
+  border-image-source:url("../assets/ui/button_selected.png");
+  color:#254814;
+}
+body[data-learning-view="map"].testing #test .bubble.miss{
+  border-image-source:url("../assets/ui/button_pressed.png");
+  color:#84251c;
+}
+body[data-learning-view="map"].testing #test #cancel:not(:active){
+  border-image-source:url("../assets/ui/button_default.png");
+}
+body[data-learning-view="map"].testing #cancel{
+  max-width:400px;
+  width:65%;
+  min-width:144px;
+  margin-top:24px;
+}
+body[data-learning-view="map"] #result:not([hidden]){
+  text-align:center;
+}
+body[data-learning-view="map"] #result h2{
+  color:#172b49;
+  font-family:ui-monospace,Menlo,monospace;
+  font-weight:800;
+  font-size:clamp(1.5rem,5vw,2.25rem);
+}
+body[data-learning-view="map"] #result .result-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:24px;
+}
+body[data-learning-view="map"] #result .result-actions button{
+  margin:0;
+  min-height:64px;
+}
+@media (max-width:520px){
+  body[data-learning-view="map"].testing #test,
+  body[data-learning-view="map"] #result:not([hidden]){
+    padding:16px 8px 8px;
+    border-width:12px;
+  }
+  body[data-learning-view="map"].testing #test{
+    padding:24px 8px 16px;
+  }
+  body[data-learning-view="map"].testing #question{
+    min-height:120px;
+    padding:8px 0;
+    border-width:16px;
+    margin:16px 0;
+    font-size:clamp(2rem,9vw,3.5rem);
+  }
+  body[data-learning-view="map"].testing #controls>button,
+  body[data-learning-view="map"].testing #controls form button{
+    min-block-size:64px;
+    font-size:1.125rem;
+  }
+  body[data-learning-view="map"].testing #cancel{
+    margin-top:16px;
+  }
+  body[data-learning-view="map"].testing #test button,
+  body[data-learning-view="map"] #result button{
+    padding:8px 4px;
+  }
+}
+@media (min-width:640px) and (min-height:900px) and (orientation:portrait){
+  body[data-learning-view="map"].testing main{
+    max-width:960px;
+    padding-top:max(112px,calc(env(safe-area-inset-top,0px) + 88px));
+    padding-left:max(32px,env(safe-area-inset-left,0px));
+    padding-right:max(32px,env(safe-area-inset-right,0px));
+  }
+  body[data-learning-view="map"].testing #test{
+    padding:32px 32px 32px;
+  }
+  body[data-learning-view="map"].testing #test::before{
+    top:-32px;
+    height:32px;
+  }
+  body[data-learning-view="map"].testing .adventure-test-title{
+    top:-72px;
+    width:min(416px,70%);
+    border-width:16px;
+    font-size:2.5rem;
+  }
+  body[data-learning-view="map"].testing #level,
+  body[data-learning-view="map"].testing #count{
+    font-size:1.25rem;
+  }
+  body[data-learning-view="map"].testing #timerPanel #time,
+  body[data-learning-view="map"].testing #timerPanel .timer-label{
+    font-size:1.125rem;
+  }
+  body[data-learning-view="map"].testing #question{
+    min-height:240px;
+    font-size:clamp(4rem,10vw,6rem);
+    border-width:32px;
+  }
+  body[data-learning-view="map"].testing.practice #question{
+    min-height:160px;
+    font-size:4rem;
+  }
+  body[data-learning-view="map"].testing #controls>button{
+    min-block-size:96px;
+    font-size:1.75rem;
+  }
+  body[data-learning-view="map"].testing #cancel{
+    max-width:440px;
+    margin-top:32px;
+  }
+}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="map"].testing .adventure-test-title{
+  font-size:clamp(1rem,4.5vw,1.5rem);
+  white-space:normal;
+  width:max-content;
+  max-width:100%;
+}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="map"].testing #question{
+  font-size:2rem;
+}
+:root[data-text-scale="200"] body[data-learning-view="map"] #result .result-actions{
+  grid-template-columns:1fr;
+}
