@@ -4,7 +4,7 @@ import { resolve, extname } from 'node:path';
 
 const runtimeDirectories = ['maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds'];
 const runtimeTypes = new Set(['.png', '.json', '.wav', '.mp3', '.ogg', '.webp']);
-const privatePaths = ['**/gugudan_data*.json', '**/gugudan_auth.json', '**/gugudan_backup*.json', '**/backups/**', '**/data/**', '**/.env*', '**/.git/**'];
+const privatePaths = ['**/gugudan_data*.json', '**/gugudan_auth*.json', '**/gugudan_backup*.json', '**/backups/**', '**/data/**', '**/.env*', '**/.git/**'];
 
 // Sprite manifests and their images use stable relative URLs at runtime.
 function copyRuntimeAssets() {

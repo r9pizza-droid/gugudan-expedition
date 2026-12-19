@@ -1387,9 +1387,11 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
   font-style:normal;
   font-display:swap;
 }
-body[data-learning-view="map"]{
+:root{
   --game-font:"Galmuri11",var(--font);
 }
+body.dashboard-home #teacherDashboard .adventure-panel,
+#missionDialog[data-origin="dashboard"],
 body[data-learning-view="map"] :is(.adventure-panel,#missionDialog,#outfitDialog,#test,#result){
   font-family:var(--game-font);
 }
