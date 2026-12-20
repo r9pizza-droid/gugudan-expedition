@@ -180,7 +180,33 @@ function mapReturnButton(day){
  return button;
 }
 function refreshRecords(){save();$('result').hidden=true;render()}
-async function manualPass(s,d,name=data.active,fromDashboard=false){if(run||data.active!==name||!data.students[name])return;s=data.students[name];if(s.passed.includes(d))return;const dans=scope(d).join('·');if(!await confirmAction(`${name} 학생의 ${d}일차 (${dans}단)를 검사 없이 통과 처리할까요?`,{title:"통과 처리",game:true,confirmLabel:"통과 처리"}))return;if(run||data.active!==name||!data.students[name])return;s=data.students[name];if(s.passed.includes(d))return;s.passed.push(d);s.passed.sort((a,b)=>a-b);if(fromDashboard)beginDashboardGame();const recorded=save();render();$('result').hidden=false;$('result').replaceChildren();const h=document.createElement('h2');h.textContent=recorded?'통과 처리 및 저장 완료':'통과 처리됨 · 저장 대기';const p=document.createElement('p');p.textContent=`${name} 학생 · ${d}일차 · ${dans}단`;const note=document.createElement('p');note.className='muted';note.textContent='검사를 실시하지 않아 정답 수, 검사 시간, 오답 기록은 생성하지 않았습니다.';$('result').append(h,p,note);if(document.body.dataset.learningView==='map'){const back=mapReturnButton(d);back.className='primary';$('result').append(back)}if(!recorded&&!diskReady)pendingPassResult={element:h,connectedText:'통과 처리 및 저장 완료'};$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}
+const manualPassDialog=document.createElement('dialog');
+manualPassDialog.id='manualPassDialog';manualPassDialog.dataset.game='true';manualPassDialog.setAttribute('aria-labelledby','manualPassTitle');manualPassDialog.setAttribute('aria-describedby','manualPassMessage');
+manualPassDialog.innerHTML='<form method="dialog"><div class="confirmation-heading"><h2 id="manualPassTitle" role="status"></h2><button type="button" class="window-close" aria-label="통과 완료 창 닫기" title="닫기">×</button></div><p id="manualPassMessage"></p><p class="manual-pass-note">검사를 실시하지 않아 정답 수, 검사 시간, 오답 기록은 생성하지 않았습니다.</p><div class="confirmation-actions"><button class="primary" autofocus>확인</button></div></form>';
+document.body.append(manualPassDialog);
+manualPassDialog.querySelector('.window-close').onclick=()=>manualPassDialog.close();
+function showManualPassResult(name,day,dans,recorded,fromDashboard){
+ const heading=$('manualPassTitle');heading.textContent=recorded?'통과 처리 및 저장 완료':'통과 처리됨 · 저장 대기';
+ $('manualPassMessage').textContent=`${name} 학생 · ${day}일차 · ${dans}단`;
+ if(!recorded&&!diskReady)pendingPassResult={element:heading,connectedText:'통과 처리 및 저장 완료'};
+ manualPassDialog.addEventListener('close',()=>{
+  if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);
+  else document.querySelector(`#home .day-tile[data-day="${day}"]>button`)?.focus({preventScroll:true});
+ },{once:true});
+ manualPassDialog.showModal();manualPassDialog.querySelector('.primary').focus({preventScroll:true});
+}
+async function manualPass(s,d,name=data.active,fromDashboard=false){
+ if(run||data.active!==name||!data.students[name])return;
+ s=data.students[name];if(s.passed.includes(d))return;
+ const dans=scope(d).join('·');
+ if(!await confirmAction(`${name} 학생의 ${d}일차 (${dans}단)를 검사 없이 통과 처리할까요?`,{title:'통과 처리',game:true,confirmLabel:'통과 처리'}))return;
+ if(run||data.active!==name||!data.students[name])return;
+ s=data.students[name];if(s.passed.includes(d))return;
+ s.passed.push(d);s.passed.sort((a,b)=>a-b);
+ save();$('result').hidden=true;render();
+ showManualPassResult(name,d,dans,diskReady&&!queue.length,fromDashboard);
+}
+
 async function deleteDayPass(s,d,name=data.active){
  if(run||data.active!==name||!data.students[name]?.passed.includes(d))return;
  if(!await confirmAction(`${name} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`,{title:"통과 기록 삭제",game:true,confirmLabel:"삭제"}))return;
