@@ -1706,3 +1706,27 @@ body[data-learning-view="list"] #settingsOutfitButton{display:none}
  .managed-student-edit[open]{grid-column:1/-1}
  .managed-student-edit .teacher-popover-items{position:static;width:100%;margin-top:8px;min-width:0;max-width:none;box-shadow:none}
 }
+
+/* Explicit, consistent close controls for dialogs and floating menus. */
+.window-close,
+.settings-heading .window-close,
+.connect-heading .window-close,
+#outfitDialog .window-close,
+.teacher-popover .teacher-popover-items .window-close,
+body[data-learning-view="map"] .game-student-options .window-close{
+ display:grid;place-items:center;flex:none;width:48px;min-width:48px;height:48px;min-height:48px;
+ min-inline-size:48px;min-block-size:48px;padding:0;margin:0;border:1px solid var(--line);border-radius:8px;
+ background:var(--subtle);color:var(--ink);font:700 1.5rem/1 var(--font);text-align:center;box-shadow:none;
+}
+.window-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.connect-heading,.outfit-heading{position:sticky;top:0;z-index:2;background:var(--paper)}
+.outfit-heading,.popup-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.outfit-heading h2{min-width:0;line-height:1.5}
+.popup-heading{padding:0 0 8px;border-bottom:1px solid var(--line)}
+.popup-heading strong{font-size:.875rem;line-height:1.5}
+body[data-learning-view="map"] #outfitDialog .outfit-heading{background:#fff4d8}
+body[data-learning-view="map"] #outfitDialog .window-close,
+body[data-learning-view="map"] .game-student-options .window-close{
+ border:2px solid #172437;border-radius:8px;background:#fff4d8;color:#172437;font-family:var(--game-font);
+}
+body[data-learning-view="map"] .game-student-options .popup-heading{position:sticky;top:0;z-index:2;background:var(--hud-surface,#fff4d8)}

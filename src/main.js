@@ -504,7 +504,7 @@ function updateCharacterSettings(record){
 }
 const outfitDialog=document.createElement('dialog');
 outfitDialog.id='outfitDialog';outfitDialog.setAttribute('aria-labelledby','outfitTitle');
-outfitDialog.innerHTML='<form><h2 id="outfitTitle">캐릭터 · 의상</h2><p id="outfitStudent" class="muted"></p><fieldset class="outfit-gender"><legend>캐릭터</legend><div class="outfit-gender-options"><label><input name="character" type="radio" value="boy"> 남학생</label><label><input name="character" type="radio" value="girl"> 여학생</label></div></fieldset><fieldset><legend>의상 선택</legend><div id="outfitChoices"></div></fieldset><p id="outfitStatus" role="status"></p><div class="outfit-actions"><button type="button" id="cancelOutfit">취소</button><button type="submit" class="primary" id="applyOutfit">적용</button></div><div id="bulkOutfitTools" hidden><button type="button" id="applyOutfitAll">의상 일괄 적용</button><p class="muted">모든 학생의 캐릭터 성별은 유지됩니다.</p></div></form>';
+outfitDialog.innerHTML='<form><div class="outfit-heading"><h2 id="outfitTitle">캐릭터 · 의상</h2><button id="closeOutfit" class="window-close" type="button" aria-label="의상 창 닫기" title="닫기">×</button></div><p id="outfitStudent" class="muted"></p><fieldset class="outfit-gender"><legend>캐릭터</legend><div class="outfit-gender-options"><label><input name="character" type="radio" value="boy"> 남학생</label><label><input name="character" type="radio" value="girl"> 여학생</label></div></fieldset><fieldset><legend>의상 선택</legend><div id="outfitChoices"></div></fieldset><p id="outfitStatus" role="status"></p><div class="outfit-actions"><button type="button" id="cancelOutfit">취소</button><button type="submit" class="primary" id="applyOutfit">적용</button></div><div id="bulkOutfitTools" hidden><button type="button" id="applyOutfitAll">의상 일괄 적용</button><p class="muted">모든 학생의 캐릭터 성별은 유지됩니다.</p></div></form>';
 document.body.append(outfitDialog);
 const outfitForm=outfitDialog.querySelector('form'),outfitChoices=$('outfitChoices'),outfitStatus=$('outfitStatus');
 let outfitTarget=null,selectedOutfit='default';
@@ -538,7 +538,7 @@ outfitForm.addEventListener('change',event=>{
  if(event.target.name==='character')renderOutfitChoices();
  else if(event.target.name==='outfit')selectedOutfit=event.target.value;
 });
-$('cancelOutfit').onclick=()=>outfitDialog.close();
+$('cancelOutfit').onclick=$('closeOutfit').onclick=()=>outfitDialog.close();
 outfitForm.addEventListener('submit',event=>{
  event.preventDefault();
  const record=outfitTarget&&data.students[outfitTarget.name];
@@ -828,6 +828,14 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  function showDashboard(){writePreference(teacherViewPreference,'home');dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
  function updateTeacherNav(route){document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>{const current=button.dataset.route===route;button.setAttribute('aria-current',current?'page':'false');if(current&&button.closest('details'))button.closest('details').open=true})}
 
+ function addPopupClose(menu,items,title){
+  const heading=document.createElement('div');heading.className='popup-heading';
+  const label=document.createElement('strong');label.textContent=title;
+  const close=document.createElement('button');close.type='button';close.className='window-close popup-close';close.textContent='×';close.title='닫기';close.setAttribute('aria-label',`${title} 닫기`);
+  close.onclick=()=>{menu.open=false;menu.querySelector('summary')?.focus({preventScroll:true})};
+  heading.append(label,close);items.prepend(heading);
+ }
+
  function ensureShell(){
   const main=document.querySelector('main');main.id='mainContent';
   if(!document.querySelector('.skip-link')){const skip=document.createElement('a');skip.className='skip-link';skip.href='#mainContent';skip.textContent='본문으로 건너뛰기';document.body.prepend(skip)}
@@ -869,7 +877,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
    const menu=document.createElement('details');menu.id='teacherAdminMenu';menu.className='teacher-popover';menu.innerHTML='<summary>관리 <span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-popover-items"></div>';
    const items=menu.querySelector('.teacher-popover-items');
    const backup=document.createElement('button');backup.id='backupShortcut';backup.type='button';backup.textContent='백업·복원';backup.onclick=()=>{$('settingsShortcut').click();setTimeout(()=>$('exportData')?.focus({preventScroll:true}),0)};
-   items.append($('settingsShortcut'),$('connectShortcut'),backup);actions.append(menu);
+   items.append($('settingsShortcut'),$('connectShortcut'),backup);addPopupClose(menu,items,'관리');actions.append(menu);
    menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false});
    for(const id of ['settingsPanel','connectPanel'])$(id).addEventListener('close',()=>{if(!menu.open&&document.body.dataset.learningView==='list')menu.querySelector('summary').focus({preventScroll:true})});
   }
@@ -890,7 +898,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  function openMission(day){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
   const fromDashboard=document.body.classList.contains('dashboard-home')&&document.body.dataset.learningView==='list';
-  dialog.dataset.kind='mission';dialog.dataset.origin=fromDashboard?'dashboard':'map';
+  dialog.querySelector('.mission-close').setAttribute('aria-label','미션 창 닫기');dialog.dataset.kind='mission';dialog.dataset.origin=fromDashboard?'dashboard':'map';
   dialog.querySelector('.mission-title').innerHTML='<img src="/assets/rewards/star.png" alt=""> 미션 도전 <img src="/assets/rewards/flag_gold.png" alt="">';
   const s=state(),status=adventureCheckpointState(s,day),dans=scope(day),examples=[1,2,3].map((n,i)=>`${dans[i%dans.length]} × ${n}`);
   content.replaceChildren();
@@ -917,7 +925,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
 
  function openRewards(){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
-  dialog.dataset.kind='rewards';
+  dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';
   const s=state(),earned=new Set(earnedRewards(s).map(([name])=>name));dialog.querySelector('.mission-title').textContent='🏆 나의 보상';content.replaceChildren();
   const heading=document.createElement('h2');heading.textContent=`${data.active} 학생의 모험 보상`;
   const grid=document.createElement('div');grid.className='reward-grid';
@@ -985,6 +993,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const picker=hud.querySelector('.game-student-picker');
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
   const options=picker.querySelector('.game-student-options');
+  addPopupClose(picker,options,'학생 목록');
   for(const [name,record] of Object.entries(data.students)){
    const button=document.createElement('button');button.type='button';
    button.setAttribute('aria-current',String(name===data.active));
@@ -1050,6 +1059,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
    const edit=document.createElement('details');edit.className='teacher-popover managed-student-edit';
    edit.innerHTML='<summary>학생 편집 <span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-popover-items"><button type="button" data-student-rename>이름 변경</button><button type="button" data-student-outfit>캐릭터·의상</button><button type="button" class="danger-action" data-student-delete>학생 삭제</button></div>';
    edit.querySelector('summary').setAttribute('aria-label',name+' 학생 편집');
+   addPopupClose(edit,edit.querySelector('.teacher-popover-items'),'학생 편집');
    edit.querySelector('[data-student-rename]').onclick=()=>{edit.open=false;renameStudent(name)};
    edit.querySelector('[data-student-outfit]').onclick=()=>{edit.open=false;selectManagedStudent(name);openOutfitSettings()};
    edit.querySelector('[data-student-delete]').onclick=()=>{edit.open=false;deleteStudent(name)};
@@ -1069,6 +1079,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const records=root.querySelector('.dashboard-record-list');for(const day of [...s.passed].sort((a,b)=>b-a).slice(0,4)){const row=document.createElement('div');row.className='dashboard-record-row';row.innerHTML=`<strong>${day}일차</strong><span>${scope(day).join('·')}단</span><span>통과</span>`;records.append(row)}if(!s.passed.length){const empty=document.createElement('p');empty.className='dashboard-empty';empty.textContent='아직 통과 기록이 없습니다.';records.append(empty)}
   root.querySelector('[data-dashboard-map]').onclick=enterAdventure;
   const recordMenu=root.querySelector('.dashboard-record-menu');
+  addPopupClose(recordMenu,recordMenu.querySelector('.teacher-popover-items'),'기록 관리');
   root.querySelector('[data-dashboard-pass]').onclick=()=>{recordMenu.open=false;openMission(active)};root.querySelector('[data-dashboard-delete]').onclick=()=>{recordMenu.open=false;openMission(s.passed.length?Math.max(...s.passed):active)};
   const card=document.querySelector('.teacher-class-card strong');if(card)card.textContent=`2학년 학급 (${students.length}명)`
  }
