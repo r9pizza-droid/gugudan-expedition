@@ -184,14 +184,18 @@ def backup_records(profile, root=ROOT):
 
 
 def build_web(snapshot, state, work):
-    npm = shutil.which('npm')
-    if not npm:
-        raise RuntimeError('Node.js와 npm을 먼저 설치하세요.')
-    if (not (ROOT / 'node_modules' / 'vite').is_dir() or not state or
-            state.get('web_files', {}).get('package-lock.json') != snapshot['web_files']['package-lock.json']):
-        subprocess.run([npm, 'ci'], cwd=ROOT, check=True)
     output = work / 'dist'
-    subprocess.run([npm, 'run', 'build', '--', '--outDir', str(output), '--emptyOutDir'], cwd=ROOT, check=True)
+    if sys.platform == 'darwin':
+        from local_web_build import build_local_web
+        build_local_web(ROOT, output)
+    else:
+        npm = shutil.which('npm')
+        if not npm:
+            raise RuntimeError('Node.js와 npm을 먼저 설치하세요.')
+        if (not (ROOT / 'node_modules' / 'vite').is_dir() or not state or
+                state.get('web_files', {}).get('package-lock.json') != snapshot['web_files']['package-lock.json']):
+            subprocess.run([npm, 'ci'], cwd=ROOT, check=True)
+        subprocess.run([npm, 'run', 'build', '--', '--outDir', str(output), '--emptyOutDir'], cwd=ROOT, check=True)
     # Finder metadata can appear in public directories on macOS. Remove it from the temporary output only.
     for metadata in output.rglob('.DS_Store'):
         if metadata.is_file():

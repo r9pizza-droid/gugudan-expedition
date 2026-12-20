@@ -16,3 +16,7 @@ __pycache__/
 
 # Desktop package build output
 release/
+
+# Machine-specific Node dependencies and generated web builds
+node_modules/
+dist/

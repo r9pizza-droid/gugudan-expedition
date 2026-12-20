@@ -14,7 +14,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
 import qrcode
 from qrcode.image.svg import SvgPathImage
 ROOT=Path(__file__).resolve().parent
-WEB_ROOT=ROOT/'dist'
+WEB_ROOT=Path(os.environ.get('GUGUDAN_WEB_ROOT', str(ROOT/'dist'))).expanduser().resolve()
 def configure_web_root(path):
     global WEB_ROOT
     WEB_ROOT=Path(path).resolve()
