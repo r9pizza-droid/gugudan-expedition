@@ -148,8 +148,8 @@ function readPreference(name, allowed, fallback){
 function writePreference(name,value){try{localStorage.setItem(name,value)}catch{}}
 const modePreference='gugudan-v29-display-testMode';
 $('mode').value=readPreference(modePreference,['oral','type','bubble'],'oral');
-$('mode').addEventListener('change',()=>writePreference(modePreference,$('mode').value));
-const randomSeconds=()=>[2,3,4,5].includes(Number(data.randomLimit))?Number(data.randomLimit):3;$('randomLimit').value=String(randomSeconds());$('randomLimit').onchange=()=>{if(!run){data.randomLimit=Number($('randomLimit').value);save();$('result').hidden=true}};const practiceSeconds=()=>[3,4,5,6].includes(Number(data.practiceLimit))?Number(data.practiceLimit):5;$('practiceLimit').value=String(practiceSeconds());$('practiceLimit').onchange=()=>{if(!run){data.practiceLimit=Number($('practiceLimit').value);save()}};const state=()=>data.students[data.active];
+$('mode').addEventListener('change',()=>{writePreference(modePreference,$('mode').value);updateLearningControls()});
+const randomSeconds=()=>[2,3,4,5].includes(Number(data.randomLimit))?Number(data.randomLimit):3;$('randomLimit').value=String(randomSeconds());$('randomLimit').onchange=()=>{if(!run){data.randomLimit=Number($('randomLimit').value);save();updateLearningControls();$('result').hidden=true}};const practiceSeconds=()=>[3,4,5,6].includes(Number(data.practiceLimit))?Number(data.practiceLimit):5;$('practiceLimit').value=String(practiceSeconds());$('practiceLimit').onchange=()=>{if(!run){data.practiceLimit=Number($('practiceLimit').value);save();updateLearningControls()}};const state=()=>data.students[data.active];
 const practiceRecord=s=>s.practice ||= {days:{},items:{}};
 function choices(a,b,n){const correct=a*b,near=[a*(b-1),a*(b+1),(a-1)*b,(a+1)*b,a*(b-2),a*(b+2),(a-2)*b,(a+2)*b];let opts=[correct,...shuffle([...new Set(near.filter(v=>v>0&&v<=81&&v!==correct))]).slice(0,n-1)];for(const v of shuffle(Array.from({length:81},(_,i)=>i+1)))if(opts.length<n&&!opts.includes(v))opts.push(v);return shuffle(opts)}
 function adaptiveNine(ds,s){const items=s.practice?.items||{};const weight=q=>{const k=q.join(','),p=items[k]||{};return 1+Math.min(12,Math.max(0,(s.wrong[k]||0)*2+(p.wrong||0)*2-(p.streak||0)*2))};const pick=pool=>{let x=Math.random()*pool.reduce((a,q)=>a+weight(q),0);let i=pool.findIndex(q=>(x-=weight(q))<0);return pool.splice(i<0?pool.length-1:i,1)[0]};let pool=pairs(ds),out=[];for(const a of ds){let g=pool.filter(q=>q[0]===a),q=pick(g);out.push(q);pool=pool.filter(x=>x.join(',')!==q.join(','))}while(out.length<9&&pool.length)out.push(pick(pool));return shuffle(out)}
@@ -772,7 +772,7 @@ function renameStudent(name){
  const newName=requestStudentName(name);if(!newName)return;
  data.students=Object.fromEntries(Object.entries(data.students).map(([key,record])=>[key===name?newName:key,record]));
  if(data.active===name)data.active=newName;
- for(const cache of [adventureCharacterDays,adventurePassedSnapshots,adventureAdvances,v36RewardSnapshots]){
+ for(const cache of [adventureCharacterDays,adventurePassedSnapshots,adventureAdvances,v36RewardSnapshots,learningStageState]){
   if(cache.has(name))cache.set(newName,cache.get(name));cache.delete(name);
  }
  refreshRecords();
@@ -782,18 +782,106 @@ async function deleteStudent(name){
  const record=data.students[name];
  if(!await confirmAction(`'${name}' 학생과 모든 기록을 삭제할까요? 복구할 수 없습니다.`,{title:'학생 삭제',confirmLabel:'삭제'})||run||data.students[name]!==record)return;
  delete data.students[name];
- for(const cache of [adventureCharacterDays,adventurePassedSnapshots,adventureAdvances,v36RewardSnapshots])cache.delete(name);
+ for(const cache of [adventureCharacterDays,adventurePassedSnapshots,adventureAdvances,v36RewardSnapshots,learningStageState])cache.delete(name);
  if(!Object.keys(data.students).length)data.students['학생 1']=blankRecord();
  if(data.active===name)data.active=Object.keys(data.students)[0];
  refreshRecords();
 }
-function render(){$('settingsStudent').textContent='현재 학생: '+data.active;$('randomLimit').value=String(randomSeconds());let s=state();$('student').replaceChildren(...Object.keys(data.students).map(n=>new Option(n,n,n===data.active,n===data.active)));$('summary').textContent=`${s.passed.length}/23일 완료 · 오답 ${Object.keys(s.wrong).length}개${s.crown?' · 곱셈구구의 왕':''}`;$('overall').style.width=s.passed.length/23*100+'%';$('home').replaceChildren();[[1,8,'1단계 · 순서대로 (10초)'],[9,16,'2단계 · 각 단 랜덤'],[17,23,'3단계 · 누적 랜덤 (9문제)']].forEach(([a,b,title])=>{let sec=document.createElement('section'), h=document.createElement('h2');sec.className='stage-panel';const head=document.createElement('div');head.className='stage-head';const parts=title.split(' · ');const label=document.createElement('span');label.className='stage-label';label.textContent=parts[0];h.textContent=parts[1];const metric=document.createElement('span');metric.className='stage-meta';metric.textContent=`${s.passed.filter(d=>d>=a&&d<=b).length} / ${b-a+1} 통과`;head.append(label,h,metric);sec.append(head);let g=document.createElement('div');g.className='days';for(let d=a;d<=b;d++){let btn=document.createElement('button');btn.className=s.passed.includes(d)?'done':'';btn.textContent=`${d}일차 ${s.passed.includes(d)?'✓':''}`;let small=document.createElement('div');small.className='muted';small.textContent=scope(d).join('·')+'단';btn.append(small);btn.onclick=()=>prepare(d);btn.setAttribute('aria-expanded','false');const tile=document.createElement('div');tile.className='day-tile';tile.dataset.day=String(d);tile.append(btn);if(s.passed.includes(d)){const del=document.createElement('button');del.type='button';del.className='danger-action day-delete';del.textContent='기록 삭제';del.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 통과 기록 삭제`);del.onclick=()=>{if(run||state()!==s)return;deleteDayPass(s,d)};tile.append(del)}else{const pass=document.createElement('button');pass.type='button';pass.className='day-pass';pass.textContent='통과 처리';pass.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 검사 없이 통과 처리`);pass.onclick=()=>manualPass(s,d);tile.append(pass)}g.append(tile)}sec.append(g);$('home').append(sec)});$('home').append(buildMatrix(s));
-$('home').append(buildFullscreenAdventureMap(s),buildWorksheet(s),buildPractice(s));$('practiceLimit').value=String(practiceSeconds());save()}
+function addPopupClose(menu,items,title){
+  const heading=document.createElement('div');heading.className='popup-heading';
+  const label=document.createElement('strong');label.textContent=title;
+  const close=document.createElement('button');close.type='button';close.className='window-close popup-close';close.textContent='×';close.title='닫기';close.setAttribute('aria-label',`${title} 닫기`);
+  close.onclick=()=>{menu.open=false;menu.querySelector('summary')?.focus({preventScroll:true})};
+  heading.append(label,close);items.prepend(heading);
+ }
+
+const learningStageState=new Map();
+const learningStageSpecs=[
+ {from:1,to:8,title:'1단계 · 순서대로',tag:'10초'},
+ {from:9,to:16,title:'2단계 · 각 단 랜덤'},
+ {from:17,to:23,title:'3단계 · 누적 랜덤',tag:'9문제'}
+];
+function updateLearningControls(){
+ $('examTimeSummary').textContent=`랜덤 ${randomSeconds()}초 · 자기주도 ${practiceSeconds()}초`;
+ $('practiceModeNote').hidden=$('mode').value!=='bubble';
+ for(const button of document.querySelectorAll('[data-main-exam]')){
+  const day=Number(button.dataset.mainExam),label=day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';
+  button.textContent=label;button.setAttribute('aria-label',`${day}일차 ${label}`);
+ }
+ for(const button of document.querySelectorAll('[data-alternate-exam]'))button.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';
+}
+function makeExamButton(day,primary=false,alternate=false){
+ const button=document.createElement('button');button.type='button';
+ if(primary)button.className='primary day-start';
+ if(alternate){button.dataset.alternateExam=String(day);button.onclick=()=>start(day,$('mode').value==='bubble'?'oral':'bubble')}
+ else{button.dataset.mainExam=String(day);button.onclick=()=>start(day)}
+ return button;
+}
+function selectLearningDay(day,focus=false){
+ const tiles=document.querySelectorAll('.day-tile');
+ for(const tile of tiles){
+  const selected=Number(tile.dataset.day)===day;tile.dataset.selected=String(selected);
+  tile.firstElementChild.setAttribute('aria-expanded',String(selected));
+  const actions=tile.querySelector('.day-actions');actions.replaceChildren();actions.hidden=!selected;
+  if(selected){
+   const button=makeExamButton(day,true);actions.append(button);
+   if(focus){tile.closest('.learning-stage').open=true;button.focus({preventScroll:true});button.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  }
+ }
+ updateLearningControls();
+}
+function buildLearningStages(s){
+ const next=Array.from({length:23},(_,i)=>i+1).find(day=>!s.passed.includes(day));
+ const activeStage=learningStageSpecs.find(stage=>next>=stage.from&&next<=stage.to)?.from||17;
+ let expanded=learningStageState.get(data.active);
+ if(!expanded||expanded.active!==activeStage){expanded={active:activeStage,open:new Set([activeStage])};learningStageState.set(data.active,expanded)}
+ for(const {from,to,title,tag} of learningStageSpecs){
+  const section=document.createElement('section');section.className='stage-panel';
+  const stage=document.createElement('details');stage.className='learning-stage';stage.open=expanded.open.has(from);
+  const head=document.createElement('summary');head.className='stage-head';
+  const heading=document.createElement('h2');heading.textContent=title;head.append(heading);
+  if(tag){const badge=document.createElement('span');badge.className='stage-label';badge.textContent=tag;head.append(badge)}
+  const metric=document.createElement('span');metric.className='stage-meta';metric.textContent=`${s.passed.filter(d=>d>=from&&d<=to).length} / ${to-from+1} 통과`;
+  const arrow=document.createElement('span');arrow.className='menu-chevron';arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');head.append(metric,arrow);
+  stage.addEventListener('toggle',()=>{if(stage.isConnected){if(stage.open)expanded.open.add(from);else expanded.open.delete(from)}});
+  const grid=document.createElement('div');grid.className='days';
+  for(let day=from;day<=to;day++){
+   const passed=s.passed.includes(day),tile=document.createElement('article');tile.className='day-tile';tile.dataset.day=String(day);tile.dataset.passed=String(passed);tile.dataset.next=String(day===next);
+   const card=document.createElement('button');card.type='button';card.className='day-card-main';card.setAttribute('aria-expanded','false');card.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 ${passed?'통과':'미통과'}`);
+   const label=document.createElement('span');label.textContent=`${day}일차`;
+   const dan=document.createElement('strong');dan.className='day-dan';dan.textContent=scope(day).join('·')+'단';
+   const status=document.createElement('span');status.className='day-status';status.textContent=passed?'✓ 통과':'○ 미통과';
+   card.append(label,dan,status);card.onclick=()=>prepare(day);tile.append(card);
+   const menu=document.createElement('details');menu.className='teacher-popover day-menu';menu.innerHTML=`<summary aria-label="${day}일차 기록 및 검사 메뉴">···</summary><div class="teacher-popover-items"></div>`;
+   const items=menu.querySelector('.teacher-popover-items');addPopupClose(menu,items,`${day}일차`);
+   const main=makeExamButton(day);items.append(main);
+   if(day>8)items.append(makeExamButton(day,false,true));
+   const record=document.createElement('button');record.type='button';record.className=passed?'danger-action day-delete':'day-pass';record.textContent=passed?'기록 삭제':'수동 통과 처리';record.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 ${passed?'통과 기록 삭제':'검사 없이 통과 처리'}`);
+   record.onclick=()=>{if(run||state()!==s)return;if(passed)deleteDayPass(s,day);else manualPass(s,day)};items.append(record);
+   menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false});
+   const actions=document.createElement('div');actions.className='day-actions';actions.hidden=true;tile.append(menu,actions);grid.append(tile);
+  }
+  stage.append(head,grid);section.append(stage);$('home').append(section);
+ }
+ if(next)selectLearningDay(next);else updateLearningControls();
+}
+function render(){
+ $('settingsStudent').textContent='현재 학생: '+data.active;
+ $('randomLimit').value=String(randomSeconds());$('practiceLimit').value=String(practiceSeconds());
+ const s=state();$('student').replaceChildren(...Object.keys(data.students).map(n=>new Option(n,n,n===data.active,n===data.active)));
+ $('learningAvatar').replaceChildren(createAnimatedStudent(s).element);
+ const percent=Math.round(s.passed.length/23*100);
+ $('summary').textContent=`${s.passed.length} / 23일 완료 · ${percent}%${s.crown?' · 곱셈구구의 왕':''}`;
+ $('learningWrong').textContent=`오답 ${Object.keys(s.wrong).length}개`;$('overall').style.width=percent+'%';
+ $('home').replaceChildren();buildLearningStages(s);
+ $('home').append(buildFullscreenAdventureMap(s),buildWorksheet(s),buildPractice(s));save();
+}
+
 function finalIcon(n){if(n>=3)return '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="currentColor"/></svg>';return checkIcon(n)}
 function buildWorksheet(s){const sec=document.createElement('section');sec.id='worksheet';const items=pairs(order).filter(([a,b])=>(s.wrong[[a,b].join(',')]||0)>0);const pages=[];for(let i=0;i<items.length;i+=30)pages.push(items.slice(i,i+30));if(!pages.length)pages.push([]);const actions=document.createElement('div');actions.className='sheet-actions';for(const [label,fn,disabled,primary] of [['문제지 인쇄',()=>{document.body.classList.add('print-sheet');try{window.print()}finally{document.body.classList.remove('print-sheet')}},!items.length,false],['최종 랜덤 검사',()=>prepare(24),s.passed.length<23,true],['오답 자기주도 연습',()=>start(24,'bubble'),!practiceKeys(s).length,false]]){const btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;btn.disabled=disabled;if(primary)btn.className='primary';actions.append(btn)}const reset=document.createElement('button');reset.className='danger-action no-print';reset.textContent='최종 검사 기록 초기화';reset.disabled=!s.crown&&!Object.keys(s.finalWrong||{}).length;reset.onclick=async()=>{if(await confirmAction('최종 검사 오답과 왕관 기록만 초기화할까요? 기존 진도와 오답 문제는 유지됩니다.')&&!run&&state()===s){s.finalWrong={};s.crown=false;refreshRecords()}};actions.append(reset);sec.append(actions);const hint=document.createElement('p');hint.className='no-print muted';hint.textContent=`누적 오답 ${items.length}문제 · 최종 검사 오답은 아래 체크박스에 별도로 기록됩니다. ${s.passed.length<23?'23일차까지 통과하면 최종 검사를 시작할 수 있습니다.':''}`;sec.append(hint);for(const [idx,page] of pages.entries()){const paper=document.createElement('div');paper.className='sheet-page';const h=document.createElement('h2');h.className='sheet-title';h.textContent='내가 잘 틀리는 곱셈구구';const name=document.createElement('p');name.className='sheet-name';name.textContent='이름  '+data.active;const desc=document.createElement('p');desc.className='muted';desc.textContent='한 번이라도 틀린 문제를 모았습니다. 모두 맞힐 때까지 랜덤으로 검사합니다.';paper.append(h,name,desc);const grid=document.createElement('div');grid.className='sheet-grid';for(const [a,b] of page){const n=s.finalWrong?.[[a,b].join(',')]||0;const cell=document.createElement('div');cell.className='sheet-item';cell.innerHTML=`${finalIcon(n)}<span class="number-box">${a}</span> × <span class="number-box">${b}</span> = <span class="answer-box"></span>${n>=4?`<small class="sheet-count">${n}회</small>`:''}`;cell.title=`최종 검사 오답 ${n}회`;if(n){const del=document.createElement('button');del.className='danger-action no-print';del.textContent='초기화';del.title='최종 검사 오답만 초기화';del.onclick=async()=>{if(await confirmAction(`${a} × ${b}의 최종 검사 오답만 초기화할까요? 기존 오답 문제는 유지됩니다.`))clearWrong(s,[[a,b].join(',')],true)};cell.append(del)}grid.append(cell)}paper.append(grid);if(!page.length){const empty=document.createElement('p');empty.textContent='아직 기록된 오답이 없습니다.';paper.append(empty)}const legend=document.createElement('div');legend.className='sheet-legend';legend.innerHTML=`${[0,1,2,3].map(n=>`<span>${finalIcon(n)} ${n===0?'오답 없음':n===3?'3회 이상':n+'회'}</span>`).join('')} · ${idx+1}/${pages.length}쪽`;paper.append(legend);sec.append(paper)}return sec}
 function checkIcon(n){const paths=['M2 16 L16 2','M2 2 L16 16','M2 9 H16','M9 2 V16'];return `<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="14" height="14"/>${paths.slice(0,Math.min(n,4)).map(d=>`<path d="${d}"/>`).join('')}</svg>`}
 function buildMatrix(s){const sec=document.createElement('section');sec.className='wrong-panel';const entries=Object.entries(s.wrong).filter(([,n])=>n>0);const total=entries.reduce((a,[,n])=>a+n,0);sec.innerHTML=`<div class="matrix-head"><h2>곱셈구구 오답 체크리스트</h2><button id="wrongPractice" ${entries.length?'':'disabled'}>오답만 복습</button></div><p class="muted">검사에서 틀릴 때마다 해당 문제에 자동으로 표시됩니다. 학생별 누적 기록입니다.</p><div class="stats"><span>오답 문제 <b>${entries.length}/72</b></span><span>누적 오답 <b>${total}회</b></span><span>3회 이상 <b>${entries.filter(([,n])=>n>=3).length}개</b></span></div><div class="matrix-wrap"><table class="matrix"><thead><tr>${order.map(a=>`<th scope="col">${a}단<button type="button" data-reset-dan="${a}">초기화</button></th>`).join('')}</tr></thead><tbody>${Array.from({length:9},(_,i)=>`<tr>${order.map(a=>{const n=s.wrong[[a,i+1].join(',')]||0;return `<td><button type="button" class="${n>=3?'frequent':n?'has-error':''}" data-a="${a}" data-b="${i+1}" aria-label="${a} 곱하기 ${i+1}, 오답 ${n}회">${checkIcon(n)} ${a}×${i+1}${n>=5?`<small>(${n})</small>`:''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div><div class="legend">${[0,1,2,3,4].map(n=>`<span>${checkIcon(n)} ${n===0?'오답 없음':n===4?'4회 이상':n+'회'}</span>`).join('')}</div><div class="matrix-detail" aria-live="polite">문제를 누르면 정답과 누적 오답 횟수를 확인할 수 있어요.</div>`;sec.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{const a=Number(btn.dataset.a),b=Number(btn.dataset.b);const k=[a,b].join(','),detail=sec.querySelector('.matrix-detail');detail.textContent=`${a} × ${b} = ${a*b} · 누적 오답 ${s.wrong[k]||0}회 · 최종 검사 오답 ${s.finalWrong?.[k]||0}회`;const del=document.createElement('button');del.className='danger-action';del.textContent='이 문제 기록 삭제';del.disabled=!(s.wrong[k]||s.finalWrong?.[k]);del.onclick=async()=>{if(await confirmAction(`${a} × ${b}의 누적 및 최종 오답 기록을 삭제할까요?`))clearWrong(s,[k])};detail.append(del)});sec.querySelectorAll('[data-reset-dan]').forEach(btn=>btn.onclick=async()=>{const a=Number(btn.dataset.resetDan);if(await confirmAction(`${a}단의 모든 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.`))clearWrong(s,pairs([a]).map(q=>q.join(',')))});const all=document.createElement('button');all.className='danger-action';all.textContent='전체 오답 삭제';all.disabled=!entries.length;all.onclick=async()=>{if(await confirmAction('선택 학생의 모든 오답 및 최종 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.'))clearWrong(s,[...new Set([...Object.keys(s.wrong),...Object.keys(s.finalWrong||{})])])};sec.querySelector('.matrix-head').append(all);sec.querySelector('#wrongPractice').onclick=()=>prepare(25);return sec}
-function prepare(d){if(run)return;document.querySelectorAll('.day-start').forEach(el=>el.remove());document.querySelectorAll('.day-tile>button:first-child').forEach(el=>{el.classList.remove('selected');el.setAttribute('aria-expanded','false')});if(d>=1&&d<=23){const tile=document.querySelector(`.day-tile[data-day="${d}"]`);if(!tile)return;$('result').hidden=true;const dayButton=tile.firstElementChild;dayButton.classList.add('selected');dayButton.setAttribute('aria-expanded','true');const b=document.createElement('button');b.type='button';b.className='primary day-start';b.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';b.setAttribute('aria-label',`${d}일차 검사 시작`);b.onclick=()=>start(d);dayButton.after(b);if(d>8){let alt=document.createElement('button');alt.type='button';alt.className='day-start';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');b.after(alt)}b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:'smooth'});return}$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=d===25?'오답 집중 복습':d===24?'최종 미션':`${d}일차 · ${scope(d).join(', ')}단`;let p=document.createElement('p');p.textContent=d<=8?'9문제 전체를 10초 안에 말해요. 교사가 맞음/틀림을 눌러 주세요.': `문제를 중복 없이 섞어 검사해요. 한 문제당 ${randomSeconds()}초, 시간 초과는 자동 오답 처리됩니다.`;let b=document.createElement('button');b.className='primary';b.textContent='시작';b.onclick=()=>start(d);$('result').append(h,p,b);$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}
+function prepare(d){if(run)return;if(d>=1&&d<=23){$('result').hidden=true;selectLearningDay(d,true);return}$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=d===25?'오답 집중 복습':d===24?'최종 미션':`${d}일차 · ${scope(d).join(', ')}단`;let p=document.createElement('p');p.textContent=d<=8?'9문제 전체를 10초 안에 말해요. 교사가 맞음/틀림을 눌러 주세요.': `문제를 중복 없이 섞어 검사해요. 한 문제당 ${randomSeconds()}초, 시간 초과는 자동 오답 처리됩니다.`;let b=document.createElement('button');b.className='primary';b.textContent='시작';b.onclick=()=>start(d);$('result').append(h,p,b);$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}
 function updateTimer(){if(!run||run.ended||run.transition)return;const r=run,random=r.d>8,limit=random?r.limit:10,elapsed=(performance.now()-(random?r.questionStart:r.start))/1000,left=Math.max(0,limit-elapsed);const panel=$('timerPanel');panel.classList.remove('elapsed');panel.classList.toggle('random',random);panel.classList.toggle('urgent',left<=(random?1:3));panel.classList.toggle('warning',random?left<=2&&left>1:left<=6&&left>3);$('timerLabel').textContent=left<=(random?1:3)?'시간이 얼마 남지 않았어요!':random?'문제별 남은 시간':'남은 시간';$('time').textContent=(Math.ceil(left*10)/10).toFixed(1)+'초';$('timerFill').style.width=(left/limit*100)+'%';if(elapsed>=limit){if(random)mark(false,true);else finish(true)}}
 function start(d,override,fromDashboard=false){if(queue.length)save();else refreshRemote();if(conflict||!diskReady){alert('저장 연결을 확인하고 다시 시도하세요.');return}const mode=d<=8?($('mode').value==='type'?'type':'oral'):(override||$('mode').value);document.body.classList.add('testing');document.body.classList.toggle('practice',mode==='bubble');if(d===24&&mode!=='bubble'&&state().passed.length<23){document.body.classList.remove('testing');return;}if(fromDashboard)beginDashboardGame();let q=d>=24?(mode==='bubble'?practiceKeys(state()):Object.keys(state().wrong)).map(k=>k.split(',').map(Number)):d>=17?(mode==='bubble'?adaptiveNine(scope(d),state()):mixedNine(scope(d))):pairs(scope(d));if(d>8)shuffle(q);run={d,q,i:0,bad:[],timeouts:0,limit:mode==='bubble'?practiceSeconds():randomSeconds(),questionStart:0,start:performance.now(),mode,transition:false};$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=true;$('practiceLimit').disabled=true;characterSettings.disabled=true;settingsOutfitButton.disabled=true;$('recordTools').hidden=true;$('importData').disabled=true;$('home').hidden=$('result').hidden=true;$('test').hidden=false;if(!q.length){finish(false);return}show();if(mode!=='type')$('question').focus({preventScroll:true});updateTimer();if(!run)return;timer=setInterval(updateTimer,30);$('test').scrollIntoView({block:'center'})}
 function show(){ $('feedback').textContent='';let r=run,[a,b]=r.q[r.i];const index=r.i;$('level').textContent=r.d===25?'오답 집중 복습':r.d===24?'최종 검사':r.d+'일차';$('count').textContent=`${r.i+1} / ${r.q.length}`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=`${a} × ${b} = ?`;$('controls').replaceChildren();if(r.mode==='bubble'){const field=document.createElement('div');field.className='bubble-field';for(const v of choices(a,b,r.d>=17&&r.d<=23?6:5)){let button=document.createElement('button');button.type='button';button.className='bubble';button.textContent=v;button.dataset.answer=v;button.onclick=()=>{if(run===r&&r.i===index&&!r.transition){r.chosen=v;mark(v===a*b)}};field.append(button)}$('controls').append(field);r.chosen=null}else if(r.mode==='oral'){for(let [label,ok] of [['틀림 ✕',false],['맞음 ✓',true]]){let b=document.createElement('button');b.textContent=label;if(ok)b.className='primary';b.onclick=()=>{if(run===r&&r.i===index)mark(ok)};$('controls').append(b)}}else{let f=document.createElement('form'),i=document.createElement('input');i.id='answer';i.setAttribute('aria-label','곱셈 정답 입력');i.inputMode='numeric';i.autocomplete='off';i.required=true;let b=document.createElement('button');b.className='primary';b.textContent='확인';f.append(i,b);f.onsubmit=e=>{e.preventDefault();if(run===r&&r.i===index)mark(Number(i.value)===a*b)};$('controls').append(f);i.focus()}r.questionStart=performance.now();}
@@ -927,13 +1015,6 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  function showDashboard(){writePreference(teacherViewPreference,'home');dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
  function updateTeacherNav(route){const activeRoute=learningViews.includes(route)?'learning':route;document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>button.setAttribute('aria-current',button.dataset.route===activeRoute?'page':'false'))}
 
- function addPopupClose(menu,items,title){
-  const heading=document.createElement('div');heading.className='popup-heading';
-  const label=document.createElement('strong');label.textContent=title;
-  const close=document.createElement('button');close.type='button';close.className='window-close popup-close';close.textContent='×';close.title='닫기';close.setAttribute('aria-label',`${title} 닫기`);
-  close.onclick=()=>{menu.open=false;menu.querySelector('summary')?.focus({preventScroll:true})};
-  heading.append(label,close);items.prepend(heading);
- }
 
  function ensureShell(){
   const main=document.querySelector('main');main.id='mainContent';
@@ -1186,6 +1267,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
 
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.teacher-popover[open]'))if(!menu.contains(event.target))menu.open=false});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault()}}});
+ addPopupClose($('examTimeMenu'),$('examTimeMenu').querySelector('.teacher-popover-items'),'시간 설정');
  ensureShell();
  document.body.classList.toggle('dashboard-home',dashboardMode);
  if(!dashboardMode&&document.body.dataset.learningView==='list')document.querySelector(`.view-tabs button[data-view="${savedTeacherView==='home'?'days':savedTeacherView}"]`)?.click();
