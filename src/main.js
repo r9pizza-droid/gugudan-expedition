@@ -1031,9 +1031,9 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   if(!document.querySelector('.teacher-nav')){
    const nav=document.createElement('aside');nav.className='teacher-nav';nav.setAttribute('aria-label','교사용 메뉴');
    nav.innerHTML=`<div class="teacher-nav-group">
-    <button type="button" data-route="home"><span class="teacher-nav-icon" aria-hidden="true">⌂</span>홈</button>
-    <button type="button" data-route="students"><span class="teacher-nav-icon" aria-hidden="true">♙</span>학생 관리</button>
-    <button type="button" data-route="learning"><span class="teacher-nav-icon" aria-hidden="true">▤</span>학습 관리</button>
+    <button type="button" data-route="home"><svg class="teacher-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg>홈</button>
+    <button type="button" data-route="students"><svg class="teacher-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/></svg>학생 관리</button>
+    <button type="button" data-route="learning"><svg class="teacher-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>학습 관리</button>
    </div><div class="teacher-class-card"><strong>2학년 학급 (${Object.keys(data.students).length}명)</strong></div>`;
    document.body.append(nav);
    nav.addEventListener('click',event=>{
@@ -1274,8 +1274,47 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const panel=[...document.querySelectorAll('#home>.adventure-panel')].at(-1);if(!panel)return;bindMissionPoints(panel);buildGameChrome(panel)
  }
 
+ // Keep floating menus attached to their trigger even near a viewport edge.
+ function positionTeacherMenu(menu){
+  const trigger=menu.querySelector('summary'),items=menu.querySelector('.teacher-popover-items');
+  items.classList.remove('viewport-popover');
+  if(getComputedStyle(items).position==='static')return;
+  const anchor=trigger.getBoundingClientRect(),viewport=window.visualViewport;
+  const left=viewport?.offsetLeft||0,top=viewport?.offsetTop||0;
+  const right=left+(viewport?.width||document.documentElement.clientWidth);
+  const bottom=top+(viewport?.height||window.innerHeight);
+  const margin=16,gap=8;
+  if(!anchor.width||anchor.bottom<top||anchor.top>bottom){menu.open=false;return}
+  const width=Math.min(items.getBoundingClientRect().width,right-left-2*margin);
+  const naturalHeight=items.getBoundingClientRect().height;
+  const below=bottom-anchor.bottom-gap-margin,above=anchor.top-top-gap-margin;
+  const opensAbove=naturalHeight>below&&above>below;
+  const available=Math.max(0,opensAbove?above:below);
+  const height=Math.min(naturalHeight,available);
+  const x=Math.max(left+margin,Math.min(anchor.right-width,right-margin-width));
+  const y=opensAbove?anchor.top-gap-height:anchor.bottom+gap;
+  items.style.setProperty('--popover-left',`${x}px`);
+  items.style.setProperty('--popover-top',`${y}px`);
+  items.style.setProperty('--popover-width',`${width}px`);
+  items.style.setProperty('--popover-height',`${available}px`);
+  items.classList.add('viewport-popover');
+ }
+ document.addEventListener('toggle',event=>{
+  const menu=event.target;
+  if(!menu.matches?.('.teacher-popover'))return;
+  if(menu.open)positionTeacherMenu(menu);
+  else menu.querySelector('.teacher-popover-items')?.classList.remove('viewport-popover');
+ },true);
+ document.addEventListener('scroll',event=>{
+  for(const menu of document.querySelectorAll('.teacher-popover[open]')){
+   if(!menu.contains(event.target))positionTeacherMenu(menu);
+  }
+ },true);
+ function updateOpenTeacherMenus(){document.querySelectorAll('.teacher-popover[open]').forEach(positionTeacherMenu)}
+ window.addEventListener('resize',updateOpenTeacherMenus);
+ window.visualViewport?.addEventListener('resize',updateOpenTeacherMenus);
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.teacher-popover[open]'))if(!menu.contains(event.target))menu.open=false});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault()}}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]')){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});event.preventDefault()}}});
  addPopupClose($('examTimeMenu'),$('examTimeMenu').querySelector('.teacher-popover-items'),'시간 설정');
  ensureShell();
  document.body.classList.toggle('dashboard-home',dashboardMode);

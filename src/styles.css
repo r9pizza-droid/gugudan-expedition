@@ -1826,3 +1826,57 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
 
 body[data-learning-view="list"]:not(.testing) .page-intro{margin-bottom:16px}
 body[data-learning-view="list"]:not(.testing) .page-intro p{display:none}
+
+/* Teacher interface: consistent feedback, typography and accessible surfaces. */
+body[data-learning-view=list] .teacher-nav button{gap:8px}
+body[data-learning-view=list] .teacher-nav button[aria-current=page]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.teacher-nav-icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body[data-learning-view=list] :is(.teacher-nav,.view-tabs,.teacher-popover,.managed-student-actions,.dashboard-card-head) :is(button,summary){word-break:keep-all;overflow-wrap:break-word;touch-action:manipulation}
+body[data-learning-view=list] .teacher-popover summary{min-block-size:var(--control-height)}
+body[data-learning-view=list] .teacher-popover summary:active{background:var(--soft)}
+body[data-learning-view=list] .teacher-popover :is(summary,button):focus-visible{outline-offset:2px}
+body[data-learning-view=list] .teacher-popover .viewport-popover{position:fixed;inset:var(--popover-top) auto auto var(--popover-left);width:var(--popover-width);min-width:0;max-width:none;max-height:var(--popover-height);overflow:auto;overscroll-behavior:contain;scroll-padding-top:56px;margin:0;z-index:40;box-shadow:0 8px 24px #17243726}
+body[data-learning-view=list] .viewport-popover .popup-heading{position:sticky;top:0;background:var(--paper);z-index:1}
+body[data-learning-view=list] .teacher-popover[open]>.teacher-popover-items{animation:teacher-menu-appear 120ms ease-out}
+body[data-learning-view=list] :is(#settingsPanel,#connectPanel,#outfitDialog,#confirmationDialog:not([data-game=true]))[open]{animation:teacher-menu-appear 150ms ease-out}
+@keyframes teacher-menu-appear{from{opacity:0}to{opacity:1}}
+body[data-learning-view=list] :is(.dashboard-card-head,.student-management-heading) button{flex-shrink:0}
+body[data-learning-view=list] .dashboard-card-head{flex-wrap:wrap}
+body[data-learning-view=list] .dashboard-students{gap:8px}
+body[data-learning-view=list] .managed-student-info{gap:8px}
+body[data-learning-view=list] .dashboard-stat strong{margin-top:8px}
+body[data-learning-view=list] .teacher-class-card strong{word-break:keep-all;overflow-wrap:break-word}
+@media screen and (min-width:1024px) and (hover:hover),screen and (min-width:1024px) and (pointer:fine){
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .head-actions{flex:0 0 auto}
+}
+body[data-learning-view=list] .learning-stage>.stage-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label){grid-template-columns:minmax(0,1fr) auto auto auto}
+body[data-learning-view=list] .learning-stage .stage-head h2{word-break:keep-all;overflow-wrap:break-word}
+body[data-learning-view=list] .learning-stage .stage-meta{margin:0}
+body[data-learning-view=list] .learning-stage .day-tile>.day-card-main:first-child{padding:0 8px 8px}
+body[data-learning-view=list] .day-card-main>span:first-child{max-width:calc(100% - 40px);min-height:calc(var(--control-height) - 16px);display:flex;align-items:center;word-break:keep-all}
+body[data-learning-view=list] .day-card-main .day-dan{word-break:keep-all;overflow-wrap:break-word}
+@media screen and (max-width:520px){
+ body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label){grid-template-columns:minmax(0,1fr) auto auto}
+ body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label) h2{grid-column:1/-1}
+ body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label) .stage-label{justify-self:start}
+ body[data-learning-view=list] .learning-stage>.stage-head .menu-chevron{justify-self:end}
+ body[data-learning-view=list] .head-inner .brand h1{word-break:keep-all;overflow-wrap:break-word}
+ body[data-learning-view=list] #diskStatus:not([data-recent-save=true]):not([data-state=error]){min-inline-size:8px}
+}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label){grid-template-columns:minmax(0,1fr) auto auto}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label) h2{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){
+ body[data-learning-view=list] .teacher-popover[open]>.teacher-popover-items,body[data-learning-view=list] :is(#settingsPanel,#connectPanel,#outfitDialog,#confirmationDialog)[open]{animation:none}
+ body[data-learning-view=list] .switch-track,body[data-learning-view=list] .switch-track::after{transition:none}
+}
+@media(prefers-contrast:more){
+ body[data-learning-view=list] :is(.teacher-popover summary,.teacher-popover-items,.dashboard-card,.managed-student,.stage-panel,.view-tabs){border-color:var(--control-line)}
+}
+@media screen and (max-width:1023px),screen and (pointer:coarse) and (hover:none){
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .head-inner{grid-template-columns:minmax(0,1fr) auto}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) #diskStatus{grid-column:1;justify-self:end}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .head-actions{grid-column:2}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .brand>div{flex:1;min-width:0}
+ :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .brand p{word-break:keep-all;overflow-wrap:break-word}
+}
