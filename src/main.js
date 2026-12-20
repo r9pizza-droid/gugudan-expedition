@@ -1190,20 +1190,40 @@ panel.addEventListener('close',()=>{
    point.onclick=()=>navigatePoint(point,true)
   })
  }
+ // Direction keys follow the drawn route, including bends and the portrait layout.
+ const routeDirections={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ function directionalCheckpoint(points,current,direction){
+  const origin=points[current-1]?.getBoundingClientRect();
+  if(!origin)return null;
+  const [horizontal,vertical]=direction;
+  let best=null,bestAlignment=0;
+  // Prefer the next day when two adjacent checkpoints lie at a similar angle.
+  for(const point of [points[current],points[current-2]]){
+   if(!pointMoves.has(point)||point.dataset.state==='locked')continue;
+   const target=point.getBoundingClientRect();
+   const dx=target.x+target.width/2-origin.x-origin.width/2;
+   const dy=target.y+target.height/2-origin.y-origin.height/2;
+   const alignment=(dx*horizontal+dy*vertical)/Math.hypot(dx,dy);
+   // Ignore tiny sideways offsets on a nearly straight segment.
+   if(alignment<.35)continue;
+   if(!best||alignment>bestAlignment+.1){best=point;bestAlignment=alignment}
+  }
+  return best;
+ }
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(document.body.classList.contains('testing')||document.querySelector('dialog[open]'))return;
   if(event.target.isContentEditable||event.target.closest('input,select,textarea,.game-student-picker[open]'))return;
-  const delta={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[event.key];
-  if(!delta&&event.key!=='Enter')return;
+  const direction=routeDirections[event.key];
+  if(!direction&&event.key!=='Enter')return;
   const map=[...document.querySelectorAll('.adventure-map')].find(el=>el.getClientRects().length);
   if(!map)return;
   const points=map.querySelectorAll('.map-point');
   const current=Number(map.dataset.targetDay||map.querySelector('[aria-pressed=true]')?.dataset.day||1);
-  if(delta){
+  if(direction){
    event.preventDefault();
-   const point=points[current-1+delta];
-   if(pointMoves.has(point)&&point.dataset.state!=='locked')navigatePoint(point,false);
+   const point=directionalCheckpoint(points,current,direction);
+   if(point)navigatePoint(point,false);
    return
   }
   if(event.target.closest('button,a,summary,[role=button]')&&!event.target.closest('.map-point'))return;
