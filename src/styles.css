@@ -1773,7 +1773,7 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
 #examTimeSummary{font-size:.875rem;font-weight:600;line-height:1.5;color:var(--muted);word-break:keep-all;white-space:nowrap}
 #examTimeMenu>summary{padding-inline:8px;white-space:nowrap}
 .exam-time-compact{display:none}
-#examTimeMenu .teacher-popover-items{width:256px;max-width:calc(100vw - 48px);left:0;right:auto}
+#examTimeMenu .teacher-popover-items:not(.viewport-popover){width:256px;max-width:calc(100vw - 48px)}
 .student-panel .practice-note{font-size:.8125rem;line-height:1.5}
 .stage-panel{padding:16px 24px}
 .stage-panel:not(:has(.learning-stage[open])){padding-block:8px}
@@ -1819,7 +1819,6 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
  .day-menu .teacher-popover-items{min-width:160px}
  .day-tile:nth-child(odd) .day-menu .teacher-popover-items{left:0;right:auto}
  .student-wrong-count{font-size:.875rem}
- #examTimeMenu .teacher-popover-items{left:0;right:auto}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) .student-summary-row{grid-template-columns:1fr}
 @media screen and (max-width:600px){
