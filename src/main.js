@@ -235,6 +235,16 @@ function setMapPosition(element,point){
  element.style.setProperty('--map-x',point.x+'%');element.style.setProperty('--map-y',point.y+'%');
  element.style.setProperty('--portrait-x',point.portrait.x+'%');element.style.setProperty('--portrait-y',point.portrait.y+'%')
 }
+// Move the scrollable map only far enough to reveal a checkpoint.
+function revealMapCheckpoint(point,center=false){
+ const viewport=point?.closest('.adventure-map-viewport');
+ if(!viewport?.classList.contains('map-accessible-scroll'))return;
+ const map=point.closest('.adventure-map');
+ const x=point.offsetLeft,y=point.offsetTop,half=point.offsetWidth/2;
+ const left=center?x-viewport.clientWidth/2:Math.min(x-half-8,Math.max(viewport.scrollLeft,x+half+8-viewport.clientWidth));
+ const top=center?y-viewport.clientHeight/2:Math.min(y-half-8,Math.max(viewport.scrollTop,y+half+8-viewport.clientHeight));
+ viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
+}
 function addMobileRoute(map){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.classList.add('mobile-route');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
@@ -667,7 +677,7 @@ function buildAdventureMapV35(s){
  }
  async function animateSegment(from,to,token){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-   currentPosition={...to};currentDay=to.day;place(currentPosition);return true;
+   currentPosition={...to};currentDay=to.day;place(currentPosition);revealMapCheckpoint(points[currentDay-1]);return true;
   }
   const [startPoint,endPoint]=portraitMap.matches?[from.portrait,to.portrait]:[from,to];
   const dx=(endPoint.x-startPoint.x)*map.clientWidth/100;
@@ -686,7 +696,7 @@ function buildAdventureMapV35(s){
   try{await anim.finished}catch{return false}
   finally{clearInterval(frameTimer);if(activeAnimation===anim){activeAnimation=null;drawMovingFrame=null}}
   if(token!==adventureMoveToken||!map.isConnected||!map.getClientRects().length){anim.cancel();return false}
-  currentPosition={...to};currentDay=to.day;anim.cancel();place(currentPosition);
+  currentPosition={...to};currentDay=to.day;anim.cancel();place(currentPosition);revealMapCheckpoint(points[currentDay-1]);
   return true;
  }
  async function followRoute(token){
@@ -949,7 +959,10 @@ mapView.addEventListener('click',()=>{applyLearningView('map',true);$('result').
 trigger.addEventListener('click',()=>{if(!panel.open){panel.showModal();close.focus({preventScroll:true})}});
 close.addEventListener('click',()=>panel.close());
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
-panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
+panel.addEventListener('close',()=>{
+ const destination=document.body.dataset.learningView==='map'?[...document.querySelectorAll('[data-game-settings],.map-settings-button')].find(element=>element.getClientRects().length):trigger;
+ destination?.focus({preventScroll:true});
+});
 })();
 ;
 (()=>{
@@ -960,24 +973,41 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const mapEl=panel.querySelector('.adventure-map');
   if(!vp||!mapEl)return;
   const isMapMode=document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing');
+  const mobile=mobileDisplay.matches,portrait=portraitMap.matches;
+  let pointSize;
   if(isMapMode){
    const vw=vp.clientWidth,vh=vp.clientHeight;
-   if(vw>0&&vh>0){
-    let mw=vw,mh=vw/MAP_RATIO;
-    if(mh>vh){mh=vh;mw=vh*MAP_RATIO}
-    mw=Math.floor(mw);mh=Math.floor(mh);
-    if(mapEl.style.width!==mw+'px')mapEl.style.width=mw+'px';
-    if(mapEl.style.height!==mh+'px')mapEl.style.height=mh+'px';
-    panel.style.setProperty('--map-rendered-width',mw+'px');
+   if(!vw||!vh)return;
+   let mw=vw,mh=portrait?vh:vw/MAP_RATIO;
+   if(!portrait&&mh>vh){mh=vh;mw=vh*MAP_RATIO}
+   pointSize=Math.max(44,portrait?Math.floor(Math.min(56,mw*.09,mh*.078)):mobile?Math.floor(mw*.049):Math.round(mw*.036));
+   // Square hit targets must fit between neighboring checkpoints and inside the canvas.
+   const positions=adventureMapLayout.map(point=>portrait?point.portrait:point);
+   let separation=Infinity,edge=Infinity;
+   for(const [index,point] of positions.entries()){
+    edge=Math.min(edge,point.x*mw/100,(100-point.x)*mw/100,point.y*mh/100,(100-point.y)*mh/100);
+    for(const other of positions.slice(index+1))separation=Math.min(separation,Math.max(Math.abs(point.x-other.x)*mw/100,Math.abs(point.y-other.y)*mh/100));
    }
+   const scale=Math.max(1,(pointSize+4)/separation,(pointSize/2+4)/edge);
+   mw=Math.ceil(mw*scale);mh=Math.ceil(mh*scale);
+   const scrollable=mw>vw+1||mh>vh+1;
+   const wasScrollable=vp.classList.contains('map-accessible-scroll');
+   const resized=mapEl.clientWidth!==mw||mapEl.clientHeight!==mh;
+   vp.classList.toggle('map-accessible-scroll',scrollable);
+   vp.setAttribute('aria-label',scrollable?'학교 모험 맵 · 지도를 밀어서 이동':'학교 모험 맵');
+   mapEl.style.width=mw+'px';mapEl.style.height=mh+'px';
+   mapEl.style.setProperty('--accessible-map-width',mw+'px');
+   mapEl.style.setProperty('--accessible-map-height',mh+'px');
+   panel.style.setProperty('--map-rendered-width',mw+'px');
+   if(scrollable&&(!wasScrollable||resized))requestAnimationFrame(()=>revealMapCheckpoint(mapEl.querySelector('.map-point[aria-pressed="true"]')||mapEl.querySelector('.map-point.active'),!wasScrollable));
   }else{
-   mapEl.style.width='';
-   mapEl.style.height='';
+   vp.classList.remove('map-accessible-scroll');
+   mapEl.style.width='';mapEl.style.height='';
    panel.style.removeProperty('--map-rendered-width');
+   const w=mapEl.clientWidth||1200;
+   pointSize=portrait?Math.floor(Math.min(56,w*.09,mapEl.clientHeight*.078)):mobile?Math.floor(w*.049):Math.max(22,Math.round(w*.036));
   }
   const w=mapEl.clientWidth||1200;
-  const mobile=mobileDisplay.matches;
-  const pointSize=portraitMap.matches?Math.floor(Math.min(56,w*.09,mapEl.clientHeight*.078)):mobile?Math.floor(w*.049):Math.max(22,Math.round(w*0.036));
   const charScale=mobile?pointSize/45:Math.min(4.5,Math.max(0.95,w/580));
   mapEl.style.setProperty('--point-size',pointSize+'px');
   mapEl.style.setProperty('--char-scale',charScale.toFixed(3));
@@ -1115,7 +1145,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   if(wasPassed)record.className='danger-action';
   record.onclick=()=>{dialog.close();if(wasPassed)deleteDayPass(s,day,studentName);else manualPass(s,day,studentName,fromDashboard)};secondary.append(record);
   const management=document.createElement('details');management.className='mission-management';
-  const managementLabel=document.createElement('summary');managementLabel.textContent='교사 관리';
+  const managementLabel=document.createElement('summary');managementLabel.innerHTML='교사 관리 <span class="menu-chevron" aria-hidden="true"></span>';
   management.append(managementLabel,secondary);actions.append(management);
   const info=document.createElement('div');info.className='mission-info';info.append(dayLabel,heading,exampleRow);
   content.append(info,host);if(status!=='active'&&status!=='unpassed')content.append(statusText);content.append(actions);
@@ -1187,7 +1217,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  function buildGameChrome(panel){
   if(!panel||panel.querySelector('.game-hud'))return;
   const s=state(),hud=document.createElement('div');hud.className='game-hud';
-  hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기">⌂</button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기">⚙︎</button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name">${escapeHTML(data.active)}</span><span aria-hidden="true" class="game-student-arrow">▾</span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
+  hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기">⌂</button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기">⚙︎</button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name">${escapeHTML(data.active)}</span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
   const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');dock.innerHTML='<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary" data-game-challenge>▶<span>도전하기</span></button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>';
   const picker=hud.querySelector('.game-student-picker');
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
@@ -1312,11 +1342,59 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   items.style.setProperty('--popover-height',`${available}px`);
   items.classList.add('viewport-popover');
  }
+ // A downward swipe from a popup heading dismisses it without committing a form.
+ let popupDrag=null;
+ const swipeClosings=new WeakMap();
+ function clearSwipeOffset(surface){
+  const timer=swipeClosings.get(surface);
+  if(timer===undefined)return;
+  clearTimeout(timer);swipeClosings.delete(surface);surface.style.removeProperty('translate');
+ }
+ const popupHeadings='.popup-heading,.settings-heading,.connect-heading,.outfit-heading,.confirmation-heading,.mission-title';
+ document.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!event.isPrimary||event.target.closest('button,input,select,a'))return;
+  const heading=event.target.closest(popupHeadings),owner=heading?.closest('dialog[open],details[open]');
+  if(!owner)return;
+  const surface=owner.matches('dialog')?owner:owner.querySelector('.teacher-popover-items,.game-student-options');
+  if(!surface)return;
+  clearSwipeOffset(surface);
+  surface.getAnimations().filter(animation=>animation.id==='popup-swipe-return').forEach(animation=>animation.cancel());
+  popupDrag={owner,surface,heading,id:event.pointerId,x:event.clientX,y:event.clientY,start:performance.now(),distance:0,active:false};
+  heading.setPointerCapture(event.pointerId);
+ });
+ document.addEventListener('pointermove',event=>{
+  const drag=popupDrag;if(!drag||event.pointerId!==drag.id)return;
+  const dy=event.clientY-drag.y,dx=event.clientX-drag.x;
+  if(!drag.active){if(dy<10||dy<Math.abs(dx))return;drag.active=true}
+  drag.distance=Math.max(0,dy);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)drag.surface.style.translate=`0 ${drag.distance}px`;
+ });
+ function finishPopupSwipe(event,cancelled=false){
+  const drag=popupDrag;if(!drag||event.pointerId!==drag.id)return;
+  popupDrag=null;
+  if(!drag.active){drag.surface.style.removeProperty('translate');return}
+  const elapsed=Math.max(1,performance.now()-drag.start);
+  if(!cancelled&&drag.owner.open&&(drag.distance>=64||(drag.distance>=32&&drag.distance/elapsed>.5))){
+   if(drag.surface.style.translate)swipeClosings.set(drag.surface,setTimeout(()=>clearSwipeOffset(drag.surface),180));
+   if(drag.owner.matches('dialog'))drag.owner.close('cancel');
+   else{drag.owner.open=false;drag.owner.querySelector('summary')?.focus({preventScroll:true})}
+   return;
+  }
+  drag.surface.style.removeProperty('translate');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const animation=drag.surface.animate([{translate:`0 ${drag.distance}px`},{translate:'0 0'}],{duration:160,easing:'ease-out'});
+   animation.id='popup-swipe-return';
+  }
+ }
+ document.addEventListener('pointerup',event=>finishPopupSwipe(event));
+ document.addEventListener('pointercancel',event=>finishPopupSwipe(event,true));
  document.addEventListener('toggle',event=>{
   const menu=event.target;
-  if(!menu.matches?.('.teacher-popover'))return;
-  if(menu.open)positionTeacherMenu(menu);
-  else menu.querySelector('.teacher-popover-items')?.classList.remove('viewport-popover');
+  if(menu.open&&menu.matches?.('dialog,.teacher-popover,.game-student-picker')){
+   const surface=menu.matches('dialog')?menu:menu.querySelector('.teacher-popover-items,.game-student-options');
+   if(surface)clearSwipeOffset(surface);
+  }
+  if(menu.matches?.('.teacher-popover')&&menu.open)positionTeacherMenu(menu);
  },true);
  document.addEventListener('scroll',event=>{
   for(const menu of document.querySelectorAll('.teacher-popover[open]')){

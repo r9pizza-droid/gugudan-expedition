@@ -490,7 +490,7 @@ section{box-shadow:var(--shadow-sm)}
 body.testing{background:var(--canvas)}
 body.testing #test{border-color:transparent;box-shadow:var(--shadow-md)}
 body.testing .map-settings-button{display:none}
-body[data-learning-view=map]:not(.testing) .adventure-panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100vw;height:100dvh;padding:6px max(8px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));margin:0;border:0;border-radius:0;background:#10251d;box-shadow:none;overflow:hidden}
+body[data-learning-view=map]:not(.testing) .adventure-panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100vw;height:100dvh;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));margin:0;border:0;border-radius:0;background:#10251d;box-shadow:none;overflow:hidden}
 body[data-learning-view=map]:not(.testing) .adventure-map-viewport{flex:1 1 auto;min-height:0;width:100%;height:auto;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:0;background:#10251d}
 body[data-learning-view=map]:not(.testing) .adventure-map{width:min(100%,calc((100dvh - 104px) * 1.59875));height:auto;max-width:100%;max-height:100%;min-width:0;aspect-ratio:2558/1600;flex:none;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 4px 20px #00000055}
 body[data-learning-view=map]:not(.testing) .map-detail{position:relative;left:auto;right:auto;bottom:auto;z-index:12;box-sizing:border-box;height:84px;flex:0 0 84px;flex-wrap:nowrap;white-space:nowrap;overflow:auto;width:min(100%,var(--map-rendered-width,100%));margin:0;padding:4px 10px;border-style:solid;border-width:14px;border-radius:0;border-image-source:url("../assets/ui/reward_frame.png");border-image-slice:66 fill;border-image-repeat:stretch;background:transparent;color:#2b2013;box-shadow:0 6px 20px #00000055;backdrop-filter:none;image-rendering:pixelated}
@@ -571,14 +571,14 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 
 #missionDialog{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:transparent;color:#2b2013;overflow:visible;overscroll-behavior:contain}
 #missionDialog::backdrop{background:#061321b8;backdrop-filter:blur(2px)}
-.mission-window{position:relative;padding:54px 32px 32px;border-style:solid;border-width:30px;border-image-source:url("../assets/ui/mission_panel.png");border-image-slice:88 fill;border-image-repeat:stretch;background:#fff4d8;image-rendering:pixelated;filter:drop-shadow(0 16px 24px #0008)}
-.mission-title{position:absolute;top:-22px;left:50%;transform:translateX(-50%);min-width:240px;padding:12px 28px;border:4px solid #2a241d;border-radius:12px;background:#146fc9;color:#fff;text-align:center;text-shadow:2px 2px #153969;box-shadow:0 5px 0 #14243b;font-size:1.25rem;white-space:nowrap}
+.mission-window{position:relative;padding:56px 32px 32px;border-style:solid;border-width:30px;border-image-source:url("../assets/ui/mission_panel.png");border-image-slice:88 fill;border-image-repeat:stretch;background:#fff4d8;image-rendering:pixelated;filter:drop-shadow(0 16px 24px #0008)}
+.mission-title{position:absolute;top:-24px;left:50%;transform:translateX(-50%);min-width:240px;padding:8px 24px;border:4px solid #2a241d;border-radius:12px;background:#146fc9;color:#fff;text-align:center;text-shadow:2px 2px #153969;box-shadow:0 5px 0 #14243b;font-size:1.25rem;white-space:nowrap}
 .mission-close{position:absolute;top:0;right:0;z-index:2;display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;background:transparent;color:#392a1a;font-size:1.5rem;line-height:1;box-shadow:none}
 .mission-content{text-align:center}
-.mission-day{display:inline-flex;padding:6px 16px;border-radius:24px;background:#187fe8;color:#fff;font-weight:800}
-.mission-content h2{margin:12px 0;color:#211b15;font-size:1.5rem}
+.mission-day{display:inline-flex;padding:8px 16px;border-radius:24px;background:#187fe8;color:#fff;font-weight:800}
+.mission-content h2{margin:8px 0;color:#211b15;font-size:1.5rem}
 .mission-examples{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0}
-.mission-examples span{padding:8px 12px;border:2px solid #c89e58;border-radius:8px;background:#fff8df;font-weight:750}
+.mission-examples span{padding:8px 16px;border:2px solid #c89e58;border-radius:8px;background:#fff8df;font-weight:750}
 .mission-sprite-host{display:grid;place-items:center;height:112px;margin:8px auto;overflow:hidden}
 .mission-sprite-host .map-character{--char-scale:1.15;filter:drop-shadow(0 3px 0 #d9a94c)}
 .mission-status{min-height:24px;color:#5a4429}
@@ -586,7 +586,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .mission-actions button{min-height:56px;border:3px solid #15375a;background:#fff8df;color:#2b2013;font-weight:800}
 .mission-actions .primary{background:linear-gradient(#35adff,#0877dd);color:#fff;text-shadow:1px 2px #164e89}
 .mission-secondary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.reward-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.reward-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:24px 0}
 .reward-grid img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
 .reward-grid .locked{filter:grayscale(1);opacity:.28}
 
@@ -648,17 +648,17 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  /* The existing sprite foot anchor already aligns with the checkpoint center. */
  .adventure-map .map-party{margin-top:0}
  #missionDialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;border-radius:16px}
- .mission-window{padding:49px 10px 12px;border:4px solid #432c16;border-radius:16px;background:linear-gradient(#fff9e7,#ffe7ba);box-shadow:inset 0 0 0 5px #edc181;filter:none}
- .mission-title{top:6px;min-width:0;padding:6px 20px;font-size:18px;background:linear-gradient(#248df2,#1150b0);border-width:3px;box-shadow:inset 0 0 0 2px white,0 3px #14243b}
+ .mission-window{padding:48px 16px 16px;border:4px solid #432c16;border-radius:16px;background:linear-gradient(#fff9e7,#ffe7ba);box-shadow:inset 0 0 0 5px #edc181;filter:none}
+ .mission-title{top:8px;min-width:0;padding:8px 16px;font-size:18px;background:linear-gradient(#1664b1,#1150b0);border-width:3px;box-shadow:inset 0 0 0 2px white,0 3px #14243b}
  .mission-close{right:4px;top:4px;min-width:48px;width:48px;min-height:48px;min-block-size:48px;height:48px;padding:0}
- .mission-info{margin:14px 4px 6px;border:2px solid #ca9856;border-radius:12px;background:#fff5dc;padding:10px 5px}
+ .mission-info{margin:16px 8px 8px;border:2px solid #ca9856;border-radius:12px;background:#fff5dc;padding:8px}
  .mission-content h2{display:inline;margin-left:8px;font-size:19px}
- .mission-day{padding:4px 12px}
- .mission-examples{margin:10px 0 0;gap:5px}
+ .mission-day{padding:8px 16px}
+ .mission-examples{margin:8px 0 0;gap:8px}
  .mission-examples span{padding:4px 8px}
  .mission-sprite-host{height:90px;margin:0 auto}
  .mission-sprite-host .map-character{--char-scale:1.6}
- .mission-status{font-size:14px;margin:3px 0}
+ .mission-status{font-size:14px;margin:8px 0}
  .mission-actions{margin:8px auto 0;max-width:320px}
  .mission-actions .primary{font-size:21px;box-shadow:inset 0 -5px #00469f,0 3px #36271a;border-radius:12px}
  .mission-secondary-actions button{padding:4px;font-size:14px;min-height:44px}
@@ -743,13 +743,13 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  --pixel-corners: polygon(0 12px,4px 12px,4px 7px,8px 7px,8px 3px,14px 3px,14px 0,calc(100% - 14px) 0,calc(100% - 14px) 3px,calc(100% - 8px) 3px,calc(100% - 8px) 7px,calc(100% - 4px) 7px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 7px),calc(100% - 8px) calc(100% - 7px),calc(100% - 8px) calc(100% - 3px),calc(100% - 14px) calc(100% - 3px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 3px),8px calc(100% - 3px),8px calc(100% - 7px),4px calc(100% - 7px),4px calc(100% - 12px),0 calc(100% - 12px));
  width:min(480px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
- padding:28px 6px 9px;overflow:auto;border-radius:0;
+ padding:32px 8px 8px;overflow:auto;border-radius:0;
  color:#251a14;filter:drop-shadow(0 6px 0 #21160988);
 }
 #missionDialog[data-kind=mission]::backdrop {background:#061322a8;backdrop-filter:none}
 #missionDialog[data-kind=mission] .mission-window {
  isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;filter:none;
- padding:42px clamp(14px,5vw,32px) 18px;
+ padding:48px 16px 16px;
 }
 #missionDialog[data-kind=mission] .mission-window::before {
  content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--pixel-corners);
@@ -760,8 +760,8 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  background:#fff3d7;box-shadow:inset 0 0 0 4px #ffe9ba,inset 0 0 0 7px #dfb679,inset 0 0 0 10px #fffcdf;
 }
 #missionDialog[data-kind=mission] .mission-title {
- display:flex;align-items:center;justify-content:center;gap:6px;top:-24px;
- min-width:0;width:max-content;max-width:calc(100% - 64px);padding:9px 13px;
+ display:flex;align-items:center;justify-content:center;gap:8px;top:-24px;
+ min-width:0;width:max-content;max-width:calc(100% - 64px);padding:8px 16px;
  font-size:clamp(18px,5.5vw,28px);font-weight:900;line-height:1.15;
  border:0;border-radius:0;clip-path:var(--pixel-corners);
  background:#171f35;isolation:isolate;
@@ -769,7 +769,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 }
 #missionDialog[data-kind=mission] .mission-title::before {
  content:"";position:absolute;inset:3px;z-index:-1;clip-path:var(--pixel-corners);
- background:linear-gradient(#198df6,#0843a4);box-shadow:inset 0 0 0 3px #fff2d3,inset 0 0 0 5px #65ccff,inset 0 -7px #073578;
+ background:linear-gradient(#1664b1,#0843a4);box-shadow:inset 0 0 0 3px #fff2d3,inset 0 0 0 5px #65ccff,inset 0 -7px #073578;
 }
 #missionDialog[data-kind=mission] .mission-title img {width:1.2em;height:1.2em;object-fit:contain;image-rendering:pixelated}
 #missionDialog[data-kind=mission] .mission-close {
@@ -778,15 +778,15 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  box-shadow:none;background:transparent;color:#392a1a;font-size:29px;
 }
 #missionDialog[data-kind=mission] .mission-info {
- border:2px solid #d4a56c;border-radius:12px;padding:12px 6px 15px;margin:0;
+ border:2px solid #d4a56c;border-radius:12px;padding:16px 8px;margin:0;
  background:#fff7e3;
 }
-#missionDialog[data-kind=mission] .mission-day {font-size:clamp(16px,4.8vw,23px);padding:4px 14px;background:#096bd9;font-weight:900}
+#missionDialog[data-kind=mission] .mission-day {font-size:clamp(16px,4.8vw,23px);padding:8px 16px;background:#16589b;font-weight:900}
 #missionDialog[data-kind=mission] .mission-content h2 {display:inline;margin:0 0 0 8px;font-size:clamp(17px,5vw,24px);font-weight:900;overflow-wrap:anywhere}
-#missionDialog[data-kind=mission] .mission-examples {flex-wrap:nowrap;align-items:center;gap:5px;margin:13px 0 0}
-#missionDialog[data-kind=mission] .mission-examples span {padding:5px 7px;background:#fff1c9;border:2px solid #c99b5e;border-radius:8px;font-size:clamp(14px,3.9vw,19px);white-space:nowrap;font-weight:900}
+#missionDialog[data-kind=mission] .mission-examples {flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+#missionDialog[data-kind=mission] .mission-examples span {padding:8px;background:#fff1c9;border:2px solid #c99b5e;border-radius:8px;font-size:clamp(14px,3.9vw,19px);white-space:nowrap;font-weight:900}
 #missionDialog[data-kind=mission] .mission-sprite-host {
- position:relative;display:grid;place-items:end center;height:clamp(92px,29vw,145px);margin:12px auto 0;overflow:visible;
+ position:relative;display:grid;place-items:end center;height:clamp(92px,29vw,145px);margin:8px auto 0;overflow:visible;
 }
 #missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:2.25}
 #missionDialog[data-kind=mission] .mission-sprite-host::before,
@@ -795,34 +795,34 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 }
 #missionDialog[data-kind=mission] .mission-sprite-host::before {right:calc(50% + 44px)}
 #missionDialog[data-kind=mission] .mission-sprite-host::after {left:calc(50% + 44px);transform:scaleX(-1)}
-#missionDialog[data-kind=mission] .mission-actions {display:grid;grid-template-columns:1fr;gap:4px;margin:0 auto;max-width:100%}
+#missionDialog[data-kind=mission] .mission-actions {display:grid;grid-template-columns:1fr;gap:8px;margin:0 auto;max-width:100%}
 #missionDialog[data-kind=mission] .mission-actions .primary {
  display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:clamp(60px,13vw,84px);
- padding:10px 12px;border:0;border-radius:0;clip-path:var(--pixel-corners);
+ padding:8px 16px;border:0;border-radius:0;clip-path:var(--pixel-corners);
  position:relative;isolation:isolate;background:#18283b;
  font-size:clamp(23px,6vw,32px);font-weight:900;color:#fff;line-height:1.1;text-shadow:0 2px #123c75,-1px -1px #123c75,1px 1px #123c75;
 }
 #missionDialog[data-kind=mission] .mission-actions .primary:not(:disabled)::before {
  content:"";position:absolute;inset:3px;z-index:-1;clip-path:var(--pixel-corners);
- background:linear-gradient(#30b7ff,#0884ea 55%,#0862c8);box-shadow:inset 0 0 0 3px #a4eaff,inset 0 -8px #05439d;
+ background:linear-gradient(#2166b4,#15589f 55%,#0843a4);box-shadow:inset 0 0 0 3px #a4eaff,inset 0 -8px #05439d;
 }
-#missionDialog[data-kind=mission] .mission-actions .primary:disabled {background:#827b70;color:#fff;box-shadow:inset 0 0 0 4px #4c453a;font-size:16px;text-shadow:none}
+#missionDialog[data-kind=mission] .mission-actions .primary:disabled {background:#655d53;color:#fff;box-shadow:inset 0 0 0 4px #4c453a;font-size:16px;text-shadow:none}
 #missionDialog[data-kind=mission] .mission-actions .primary:active:not(:disabled) {transform:translateY(2px);filter:brightness(.85)}
-#missionDialog[data-kind=mission] .mission-status {min-height:0;margin:5px 0 8px;font-size:14px}
-#missionDialog[data-kind=mission] .mission-management summary {cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#725132}
-#missionDialog[data-kind=mission] .mission-management summary::after {content:" ▾";margin-left:4px}
-#missionDialog[data-kind=mission] .mission-management[open] summary::after {content:" ▴"}
-#missionDialog[data-kind=mission] .mission-secondary-actions {grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
-#missionDialog[data-kind=mission] .mission-secondary-actions button {min-height:44px;padding:5px;font-size:14px}
+#missionDialog[data-kind=mission] .mission-status {min-height:0;margin:8px 0;font-size:14px}
+#missionDialog[data-kind=mission] .mission-management summary {cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#725132;list-style:none}
+#missionDialog[data-kind=mission] .mission-management summary::-webkit-details-marker{display:none}
+#missionDialog[data-kind=mission] .mission-management[open] .menu-chevron{transform:rotate(180deg)}
+#missionDialog[data-kind=mission] .mission-secondary-actions {grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+#missionDialog[data-kind=mission] .mission-secondary-actions button {min-height:48px;min-block-size:48px;padding:8px;font-size:14px}
 #missionDialog[data-kind=mission] :is(button,summary):focus-visible {outline:3px solid #133e85;outline-offset:-5px}
 @media(max-width:360px) {
  #missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:1.75}
- #missionDialog[data-kind=mission] .mission-examples span {padding:4px}
+ #missionDialog[data-kind=mission] .mission-examples b{display:none}
 }
 @media(max-height:500px) and (orientation:landscape) {
  #missionDialog[data-kind=mission] {width:min(620px,calc(100vw - 32px))}
- #missionDialog[data-kind=mission] .mission-window {padding-top:32px;padding-bottom:12px}
- #missionDialog[data-kind=mission] .mission-content {display:grid;grid-template-columns:1fr 126px;gap:4px 10px;align-items:center}
+ #missionDialog[data-kind=mission] .mission-window {padding-top:32px;padding-bottom:16px}
+ #missionDialog[data-kind=mission] .mission-content {display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center}
  #missionDialog[data-kind=mission] .mission-sprite-host {height:90px;margin:0}
  #missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:1.5}
  #missionDialog[data-kind=mission] .mission-sprite-host::before,#missionDialog[data-kind=mission] .mission-sprite-host::after {width:23px;height:23px}
@@ -835,9 +835,9 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 @media(prefers-reduced-motion:reduce){.mission-window{animation:none!important}.dashboard-card,.teacher-nav button{scroll-behavior:auto}}
 @media(prefers-reduced-transparency:reduce){.teacher-nav,.game-dock{background:var(--paper);backdrop-filter:none}}
 
-.cloud-login {max-width: 440px; margin: 10vh auto; padding: 18px}
+.cloud-login {max-width: 440px; margin: 10vh auto; padding: 24px}
 .cloud-login form {display:grid; gap:16px; margin-top:24px}
-.cloud-login label {display:grid; gap:6px}
+.cloud-login label {display:grid; gap:8px}
 .cloud-login input {width:100%; min-height:48px}
 
 body.cloud-login-active > :not(.cloud-login):not(script) {display:none!important}
@@ -1319,7 +1319,7 @@ body[data-learning-view=map] #outfitDialog button.primary{
 @media(max-width:520px){
   #outfitDialog{padding:16px}
   #outfitDialog .outfit-preview .map-character{--char-scale:1.8}
-  #outfitDialog .outfit-gender label{padding:4px}
+  #outfitDialog .outfit-gender label{padding:8px}
   body[data-learning-view=map] #outfitDialog{padding:8px}
 }
 
@@ -1332,7 +1332,7 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
 .student-management-tab{display:none!important}
 .student-management-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .student-management-heading h2{font-size:1.75rem;margin:0}
-.student-management-heading p{margin-top:4px}
+.student-management-heading p{margin-top:8px}
 .managed-students{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr));gap:16px}
 .managed-student{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
 .managed-student-select{display:flex;align-items:center;gap:16px;flex:1;min-width:0;padding:8px;border-color:transparent;background:transparent;text-align:left}
@@ -1357,7 +1357,7 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
 @media screen and (max-width:760px){
   body[data-learning-view=list] .student-panel>.row{grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-learning-view=list] .student-panel>.row label:nth-child(3){grid-column:auto}
-  .view-tabs button{padding:8px 2px;gap:4px}
+  .view-tabs button{padding:8px 0;gap:8px}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .student-panel>.row{grid-template-columns:1fr}
 
@@ -1568,6 +1568,8 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
     height:auto;
     line-height:1.5;
     padding:8px;
+    gap:8px;
+    margin:0;
   }
   body[data-learning-view="map"]:not(.testing) .game-dock{
     z-index:10;
@@ -1786,7 +1788,7 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
 .learning-stage .day-tile{position:relative;padding:8px;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
 .learning-stage .day-tile[data-passed=true]{background:var(--success-bg);border-color:#9dbfac}
 .learning-stage .day-tile[data-selected=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--soft)}
-.learning-stage .day-tile>.day-card-main:first-child{flex:1;justify-content:flex-start;width:100%;height:auto;min-height:88px;padding:8px 48px 8px 8px;gap:4px;border:0;border-radius:0;background:transparent;color:var(--ink);box-shadow:none;font-size:.875rem;line-height:1.5;text-align:left}
+.learning-stage .day-tile>.day-card-main:first-child{flex:1;justify-content:flex-start;width:100%;height:auto;min-height:88px;padding:8px 48px 8px 8px;gap:8px;border:0;border-radius:0;background:transparent;color:var(--ink);box-shadow:none;font-size:.875rem;line-height:1.5;text-align:left}
 .day-card-main .day-dan{font-size:1.25rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
 .day-card-main .day-status{color:var(--muted);font-weight:650}
 .day-tile[data-passed=true] .day-dan,.day-tile[data-passed=true] .day-status{color:var(--success)}
@@ -1847,7 +1849,7 @@ body[data-learning-view=list] .teacher-popover :is(summary,button):focus-visible
 body[data-learning-view=list] .teacher-popover .viewport-popover{position:fixed;inset:var(--popover-top) auto auto var(--popover-left);width:var(--popover-width);min-width:0;max-width:none;max-height:var(--popover-height);overflow:auto;overscroll-behavior:contain;scroll-padding-top:56px;margin:0;z-index:40;box-shadow:0 8px 24px #17243726}
 body[data-learning-view=list] .viewport-popover .popup-heading{position:sticky;top:0;background:var(--paper);z-index:1}
 body[data-learning-view=list] .teacher-popover[open]>.teacher-popover-items{animation:teacher-menu-appear 120ms ease-out}
-body[data-learning-view=list] :is(#settingsPanel,#connectPanel,#outfitDialog,#confirmationDialog:not([data-game=true]))[open]{animation:teacher-menu-appear 150ms ease-out}
+dialog[open]{animation:teacher-menu-appear 150ms ease-out}
 @keyframes teacher-menu-appear{from{opacity:0}to{opacity:1}}
 body[data-learning-view=list] :is(.dashboard-card-head,.student-management-heading) button{flex-shrink:0}
 body[data-learning-view=list] .dashboard-card-head{flex-wrap:wrap}
@@ -1889,3 +1891,37 @@ body[data-learning-view=list] .day-card-main .day-dan{word-break:keep-all;overfl
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .brand>div{flex:1;min-width:0}
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list]:not(.testing) .brand p{word-break:keep-all;overflow-wrap:break-word}
 }
+
+/* Preserve the illustrated route while leaving real, non-overlapping 44px map targets. */
+body[data-learning-view=map]:not(.testing) .adventure-map-viewport.map-accessible-scroll{
+ display:block;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scroll-behavior:auto;
+}
+body[data-learning-view=map]:not(.testing) .map-accessible-scroll .adventure-map{
+ width:var(--accessible-map-width)!important;height:var(--accessible-map-height)!important;max-width:none;max-height:none;flex:none;
+}
+body[data-learning-view=map]:not(.testing) .map-point{min-width:44px;min-height:44px;min-block-size:44px;touch-action:pan-x pan-y}
+/* The heading is the swipe region. Controls and scrollable content retain native gestures. */
+:is(.popup-heading,.settings-heading,.connect-heading,.outfit-heading,.confirmation-heading,.mission-title){touch-action:none}
+:is(.popup-heading,.settings-heading,.connect-heading,.outfit-heading,.confirmation-heading,.mission-title) button{touch-action:manipulation}
+@supports (transition-behavior:allow-discrete){
+ dialog{opacity:0;transition:opacity 160ms ease,display 160ms allow-discrete,overlay 160ms allow-discrete}
+ dialog[open]{opacity:1;animation:none}
+ dialog:not([open]){pointer-events:none}
+ dialog::backdrop{opacity:0;transition:opacity 160ms ease,display 160ms allow-discrete,overlay 160ms allow-discrete}
+ dialog[open]::backdrop{opacity:1}
+ @starting-style{dialog[open],dialog[open]::backdrop{opacity:0}}
+}
+@supports selector(details::details-content){
+ :is(.teacher-popover,.game-student-picker)::details-content{opacity:0;transition:opacity 140ms ease,content-visibility 140ms allow-discrete}
+ :is(.teacher-popover,.game-student-picker)[open]::details-content{opacity:1}
+ :is(.teacher-popover,.game-student-picker):not([open])::details-content{pointer-events:none}
+ body[data-learning-view=list] .teacher-popover[open]>.teacher-popover-items{animation:none}
+}
+@media(prefers-contrast:more){
+ body[data-learning-view=map] :is(.game-hud button,.game-student-picker summary,.game-dock button,.map-point){outline:2px solid #101a31;outline-offset:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ dialog,dialog::backdrop,:is(.teacher-popover,.game-student-picker)::details-content{transition:none!important;animation:none!important}
+}
+.window-close:active,#missionDialog .mission-close:active{opacity:.65}
+body[data-learning-view=map] .game-student-picker summary:active{filter:brightness(.95)}
