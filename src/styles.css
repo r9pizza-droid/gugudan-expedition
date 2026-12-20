@@ -1738,3 +1738,20 @@ body[data-learning-view="map"] .game-student-options .popup-heading{position:sti
 .teacher-popover .teacher-popover-items .window-close:is(:hover,:active),
 body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:active),
 #missionDialog .mission-close:is(:hover,:active){background:transparent;box-shadow:none}
+
+/* App-owned confirmation dialog, with the existing pixel UI assets on game actions. */
+#confirmationDialog{width:min(448px,calc(100% - 32px));max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:24px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 16px 48px #17243755}
+#confirmationDialog::backdrop{background:#101a31a8}
+#confirmationDialog form{display:grid;gap:16px}
+.confirmation-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.confirmation-heading h2{font-size:1.25rem;line-height:1.5;min-width:0}
+#confirmationMessage{font:650 1rem/1.5 var(--font);word-break:keep-all;overflow-wrap:anywhere}
+.confirmation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.confirmation-actions button{min-height:48px;white-space:normal;padding:8px}
+#confirmationDialog[data-game="true"]{padding:16px;border:24px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;box-shadow:none;image-rendering:pixelated}
+#confirmationDialog[data-game="true"] .confirmation-heading h2{font-family:var(--game-font);color:#111a35}
+#confirmationDialog[data-game="true"] .window-close{color:#111a35}
+#confirmationDialog[data-game="true"] .confirmation-actions button{min-height:56px;border:12px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;font-family:var(--game-font);box-shadow:none;padding:4px}
+#confirmationDialog[data-game="true"] .confirmation-actions .primary{border-image-source:url("../assets/ui/button_selected.png")}
+#confirmationDialog[data-game="true"] .confirmation-actions button:active{border-image-source:url("../assets/ui/button_pressed.png")}
+@media(max-width:360px){#confirmationDialog[data-game="true"]{padding:8px;border-width:16px}}
