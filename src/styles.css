@@ -408,7 +408,7 @@ button,input,select{min-block-size:var(--control-height)}
 .student-panel label{min-width:0}
 .head-right{gap:var(--space-1);flex:1 1 auto}
 .head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1);flex:none}
-.head-actions button{inline-size:100%;min-inline-size:88px;block-size:var(--control-height);min-block-size:var(--control-height);display:flex;align-items:center;justify-content:center;font-size:.875rem;padding:var(--space-1)}
+.head-actions>button{inline-size:100%;min-inline-size:88px;block-size:var(--control-height);min-block-size:var(--control-height);display:flex;align-items:center;justify-content:center;font-size:.875rem;padding:var(--space-1)}
 .days{align-items:start}
 .day-tile>button:first-child{block-size:var(--day-height);min-block-size:var(--day-height);padding:var(--space-1) var(--space-2)}
 .day-start,.day-pass,.day-delete{min-block-size:var(--control-height);width:100%}
@@ -444,7 +444,7 @@ body:has(#settingsPanel[open]){overflow:hidden}
  .student-panel>.row label:nth-child(3){grid-column:1/-1}
 }
 @media screen and (max-width:760px){
- .head-actions button{min-inline-size:80px}
+ .head-actions>button{min-inline-size:80px}
  .view-tabs button{min-block-size:max(64px,var(--control-height))}
  .day-tile>button:first-child{padding:var(--space-1);block-size:var(--day-height);min-block-size:var(--day-height)}
  .settings-heading{padding:var(--space-2)}
@@ -455,7 +455,7 @@ body:has(#settingsPanel[open]){overflow:hidden}
 @media screen and (max-width:520px){
  .head-right{flex:1 1 100%;width:100%}
  .head-actions{flex:0 0 auto}
- .head-actions button{min-inline-size:80px}
+ .head-actions>button{min-inline-size:80px}
  .sheet-actions{grid-template-columns:1fr}
  #settingsPanel[open]{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 }
@@ -474,7 +474,7 @@ h1,h2,h3{line-height:1.25}
 .app-head{background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:saturate(160%) blur(16px)}
 .head-inner,main{max-width:1200px}
 .brand-symbol{border-radius:var(--radius-small);box-shadow:var(--shadow-sm)}
-.head-actions button{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.head-actions>button{background:var(--paper);border-color:var(--line);color:var(--ink)}
 main{padding-top:var(--space-3)}
 .page-intro{margin-bottom:var(--space-2)}
 .page-intro h2{font-size:clamp(1.5rem,3vw,2rem)}
@@ -595,7 +595,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  body:not(.testing)[data-learning-view="list"] .app-head .head-inner{max-width:none;padding-left:32px;padding-right:24px}
  body:not(.testing)[data-learning-view="list"] .head-inner,body:not(.testing)[data-learning-view="list"] .head-right{flex-wrap:nowrap}
  body:not(.testing)[data-learning-view="list"] .head-actions{display:flex;grid-template-columns:none;align-items:center;flex-wrap:nowrap}
- body:not(.testing)[data-learning-view="list"] .head-actions button{inline-size:auto;min-inline-size:80px;padding-inline:12px}
+ body:not(.testing)[data-learning-view="list"] .head-actions>button{inline-size:auto;min-inline-size:80px;padding-inline:12px}
  body:not(.testing)[data-learning-view="list"] #diskStatus{max-width:none}
  body:not(.testing)[data-learning-view="list"] main{max-width:none;margin-left:232px;padding:24px 32px 64px}
  body.dashboard-home:not(.testing)[data-learning-view="list"] .teacher-dashboard{display:block}
@@ -1455,7 +1455,7 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
   body[data-learning-view="list"]:not(.testing) .head-actions .teacher-badge{
     display:none;
   }
-  body[data-learning-view="list"]:not(.testing) .head-actions button{
+  body[data-learning-view="list"]:not(.testing) .head-actions>button{
     width:100%;
     min-width:0;
     min-height:48px;
@@ -1717,9 +1717,9 @@ body[data-learning-view="map"] .game-student-options .window-close{
 .outfit-heading,.popup-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .outfit-heading h2{min-width:0;line-height:1.5}
 .popup-heading{padding:0 0 8px;border-bottom:1px solid var(--line)}
-.popup-heading strong{min-width:0;font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.popup-heading strong{flex:1;min-width:0;font-size:.875rem;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
 :is(.popup-heading,.confirmation-heading,.outfit-heading,.settings-heading,.connect-heading)>.window-close{margin-inline-start:auto}
-.teacher-popover .teacher-popover-items .popup-heading>.window-close{margin-inline-start:auto;margin-inline-end:-8px}
+.teacher-popover .teacher-popover-items .popup-heading>.window-close{flex:0 0 48px;inline-size:48px;min-inline-size:48px;max-inline-size:48px;block-size:48px;min-block-size:48px;padding:0;margin-inline-start:auto;margin-inline-end:-8px;justify-content:center;font:700 1.5rem/1 var(--font)}
 body[data-learning-view="map"] #outfitDialog .outfit-heading{background:#fff4d8}
 body[data-learning-view="map"] #outfitDialog .window-close,
 body[data-learning-view="map"] .game-student-options .window-close{
