@@ -26,7 +26,16 @@ function disk(method,body){const x=new XMLHttpRequest();x.open(method,method==='
 let saveNoticeTimer;
 function status(message,error=false,showSaveNotice=false){
  const headerStatus=$('diskStatus');
- headerStatus.textContent=message;headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':'connected';
+ let label=message.startsWith('✓')?'저장 완료':'연결 완료';
+ if(error){
+  if(message.startsWith('연결 끊김'))label='연결 끊김';
+  else if(message.startsWith('저장 대기'))label='저장 대기';
+  else if(message.startsWith('기록 충돌'))label='기록 충돌';
+  else label='저장 오류';
+ }
+ headerStatus.textContent=error?label:message.startsWith('✓')?'✓ '+label:'● '+label;
+ headerStatus.dataset.shortLabel=label;headerStatus.title=message;headerStatus.setAttribute('aria-label',message);
+ headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':'connected';
  if(error||showSaveNotice){
   clearTimeout(saveNoticeTimer);delete headerStatus.dataset.recentSave;
   if(!error){headerStatus.dataset.recentSave='true';saveNoticeTimer=setTimeout(()=>delete headerStatus.dataset.recentSave,2500)}
@@ -72,7 +81,7 @@ async function pollRemote(){
    if(base!==JSON.stringify(data))render();
   }
   const message=lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료';
-  if($('diskStatus').textContent!==message)status(message);
+  if($('settingsSaveStatus').textContent!==message)status(message);
  }catch(error){
   if(stillCurrent()){diskReady=false;status('연결 끊김 — 서버를 확인하세요.',true)}
  }finally{pollingRemote=false}

@@ -51,7 +51,7 @@ button.danger-action:disabled{color:var(--muted);background:var(--panel);border-
 .brand p{font-size:0.75rem}
 .head-right{justify-content:flex-end;flex:1}
 .head-right button{white-space:nowrap;background:var(--soft);color:var(--accent);border-color:transparent;font-size:0.8125rem}
-#diskStatus{font-size:0.75rem;color:var(--success);max-width:240px;overflow-wrap:anywhere;text-align:right}
+#diskStatus{font-size:0.75rem;color:var(--success);flex:none;max-width:none;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;text-align:right}
 #diskStatus[data-error="true"]{color:var(--danger)}
 #diskStatus[data-error="true"]::before{content:"⚠ "}
 main{max-width:1120px;margin:0 auto;padding:var(--space-4) var(--space-3) 64px}
@@ -363,7 +363,7 @@ button:active:not(:disabled){filter:none;box-shadow:inset 0 0 0 2px currentColor
 .switch-control input:checked+.switch-track::after{transform:translateX(24px);background:var(--on-accent)}
 .switch-control input:focus-visible+.switch-track{outline:3px solid var(--accent);outline-offset:2px}
 /* Long labels and larger reading sizes may use more lines. */
-.brand h1,.brand p,.stage-head h2,.stage-meta,#diskStatus,button{overflow-wrap:anywhere}
+.brand h1,.brand p,.stage-head h2,.stage-meta,button{overflow-wrap:anywhere}
 .view-tabs button{white-space:normal}
 .view-tabs svg{width:1.5rem;height:1.5rem;max-width:100%;max-height:100%}
 .record-tools summary,.matrix th button,.sheet-item button{min-height:48px}
@@ -596,7 +596,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  body:not(.testing)[data-learning-view="list"] .head-inner,body:not(.testing)[data-learning-view="list"] .head-right{flex-wrap:nowrap}
  body:not(.testing)[data-learning-view="list"] .head-actions{display:flex;grid-template-columns:none;align-items:center;flex-wrap:nowrap}
  body:not(.testing)[data-learning-view="list"] .head-actions button{inline-size:auto;min-inline-size:80px;padding-inline:12px}
- body:not(.testing)[data-learning-view="list"] #diskStatus{max-width:160px}
+ body:not(.testing)[data-learning-view="list"] #diskStatus{max-width:none}
  body:not(.testing)[data-learning-view="list"] main{max-width:none;margin-left:232px;padding:24px 32px 64px}
  body.dashboard-home:not(.testing)[data-learning-view="list"] .teacher-dashboard{display:block}
  body.dashboard-home:not(.testing)[data-learning-view="list"] .page-intro,
@@ -1681,7 +1681,7 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
  body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="connected"]::before{background:var(--success)}
  body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="error"]::before{background:var(--danger)}
  body[data-learning-view="list"]:not(.testing) #diskStatus[data-recent-save="true"]::after{content:"저장 완료";font-size:.75rem;line-height:1.5;white-space:nowrap}
- body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="error"]::after{content:"저장 오류";font-size:.75rem;line-height:1.5;white-space:nowrap}
+ body[data-learning-view="list"]:not(.testing) #diskStatus[data-state="error"]::after{content:attr(data-short-label);font-size:.75rem;line-height:1.5;white-space:nowrap}
  body[data-learning-view="list"]:not(.testing) .head-actions{grid-column:3;grid-row:1;grid-template-columns:1fr;justify-items:end}
  body[data-learning-view="list"]:not(.testing) .head-actions .teacher-popover{width:auto}
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) .brand{grid-column:1/-1}
