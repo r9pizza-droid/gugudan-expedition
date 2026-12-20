@@ -667,7 +667,31 @@ function buildFullscreenAdventureMap(s){const sec=buildAdventureMapV36(s),gear=d
 function clearWrong(s,keys,finalOnly=false){for(const k of keys){if(!finalOnly)delete s.wrong[k];if(s.finalWrong)delete s.finalWrong[k]}s.crown=false;refreshRecords()}
 $('resetStudent').onclick=()=>{if(run)return;if(confirm(`'${data.active}' 학생의 모든 검사 기록을 초기화할까요? 이름은 유지됩니다. 복구할 수 없습니다.`)){data.students[data.active]=blankRecord(state().character,studentOutfit(state()));refreshRecords()}};
 $('resetAll').onclick=()=>{if(run)return;if(confirm('모든 학생의 진도와 오답 기록을 초기화할까요? 학생 이름은 유지됩니다. 복구할 수 없습니다.')&&confirm('전체 학생 기록을 정말 초기화하시겠습니까?')){for(const n of Object.keys(data.students))data.students[n]=blankRecord(data.students[n].character,studentOutfit(data.students[n]));refreshRecords()}};
-$('deleteStudent').onclick=()=>{if(run)return;const n=data.active;if(!confirm(`'${n}' 학생과 모든 기록을 삭제할까요? 복구할 수 없습니다.`))return;delete data.students[n];if(!Object.keys(data.students).length){data.students['학생 1']=blankRecord()}data.active=Object.keys(data.students)[0];refreshRecords()};
+function requestStudentName(currentName){
+ const name=prompt(currentName===undefined?'학생 이름':'새 학생 이름',currentName??'')?.trim();
+ if(!name||name===currentName)return null;
+ if(Object.hasOwn(data.students,name)){alert('이미 있는 이름입니다.');return null}
+ return name;
+}
+function renameStudent(name){
+ if(run||!Object.hasOwn(data.students,name))return;
+ const newName=requestStudentName(name);if(!newName)return;
+ data.students=Object.fromEntries(Object.entries(data.students).map(([key,record])=>[key===name?newName:key,record]));
+ if(data.active===name)data.active=newName;
+ for(const cache of [adventureCharacterDays,adventurePassedSnapshots,v36RewardSnapshots]){
+  if(cache.has(name))cache.set(newName,cache.get(name));cache.delete(name);
+ }
+ refreshRecords();
+}
+function deleteStudent(name){
+ if(run||!Object.hasOwn(data.students,name))return;
+ if(!confirm(`'${name}' 학생과 모든 기록을 삭제할까요? 복구할 수 없습니다.`))return;
+ delete data.students[name];
+ for(const cache of [adventureCharacterDays,adventurePassedSnapshots,v36RewardSnapshots])cache.delete(name);
+ if(!Object.keys(data.students).length)data.students['학생 1']=blankRecord();
+ if(data.active===name)data.active=Object.keys(data.students)[0];
+ refreshRecords();
+}
 function render(){$('settingsStudent').textContent='현재 학생: '+data.active;$('randomLimit').value=String(randomSeconds());let s=state();$('student').replaceChildren(...Object.keys(data.students).map(n=>new Option(n,n,n===data.active,n===data.active)));$('summary').textContent=`${s.passed.length}/23일 완료 · 오답 ${Object.keys(s.wrong).length}개${s.crown?' · 곱셈구구의 왕':''}`;$('overall').style.width=s.passed.length/23*100+'%';$('home').replaceChildren();[[1,8,'1단계 · 순서대로 (10초)'],[9,16,'2단계 · 각 단 랜덤'],[17,23,'3단계 · 누적 랜덤 (9문제)']].forEach(([a,b,title])=>{let sec=document.createElement('section'), h=document.createElement('h2');sec.className='stage-panel';const head=document.createElement('div');head.className='stage-head';const parts=title.split(' · ');const label=document.createElement('span');label.className='stage-label';label.textContent=parts[0];h.textContent=parts[1];const metric=document.createElement('span');metric.className='stage-meta';metric.textContent=`${s.passed.filter(d=>d>=a&&d<=b).length} / ${b-a+1} 통과`;head.append(label,h,metric);sec.append(head);let g=document.createElement('div');g.className='days';for(let d=a;d<=b;d++){let btn=document.createElement('button');btn.className=s.passed.includes(d)?'done':'';btn.textContent=`${d}일차 ${s.passed.includes(d)?'✓':''}`;let small=document.createElement('div');small.className='muted';small.textContent=scope(d).join('·')+'단';btn.append(small);btn.onclick=()=>prepare(d);btn.setAttribute('aria-expanded','false');const tile=document.createElement('div');tile.className='day-tile';tile.dataset.day=String(d);tile.append(btn);if(s.passed.includes(d)){const del=document.createElement('button');del.type='button';del.className='danger-action day-delete';del.textContent='기록 삭제';del.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 통과 기록 삭제`);del.onclick=()=>{if(run||state()!==s)return;if(confirm(`${data.active} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`)){s.passed=s.passed.filter(x=>x!==d);s.crown=false;refreshRecords()}};tile.append(del)}else{const pass=document.createElement('button');pass.type='button';pass.className='day-pass';pass.textContent='통과 처리';pass.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 검사 없이 통과 처리`);pass.onclick=()=>manualPass(s,d);tile.append(pass)}g.append(tile)}sec.append(g);$('home').append(sec)});$('home').append(buildMatrix(s));
 $('home').append(buildFullscreenAdventureMap(s),buildWorksheet(s),buildPractice(s));$('practiceLimit').value=String(practiceSeconds());save()}
 function finalIcon(n){if(n>=3)return '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="currentColor"/></svg>';return checkIcon(n)}
@@ -692,7 +716,7 @@ if(document.body.dataset.learningView==='map'){
 }else if(canRetry){
  const retry=document.createElement('button');retry.textContent='다시 도전';
  retry.onclick=()=>r.mode==='bubble'?start(r.d,'bubble'):prepare(r.d);result.append(retry);
-}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;$('result').hidden=true;render()};$('add').onclick=()=>{let n=prompt('학생 이름')?.trim();if(!n)return;if(Object.hasOwn(data.students,n)){alert('이미 있는 이름입니다.');return}Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;$('result').hidden=true;render()};render();
+}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;refreshRecords()};render();
 ;
 (()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();document.getElementById('connectShortcut').focus();});})();
 ;
@@ -828,9 +852,9 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   }
   if(!document.getElementById('studentManagement')){
    const panel=document.createElement('section');panel.id='studentManagement';panel.setAttribute('aria-labelledby','studentManagementTitle');
-   panel.innerHTML='<div class="student-management-heading"><div><h2 id="studentManagementTitle">학생 관리</h2><p id="managedStudentCount" class="muted"></p></div><button type="button" class="primary" id="managedStudentAdd">학생 추가</button></div><div id="managedStudents" class="managed-students"></div>';
+   panel.innerHTML='<div class="student-management-heading"><div><h2 id="studentManagementTitle">학생 관리</h2><p id="managedStudentCount" class="muted"></p></div></div><div id="managedStudents" class="managed-students"></div>';
    document.querySelector('.view-tabs').after(panel);
-   panel.querySelector('#managedStudentAdd').onclick=()=>$('add').click();
+   const addStudent=$('add');addStudent.classList.add('primary');panel.querySelector('.student-management-heading').append(addStudent);
   }
   if(!document.getElementById('teacherDashboard')){
    const dashboard=document.createElement('div');dashboard.id='teacherDashboard';dashboard.className='teacher-dashboard';dashboard.setAttribute('aria-label','교사용 학습 대시보드');
@@ -1023,11 +1047,15 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
    info.append(studentName,details,progress);select.append(avatar,info);
    select.onclick=()=>{selectManagedStudent(name);list.querySelector('[aria-current="true"]')?.focus({preventScroll:true})};
    const actions=document.createElement('div');actions.className='managed-student-actions';
-   const outfit=document.createElement('button');outfit.type='button';outfit.textContent='의상 선택';outfit.setAttribute('aria-label',name+' 의상 선택');
-   outfit.onclick=()=>{selectManagedStudent(name);openOutfitSettings()};
+   const edit=document.createElement('details');edit.className='teacher-popover managed-student-edit';
+   edit.innerHTML='<summary>학생 편집 <span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-popover-items"><button type="button" data-student-rename>이름 변경</button><button type="button" data-student-outfit>캐릭터·의상</button><button type="button" class="danger-action" data-student-delete>학생 삭제</button></div>';
+   edit.querySelector('summary').setAttribute('aria-label',name+' 학생 편집');
+   edit.querySelector('[data-student-rename]').onclick=()=>{edit.open=false;renameStudent(name)};
+   edit.querySelector('[data-student-outfit]').onclick=()=>{edit.open=false;selectManagedStudent(name);openOutfitSettings()};
+   edit.querySelector('[data-student-delete]').onclick=()=>{edit.open=false;deleteStudent(name)};
    const records=document.createElement('button');records.type='button';records.textContent='기록 관리';records.setAttribute('aria-label',name+' 기록 관리');
    records.onclick=()=>{selectManagedStudent(name);$('settingsShortcut').click();$('recordTools').scrollIntoView({block:'start'})};
-   actions.append(outfit,records);row.append(select,actions);list.append(row);
+   actions.append(edit,records);row.append(select,actions);list.append(row);
   }
  }
  function renderDashboard(){

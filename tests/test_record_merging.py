@@ -1,7 +1,7 @@
 import copy
 import unittest
 from unittest.mock import patch
-from server import DEFAULT, merge_document, public_data, valid
+from server import DEFAULT, MergeConflict, merge_document, public_data, valid
 from api.cloud import CloudRecords, AuthenticationError, authenticate
 
 
@@ -56,6 +56,20 @@ class RecordMergeTests(unittest.TestCase):
         current['students']['학생 1']['passed'].append(3)
         result = merge_document(payload(base, desired, 'c'), current)
         self.assertEqual(public_data(result)['students']['학생 1']['passed'], [2, 3])
+
+    def test_student_rename_preserves_record_and_rejects_concurrent_edits(self):
+        base = copy.deepcopy(self.base)
+        base['students']['학생 1'].update(passed=[1, 2], wrong={'2,3': 2}, outfitId='school')
+        desired = copy.deepcopy(base)
+        desired['students']['가상 학생 변경'] = desired['students'].pop('학생 1')
+        desired['active'] = '가상 학생 변경'
+        result = merge_document(payload(base, desired, 'f'), base)
+        self.assertEqual(result['students']['가상 학생 변경'], base['students']['학생 1'])
+        self.assertNotIn('학생 1', result['students'])
+        concurrent = copy.deepcopy(base)
+        concurrent['students']['학생 1']['passed'].append(3)
+        with self.assertRaises(MergeConflict):
+            merge_document(payload(base, desired, 'f'), concurrent)
 
     @patch('api.cloud.configuration', return_value=('https://example.supabase.co', 'public', 'sb_secret_test'))
     @patch('api.cloud.request_json')

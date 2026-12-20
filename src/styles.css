@@ -1328,7 +1328,6 @@ body[data-learning-view=map] #outfitDialog button.primary{
 body[data-view=students][data-learning-view=list]:not(.testing):not(.dashboard-home) #studentManagement{display:block}
 body[data-view=students][data-learning-view=list]:not(.testing) :is(.page-intro,.student-panel,#home,#result){display:none!important}
 body[data-learning-view=list] .student-panel>.row{grid-template-columns:repeat(4,minmax(0,1fr))}
-body[data-learning-view=list] .student-panel #add,
 body[data-learning-view=list] .student-panel label:has(#characterSettings){display:none}
 .student-management-tab{display:none!important}
 .student-management-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
@@ -1695,4 +1694,15 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) .brand{grid-column:1/-1}
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) #diskStatus{grid-row:2}
  :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view="list"]:not(.testing) .head-actions{grid-row:2}
+}
+
+/* Student identity actions live in the student-management list. */
+body[data-learning-view="list"] #settingsOutfitButton{display:none}
+.managed-student-actions{align-items:flex-start}
+.managed-student-edit summary{justify-content:center;min-width:96px}
+.managed-student-edit .teacher-popover-items button{min-width:0;width:100%}
+@media screen and (max-width:760px){
+ .managed-student-edit summary{min-width:0}
+ .managed-student-edit[open]{grid-column:1/-1}
+ .managed-student-edit .teacher-popover-items{position:static;width:100%;margin-top:8px;min-width:0;max-width:none;box-shadow:none}
 }
