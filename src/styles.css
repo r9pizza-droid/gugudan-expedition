@@ -1646,19 +1646,15 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
 
 /* Teacher navigation and compact dashboard menus. */
 .teacher-popover{position:relative;flex:none}
-.teacher-popover summary,.teacher-learning-group summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:700;line-height:1.5}
-.teacher-popover summary::-webkit-details-marker,.teacher-learning-group summary::-webkit-details-marker{display:none}
+.teacher-popover summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:700;line-height:1.5}
+.teacher-popover summary::-webkit-details-marker{display:none}
 .teacher-popover summary{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
-.teacher-popover[open] .menu-chevron,.teacher-learning-group[open]>summary .menu-chevron{transform:rotate(180deg)}
+.teacher-popover[open] .menu-chevron{transform:rotate(180deg)}
 .teacher-popover-items{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:grid;width:max-content;min-width:176px;max-width:calc(100vw - 32px);padding:8px;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:var(--shadow-sm)}
 .teacher-popover .teacher-popover-items button{display:flex;justify-content:flex-start;align-items:center;min-height:48px;width:100%;height:auto;padding:8px 16px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);text-align:left;white-space:normal;line-height:1.5}
 .teacher-popover .teacher-popover-items button:hover{background:var(--soft)}
 .teacher-popover .teacher-popover-items .danger-action{color:var(--danger)}
-.teacher-popover summary:focus-visible,.teacher-learning-group summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.teacher-learning-group summary{justify-content:flex-start;padding:8px 12px;color:var(--muted)}
-.teacher-learning-group summary .menu-chevron{margin-left:auto}
-.teacher-learning-links{display:grid;gap:8px;margin:8px 0 0 16px;padding-left:8px;border-left:1px solid var(--line)}
-.teacher-learning-links button{gap:8px;font-size:.875rem;min-height:48px}
+.teacher-popover summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .teacher-class-card{margin-top:auto;padding:8px 16px;border-radius:8px;box-shadow:none}
 .teacher-class-card strong{margin:0;line-height:1.5}
 .dashboard-map-card{padding:16px}

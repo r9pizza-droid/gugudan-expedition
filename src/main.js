@@ -760,7 +760,7 @@ if(document.body.dataset.learningView==='map'){
  retry.onclick=()=>r.mode==='bubble'?start(r.d,'bubble'):prepare(r.d);result.append(retry);
 }$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;refreshRecords()};render();
 ;
-(()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();document.getElementById('connectShortcut').focus();});})();
+(()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();document.getElementById('connectShortcut').focus();});})();
 ;
 (()=>{const root=document.documentElement,appearance=document.getElementById('appearance'),scale=document.getElementById('textScale'),displayTools=document.getElementById('displayTools');const mapSetting=document.createElement('label');mapSetting.className='map-setting';mapSetting.htmlFor='mapEnabled';mapSetting.innerHTML='<span>모험 맵 사용<small>학습 목록과 23개 체크포인트 맵을 전환합니다.</small></span><span class="switch-control"><input id="mapEnabled" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span></span>';displayTools.insertBefore(mapSetting,displayTools.lastElementChild);const mapEnabled=mapSetting.querySelector('input'),viewSwitch=document.createElement('div');viewSwitch.id='learningViewSwitch';viewSwitch.className='learning-view-switch';viewSwitch.setAttribute('role','group');viewSwitch.setAttribute('aria-label','학습 화면 선택');viewSwitch.innerHTML='<button id="listView" type="button">목록 보기</button><button id="mapView" type="button">모험 맵 보기</button>';document.querySelector('.view-tabs').before(viewSwitch);const listView=viewSwitch.firstElementChild,mapView=viewSwitch.lastElementChild;
 const values={appearance:['auto','light','dark'],textScale:['100','112','125','150','200'],mapEnabled:['off','on'],learningView:['list','map']};
@@ -769,7 +769,7 @@ const values={appearance:['auto','light','dark'],textScale:['100','112','125','1
 function displayKey(k){return 'gugudan-v29-display-'+(mobileDisplay.matches&&k==='mapEnabled'?'mobile-':'')+k}
 function get(k,f){return readPreference(displayKey(k),values[k],f)}
 function set(k,v){writePreference(displayKey(k),v)}
-function applyLearningView(view,remember=false){const selected=mapEnabled.checked&&view==='map'?'map':'list';if(selected==='map'&&document.body.dataset.view!=='days')document.querySelector('.view-tabs button[data-view=days]')?.click();document.body.dataset.learningView=selected;listView.setAttribute('aria-pressed',String(selected==='list'));mapView.setAttribute('aria-pressed',String(selected==='map'));if(remember)set('learningView',selected)}
+function applyLearningView(view,remember=false){const selected=mapEnabled.checked&&view==='map'?'map':'list';document.body.dataset.learningView=selected;if(selected==='map'&&document.body.dataset.view!=='days')document.querySelector('.view-tabs button[data-view=days]')?.click();listView.setAttribute('aria-pressed',String(selected==='list'));mapView.setAttribute('aria-pressed',String(selected==='map'));if(remember)set('learningView',selected)}
 function apply(){root.dataset.appearance=appearance.value;root.dataset.textScale=scale.value;viewSwitch.hidden=true;applyLearningView(get('learningView',mapEnabled.checked?'map':'list'))}
 appearance.value=get('appearance','auto');scale.value=get('textScale','100');function restoreMapMode(){mapEnabled.checked=get('learningView',get('mapEnabled','off')==='on'?'map':'list')==='map';apply()}
 restoreMapMode();
@@ -852,7 +852,11 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
  const nextDay=s=>Array.from({length:23},(_,index)=>index+1).find(day=>!s.passed.includes(day))||23;
 
  const teacherViewPreference='gugudan-v29-display-teacherView';
- const savedTeacherView=readPreference(teacherViewPreference,['home','students','days','wrong','sheet','practice'],'home');
+ const learningTabPreference='gugudan-v29-display-learningTab';
+ const learningViews=['days','wrong','sheet','practice'];
+ const savedTeacherView=readPreference(teacherViewPreference,['home','students',...learningViews],'home');
+ let lastLearningTab=readPreference(learningTabPreference,learningViews,learningViews.includes(savedTeacherView)?savedTeacherView:'days');
+ writePreference(learningTabPreference,lastLearningTab);
  let dashboardMode=savedTeacherView==='home'&&document.body.dataset.learningView!=='map';
 
  function switchListView(view='days'){
@@ -868,7 +872,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   if(!toggle)return;toggle.checked=true;toggle.dispatchEvent(new Event('change',{bubbles:true}));
  }
  function showDashboard(){writePreference(teacherViewPreference,'home');dashboardMode=true;document.body.classList.add('dashboard-home');updateTeacherNav('home');renderDashboard()}
- function updateTeacherNav(route){document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>{const current=button.dataset.route===route;button.setAttribute('aria-current',current?'page':'false');if(current&&button.closest('details'))button.closest('details').open=true})}
+ function updateTeacherNav(route){const activeRoute=learningViews.includes(route)?'learning':route;document.querySelectorAll('.teacher-nav [data-route]').forEach(button=>button.setAttribute('aria-current',button.dataset.route===activeRoute?'page':'false'))}
 
  function addPopupClose(menu,items,title){
   const heading=document.createElement('div');heading.className='popup-heading';
@@ -886,10 +890,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
    nav.innerHTML=`<div class="teacher-nav-group">
     <button type="button" data-route="home"><span class="teacher-nav-icon" aria-hidden="true">⌂</span>홈</button>
     <button type="button" data-route="students"><span class="teacher-nav-icon" aria-hidden="true">♙</span>학생 관리</button>
-    <details class="teacher-learning-group" open><summary><span class="teacher-nav-icon" aria-hidden="true">▤</span>학습 관리<span class="menu-chevron" aria-hidden="true">⌄</span></summary><div class="teacher-learning-links">
-    <button type="button" data-route="days"><span class="teacher-nav-icon" aria-hidden="true">▦</span>학습 목록</button>
-    <button type="button" data-route="wrong"><span class="teacher-nav-icon" aria-hidden="true">◇</span>오답 관리</button>
-    <button type="button" data-route="sheet"><span class="teacher-nav-icon" aria-hidden="true">▤</span>문제지 인쇄</button></div></details>
+    <button type="button" data-route="learning"><span class="teacher-nav-icon" aria-hidden="true">▤</span>학습 관리</button>
    </div><div class="teacher-class-card"><strong>2학년 학급 (${Object.keys(data.students).length}명)</strong></div>`;
    document.body.append(nav);
    nav.addEventListener('click',event=>{
@@ -897,7 +898,7 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
     const route=button.dataset.route;
     if(route==='home')showDashboard();
     else if(route==='students')switchListView('students');
-    else switchListView(route);
+    else if(route==='learning')switchListView(lastLearningTab);
    });
   }
   if(!document.getElementById('studentManagement')){
@@ -1141,13 +1142,14 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   writePreference(teacherViewPreference,'days');updateTeacherNav('days');
  });
  document.querySelector('.view-tabs').addEventListener('click',event=>{
-  const button=event.target.closest('button[data-view]');if(!button)return;
+  const button=event.target.closest('button[data-view]');if(!button||document.body.dataset.learningView==='map')return;
   dashboardMode=false;document.body.classList.remove('dashboard-home');
+  if(learningViews.includes(button.dataset.view)){lastLearningTab=button.dataset.view;writePreference(learningTabPreference,lastLearningTab)}
   writePreference(teacherViewPreference,button.dataset.view);
   updateTeacherNav(button.dataset.view);renderStudentManagement();
  });
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(syncTeacherHeader).observe(document.querySelector('.app-head'));window.addEventListener('resize',syncTeacherHeader);
  const baseRender=render;render=function(){baseRender();renderDashboard();renderStudentManagement();enhanceCurrentMap()};
- mobileDisplay.addEventListener('change',renderDashboard);
+ mobileDisplay.addEventListener('change',()=>{document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&document.body.dataset.view==='days'?'학습 목록':'학습 관리';renderDashboard()});
  document.addEventListener('keydown',event=>{const dialog=document.getElementById('missionDialog');if(event.key==='Escape'&&dialog?.open){event.preventDefault();event.stopImmediatePropagation();dialog.close()}},{capture:true});
 })();
