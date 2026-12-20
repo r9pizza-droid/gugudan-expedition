@@ -1772,6 +1772,7 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
 .exam-time-controls{display:flex;flex:1 1 17rem;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 #examTimeSummary{font-size:.875rem;font-weight:600;line-height:1.5;color:var(--muted);word-break:keep-all;white-space:nowrap}
 #examTimeMenu>summary{padding-inline:8px;white-space:nowrap}
+.exam-time-compact{display:none}
 #examTimeMenu .teacher-popover-items{width:256px;max-width:calc(100vw - 48px);left:0;right:auto}
 .student-panel .practice-note{font-size:.8125rem;line-height:1.5}
 .stage-panel{padding:16px 24px}
@@ -1821,10 +1822,15 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
  #examTimeMenu .teacher-popover-items{left:0;right:auto}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) .student-summary-row{grid-template-columns:1fr}
-@media screen and (max-width:520px){
- :root:is([data-text-scale="150"],[data-text-scale="200"]) .student-exam-row .exam-mode{flex-direction:column;align-items:stretch;white-space:normal}
- :root:is([data-text-scale="150"],[data-text-scale="200"]) .student-exam-row .exam-mode select{width:100%;flex:none}
- :root:is([data-text-scale="150"],[data-text-scale="200"]) #examTimeSummary{white-space:normal}
+@media screen and (max-width:600px){
+ .student-exam-row{flex-wrap:nowrap;gap:8px}
+ .student-exam-row .exam-mode{flex:1 1 0;min-width:0}
+ .exam-mode-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .exam-mode select{padding-inline:8px;white-space:nowrap;text-overflow:ellipsis}
+ .exam-time-controls{flex:0 0 auto;min-width:0}
+ .exam-time-label,#examTimeSummary{display:none}
+ .exam-time-compact{display:inline;white-space:nowrap}
+ :root[data-text-scale="200"] #examTimeCompact{display:none}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) .student-progress{border:0;padding:0}
 

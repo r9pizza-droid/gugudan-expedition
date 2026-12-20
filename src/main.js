@@ -810,8 +810,21 @@ const learningStageSpecs=[
  {from:9,to:16,title:'2단계 · 각 단 랜덤'},
  {from:17,to:23,title:'3단계 · 누적 랜덤',tag:'9문제'}
 ];
+const compactExamDisplay=matchMedia('(max-width:600px)');
+const examModeLabels=[...$('mode').options].map(option=>[option,option.textContent]);
+function updateExamModeLabels(){
+ const compactLabels={oral:'교사 채점',type:'직접 입력',bubble:'자기주도'};
+ for(const [option,fullLabel] of examModeLabels)option.label=compactExamDisplay.matches?compactLabels[option.value]:fullLabel;
+}
+compactExamDisplay.addEventListener('change',updateExamModeLabels);
+updateExamModeLabels();
 function updateLearningControls(){
- $('examTimeSummary').textContent=`랜덤 ${randomSeconds()}초 · 자기주도 ${practiceSeconds()}초`;
+ const timeDescription=`랜덤 ${randomSeconds()}초 · 자기주도 ${practiceSeconds()}초`;
+ $('examTimeSummary').textContent=timeDescription;
+ $('examTimeCompact').textContent=`${randomSeconds()}/${practiceSeconds()}초`;
+ const timeTrigger=$('examTimeMenu').querySelector('summary');
+ timeTrigger.setAttribute('aria-label',`시간 설정 · ${timeDescription}`);
+ timeTrigger.title=timeDescription;
  $('practiceModeNote').hidden=$('mode').value!=='bubble';
  for(const button of document.querySelectorAll('[data-main-exam]')){
   const day=Number(button.dataset.mainExam),label=day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';
