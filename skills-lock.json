@@ -1,10 +1,17 @@
 {
   "skills": {
     "apple-design": {
-      "commit": "eb3fb3a0dccdd957c53a48a28c258cd9163d942b",
-      "computedHash": "054e914f07d0c3fbb9a0d02fdfb0672780b0384c5fee19643d96ab1aa45edb51",
-      "skillPath": "SKILL.md",
-      "source": "dickwu/apple-design-skill",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "5a0abd703e9dbe3fa2da28e839097454bafeaac60a6d804be372af5c92f72768",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
       "sourceType": "github"
     }
   },
