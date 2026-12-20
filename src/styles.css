@@ -1333,8 +1333,8 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
 .student-management-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .student-management-heading h2{font-size:1.75rem;margin:0}
 .student-management-heading p{margin-top:4px}
-.managed-students{display:grid;gap:8px}
-.managed-student{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
+.managed-students{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr));gap:16px}
+.managed-student{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
 .managed-student-select{display:flex;align-items:center;gap:16px;flex:1;min-width:0;padding:8px;border-color:transparent;background:transparent;text-align:left}
 .managed-student-select[aria-current=true]{border-color:var(--accent);background:var(--soft)}
 .managed-avatar{width:48px;height:56px;display:grid;place-items:center;flex:none}
@@ -1342,8 +1342,8 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
 .managed-student-info{display:grid;gap:4px;min-width:0}
 .managed-student-info strong{overflow-wrap:anywhere}
 .managed-student-info small{font-weight:500;color:var(--muted);line-height:1.5}
-.managed-student-actions{display:flex;gap:8px;flex:none}
-.managed-student-actions button{min-height:48px;min-width:96px;padding:8px}
+.managed-student-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+.managed-student-actions button{min-height:var(--control-height);min-width:0;padding:8px}
 #bulkOutfitTools{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
 #bulkOutfitTools button{width:100%;min-height:48px}
 #bulkOutfitTools p{text-align:center;margin:0}
@@ -1358,9 +1358,6 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
   body[data-learning-view=list] .student-panel>.row{grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-learning-view=list] .student-panel>.row label:nth-child(3){grid-column:auto}
   .view-tabs button{padding:8px 2px;gap:4px}
-  .managed-student{flex-direction:column;align-items:stretch;gap:8px}
-  .managed-student-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .managed-student-actions button{min-width:0}
 }
 :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .student-panel>.row{grid-template-columns:1fr}
 
@@ -1695,10 +1692,9 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
 /* Student identity actions live in the student-management list. */
 body[data-learning-view="list"] #settingsOutfitButton{display:none}
 .managed-student-actions{align-items:flex-start}
-.managed-student-edit summary{justify-content:center;min-width:96px}
+.managed-student-edit summary{justify-content:center;min-width:0;min-height:var(--control-height);text-align:center;overflow-wrap:anywhere}
 .managed-student-edit .teacher-popover-items button{min-width:0;width:100%}
 @media screen and (max-width:760px){
- .managed-student-edit summary{min-width:0}
  .managed-student-edit[open]{grid-column:1/-1}
  .managed-student-edit .teacher-popover-items{position:static;width:100%;margin-top:8px;min-width:0;max-width:none;box-shadow:none}
 }
