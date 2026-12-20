@@ -739,27 +739,27 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 }
 
 /* The same mission card is used on desktop, tablet and phone. */
-#missionDialog[data-kind=mission] {
+#missionDialog[data-kind=mission][data-game="true"] {
  --pixel-corners: polygon(0 12px,4px 12px,4px 7px,8px 7px,8px 3px,14px 3px,14px 0,calc(100% - 14px) 0,calc(100% - 14px) 3px,calc(100% - 8px) 3px,calc(100% - 8px) 7px,calc(100% - 4px) 7px,calc(100% - 4px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 4px) calc(100% - 12px),calc(100% - 4px) calc(100% - 7px),calc(100% - 8px) calc(100% - 7px),calc(100% - 8px) calc(100% - 3px),calc(100% - 14px) calc(100% - 3px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 3px),8px calc(100% - 3px),8px calc(100% - 7px),4px calc(100% - 7px),4px calc(100% - 12px),0 calc(100% - 12px));
  width:min(480px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
  max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
  padding:32px 8px 8px;overflow:auto;border-radius:0;
  color:#251a14;filter:drop-shadow(0 6px 0 #21160988);
 }
-#missionDialog[data-kind=mission]::backdrop {background:#061322a8;backdrop-filter:none}
-#missionDialog[data-kind=mission] .mission-window {
+#missionDialog[data-kind=mission][data-game="true"]::backdrop {background:#061322a8;backdrop-filter:none}
+#missionDialog[data-kind=mission][data-game="true"] .mission-window {
  isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;filter:none;
  padding:48px 16px 16px;
 }
-#missionDialog[data-kind=mission] .mission-window::before {
+#missionDialog[data-kind=mission][data-game="true"] .mission-window::before {
  content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--pixel-corners);
  background:#46301e;
 }
-#missionDialog[data-kind=mission] .mission-window::after {
+#missionDialog[data-kind=mission][data-game="true"] .mission-window::after {
  content:"";position:absolute;inset:4px;z-index:-1;clip-path:var(--pixel-corners);
  background:#fff3d7;box-shadow:inset 0 0 0 4px #ffe9ba,inset 0 0 0 7px #dfb679,inset 0 0 0 10px #fffcdf;
 }
-#missionDialog[data-kind=mission] .mission-title {
+#missionDialog[data-kind=mission][data-game="true"] .mission-title {
  display:flex;align-items:center;justify-content:center;gap:8px;top:-24px;
  min-width:0;width:max-content;max-width:calc(100% - 64px);padding:8px 16px;
  font-size:clamp(18px,5.5vw,28px);font-weight:900;line-height:1.15;
@@ -767,69 +767,69 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  background:#171f35;isolation:isolate;
  text-shadow:0 2px #102c58;
 }
-#missionDialog[data-kind=mission] .mission-title::before {
+#missionDialog[data-kind=mission][data-game="true"] .mission-title::before {
  content:"";position:absolute;inset:3px;z-index:-1;clip-path:var(--pixel-corners);
  background:linear-gradient(#1664b1,#0843a4);box-shadow:inset 0 0 0 3px #fff2d3,inset 0 0 0 5px #65ccff,inset 0 -7px #073578;
 }
-#missionDialog[data-kind=mission] .mission-title img {width:1.2em;height:1.2em;object-fit:contain;image-rendering:pixelated}
-#missionDialog[data-kind=mission] .mission-close {
+#missionDialog[data-kind=mission][data-game="true"] .mission-title img {width:1.2em;height:1.2em;object-fit:contain;image-rendering:pixelated}
+#missionDialog[data-kind=mission][data-game="true"] .mission-close {
  top:0;right:8px;min-width:48px;width:48px;min-height:48px;min-block-size:48px;height:48px;
  border:0;border-radius:0;clip-path:none;
  box-shadow:none;background:transparent;color:#392a1a;font-size:29px;
 }
-#missionDialog[data-kind=mission] .mission-info {
+#missionDialog[data-kind=mission][data-game="true"] .mission-info {
  border:2px solid #d4a56c;border-radius:12px;padding:16px 8px;margin:0;
  background:#fff7e3;
 }
-#missionDialog[data-kind=mission] .mission-day {font-size:clamp(16px,4.8vw,23px);padding:8px 16px;background:#16589b;font-weight:900}
-#missionDialog[data-kind=mission] .mission-content h2 {display:inline;margin:0 0 0 8px;font-size:clamp(17px,5vw,24px);font-weight:900;overflow-wrap:anywhere}
-#missionDialog[data-kind=mission] .mission-examples {flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
-#missionDialog[data-kind=mission] .mission-examples span {padding:8px;background:#fff1c9;border:2px solid #c99b5e;border-radius:8px;font-size:clamp(14px,3.9vw,19px);white-space:nowrap;font-weight:900}
-#missionDialog[data-kind=mission] .mission-sprite-host {
+#missionDialog[data-kind=mission][data-game="true"] .mission-day {font-size:clamp(16px,4.8vw,23px);padding:8px 16px;background:#16589b;font-weight:900}
+#missionDialog[data-kind=mission][data-game="true"] .mission-content h2 {display:inline;margin:0 0 0 8px;font-size:clamp(17px,5vw,24px);font-weight:900;overflow-wrap:anywhere}
+#missionDialog[data-kind=mission][data-game="true"] .mission-examples {flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0}
+#missionDialog[data-kind=mission][data-game="true"] .mission-examples span {padding:8px;background:#fff1c9;border:2px solid #c99b5e;border-radius:8px;font-size:clamp(14px,3.9vw,19px);white-space:nowrap;font-weight:900}
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host {
  position:relative;display:grid;place-items:end center;height:clamp(92px,29vw,145px);margin:8px auto 0;overflow:visible;
 }
-#missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:2.25}
-#missionDialog[data-kind=mission] .mission-sprite-host::before,
-#missionDialog[data-kind=mission] .mission-sprite-host::after {
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host .map-character {--char-scale:2.25}
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::before,
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::after {
  content:"";position:absolute;top:8%;width:44px;height:42px;background:url("../assets/rewards/sparkle_cluster.png") center/contain no-repeat;image-rendering:pixelated;pointer-events:none;
 }
-#missionDialog[data-kind=mission] .mission-sprite-host::before {right:calc(50% + 44px)}
-#missionDialog[data-kind=mission] .mission-sprite-host::after {left:calc(50% + 44px);transform:scaleX(-1)}
-#missionDialog[data-kind=mission] .mission-actions {display:grid;grid-template-columns:1fr;gap:8px;margin:0 auto;max-width:100%}
-#missionDialog[data-kind=mission] .mission-actions .primary {
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::before {right:calc(50% + 44px)}
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::after {left:calc(50% + 44px);transform:scaleX(-1)}
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions {display:grid;grid-template-columns:1fr;gap:8px;margin:0 auto;max-width:100%}
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions .primary {
  display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:clamp(60px,13vw,84px);
  padding:8px 16px;border:0;border-radius:0;clip-path:var(--pixel-corners);
  position:relative;isolation:isolate;background:#18283b;
  font-size:clamp(23px,6vw,32px);font-weight:900;color:#fff;line-height:1.1;text-shadow:0 2px #123c75,-1px -1px #123c75,1px 1px #123c75;
 }
-#missionDialog[data-kind=mission] .mission-actions .primary:not(:disabled)::before {
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions .primary:not(:disabled)::before {
  content:"";position:absolute;inset:3px;z-index:-1;clip-path:var(--pixel-corners);
  background:linear-gradient(#2166b4,#15589f 55%,#0843a4);box-shadow:inset 0 0 0 3px #a4eaff,inset 0 -8px #05439d;
 }
-#missionDialog[data-kind=mission] .mission-actions .primary:disabled {background:#655d53;color:#fff;box-shadow:inset 0 0 0 4px #4c453a;font-size:16px;text-shadow:none}
-#missionDialog[data-kind=mission] .mission-actions .primary:active:not(:disabled) {transform:translateY(2px);filter:brightness(.85)}
-#missionDialog[data-kind=mission] .mission-status {min-height:0;margin:8px 0;font-size:14px}
-#missionDialog[data-kind=mission] .mission-management summary {cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#725132;list-style:none}
-#missionDialog[data-kind=mission] .mission-management summary::-webkit-details-marker{display:none}
-#missionDialog[data-kind=mission] .mission-management[open] .menu-chevron{transform:rotate(180deg)}
-#missionDialog[data-kind=mission] .mission-secondary-actions {grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
-#missionDialog[data-kind=mission] .mission-secondary-actions button {min-height:48px;min-block-size:48px;padding:8px;font-size:14px}
-#missionDialog[data-kind=mission] :is(button,summary):focus-visible {outline:3px solid #133e85;outline-offset:-5px}
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions .primary:disabled {background:#655d53;color:#fff;box-shadow:inset 0 0 0 4px #4c453a;font-size:16px;text-shadow:none}
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions .primary:active:not(:disabled) {transform:translateY(2px);filter:brightness(.85)}
+#missionDialog[data-kind=mission][data-game="true"] .mission-status {min-height:0;margin:8px 0;font-size:14px}
+#missionDialog[data-kind=mission][data-game="true"] .mission-management summary {cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:#725132;list-style:none}
+#missionDialog[data-kind=mission][data-game="true"] .mission-management summary::-webkit-details-marker{display:none}
+#missionDialog[data-kind=mission][data-game="true"] .mission-management[open] .menu-chevron{transform:rotate(180deg)}
+#missionDialog[data-kind=mission][data-game="true"] .mission-secondary-actions {grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+#missionDialog[data-kind=mission][data-game="true"] .mission-secondary-actions button {min-height:48px;min-block-size:48px;padding:8px;font-size:14px}
+#missionDialog[data-kind=mission][data-game="true"] :is(button,summary):focus-visible {outline:3px solid #133e85;outline-offset:-5px}
 @media(max-width:360px) {
- #missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:1.75}
- #missionDialog[data-kind=mission] .mission-examples b{display:none}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host .map-character {--char-scale:1.75}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-examples b{display:none}
 }
 @media(max-height:500px) and (orientation:landscape) {
- #missionDialog[data-kind=mission] {width:min(620px,calc(100vw - 32px))}
- #missionDialog[data-kind=mission] .mission-window {padding-top:32px;padding-bottom:16px}
- #missionDialog[data-kind=mission] .mission-content {display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center}
- #missionDialog[data-kind=mission] .mission-sprite-host {height:90px;margin:0}
- #missionDialog[data-kind=mission] .mission-sprite-host .map-character {--char-scale:1.5}
- #missionDialog[data-kind=mission] .mission-sprite-host::before,#missionDialog[data-kind=mission] .mission-sprite-host::after {width:23px;height:23px}
- #missionDialog[data-kind=mission] .mission-sprite-host::before {right:calc(50% + 28px)}
- #missionDialog[data-kind=mission] .mission-sprite-host::after {left:calc(50% + 28px)}
- #missionDialog[data-kind=mission] .mission-actions,#missionDialog[data-kind=mission] .mission-status {grid-column:1/-1;width:100%;margin:0}
- #missionDialog[data-kind=mission] .mission-actions .primary {min-height:58px;font-size:24px}
+ #missionDialog[data-kind=mission][data-game="true"] {width:min(620px,calc(100vw - 32px))}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-window {padding-top:32px;padding-bottom:16px}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-content {display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host {height:90px;margin:0}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host .map-character {--char-scale:1.5}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::before,#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::after {width:23px;height:23px}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::before {right:calc(50% + 28px)}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host::after {left:calc(50% + 28px)}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-actions,#missionDialog[data-kind=mission][data-game="true"] .mission-status {grid-column:1/-1;width:100%;margin:0}
+ #missionDialog[data-kind=mission][data-game="true"] .mission-actions .primary {min-height:58px;font-size:24px}
 }
 
 @media(prefers-reduced-motion:reduce){.mission-window{animation:none!important}.dashboard-card,.teacher-nav button{scroll-behavior:auto}}
@@ -1381,7 +1381,6 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
   --game-font:"Galmuri11",var(--font);
 }
 body.dashboard-home #teacherDashboard .adventure-panel,
-#missionDialog[data-origin="dashboard"],
 body[data-learning-view="map"] :is(.adventure-panel,#missionDialog,#outfitDialog,#test,#result){
   font-family:var(--game-font);
 }
@@ -1746,13 +1745,13 @@ body[data-learning-view="map"] .game-student-options .window-close:is(:hover,:ac
 #confirmationMessage{font:650 1rem/1.5 var(--font);word-break:keep-all;overflow-wrap:anywhere}
 .confirmation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .confirmation-actions button{min-height:48px;white-space:normal;padding:8px}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"]{padding:16px;border:24px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;box-shadow:none;image-rendering:pixelated}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-heading h2{font-family:var(--game-font);color:#111a35}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"] .window-close{color:#111a35}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions button{min-height:56px;border:12px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;font-family:var(--game-font);box-shadow:none;padding:4px}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions .primary{border-image-source:url("../assets/ui/button_selected.png")}
-:is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions button:active{border-image-source:url("../assets/ui/button_pressed.png")}
-@media(max-width:360px){:is(#confirmationDialog,#manualPassDialog)[data-game="true"]{padding:8px;border-width:16px}}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"]{padding:16px;border:24px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;box-shadow:none;image-rendering:pixelated}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-heading h2{font-family:var(--game-font);color:#111a35}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .window-close{color:#111a35}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions button{min-height:56px;border:12px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;border-radius:0;background:transparent;color:#111a35;font-family:var(--game-font);box-shadow:none;padding:4px}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions .primary{border-image-source:url("../assets/ui/button_selected.png")}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .confirmation-actions button:active{border-image-source:url("../assets/ui/button_pressed.png")}
+@media(max-width:360px){body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"]{padding:8px;border-width:16px}}
 
 #manualPassDialog .confirmation-actions{grid-template-columns:1fr}
 #manualPassDialog .confirmation-actions button{justify-self:center;width:min(100%,192px)}
@@ -1953,3 +1952,45 @@ body.testing .connection-notice{display:none}
  :root.installed-web-app :is(input:not([type=radio]):not([type=checkbox]):not([type=range]),select,textarea){font-size:max(16px,1rem)}
  :root.installed-web-app body[data-learning-view=list] .view-tabs{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px))}
 }
+
+
+/* Teacher dialogs use the same surfaces, controls and typography as learning management. */
+#missionDialog[data-game="false"]{
+ width:min(448px,calc(100vw - 32px));
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:0;border:1px solid var(--line);border-radius:16px;
+ background:var(--paper);color:var(--ink);font-family:var(--font);
+ overflow:auto;box-shadow:0 16px 48px #17243755
+}
+#missionDialog[data-game="false"]::backdrop{background:#101a31a8;backdrop-filter:none}
+#missionDialog[data-game="false"] .mission-window{
+ padding:24px;border:0;border-radius:0;background:var(--paper);color:var(--ink);
+ box-shadow:none;filter:none;image-rendering:auto
+}
+#missionDialog[data-game="false"] .mission-title{
+ position:static;transform:none;display:block;min-width:0;width:auto;max-width:calc(100% - 48px);
+ padding:0;margin:0 0 16px;border:0;background:none;color:var(--ink);
+ font:700 1.25rem/1.5 var(--font);text-shadow:none;box-shadow:none
+}
+#missionDialog[data-game="false"] .mission-close{top:8px;right:8px;color:var(--muted)}
+#missionDialog[data-game="false"] .mission-info{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--subtle)}
+#missionDialog[data-game="false"] .mission-day{padding:4px 12px;background:var(--soft);color:var(--accent);font-size:.875rem}
+#missionDialog[data-game="false"] .mission-content h2{margin:8px 0;color:var(--ink);font-size:1.125rem}
+#missionDialog[data-game="false"] .mission-examples{margin:12px 0 0}
+#missionDialog[data-game="false"] .mission-examples span{padding:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:.875rem}
+#missionDialog[data-game="false"] .mission-status{color:var(--muted);min-height:0;margin:12px 0;font-size:.875rem}
+#missionDialog[data-game="false"] .mission-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0 0;max-width:none}
+#missionDialog[data-game="false"] .mission-actions button{
+ min-height:48px;min-block-size:48px;padding:8px 12px;border:1px solid var(--control-line);
+ border-radius:8px;background:var(--paper);color:var(--ink);font:650 1rem/1.4 var(--font);
+ box-shadow:none;text-shadow:none;clip-path:none
+}
+#missionDialog[data-game="false"] .mission-actions .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#missionDialog[data-game="false"] .mission-actions .primary:disabled{background:var(--panel);border-color:var(--line);color:var(--muted)}
+#missionDialog[data-game="false"] .mission-management summary{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+ color:var(--muted);font-weight:650;font-size:.875rem;cursor:pointer;list-style:none
+}
+#missionDialog[data-game="false"] .mission-management summary::-webkit-details-marker{display:none}
+#missionDialog[data-game="false"] .mission-management[open] .menu-chevron{transform:rotate(180deg)}
+#missionDialog[data-game="false"] .mission-secondary-actions{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}

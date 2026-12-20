@@ -10,9 +10,10 @@ confirmationDialog.id='confirmationDialog';confirmationDialog.setAttribute('aria
 confirmationDialog.innerHTML='<form method="dialog"><div class="confirmation-heading"><h2 id="confirmationTitle">확인</h2><button type="button" class="window-close" aria-label="확인 창 닫기" title="닫기">×</button></div><p id="confirmationMessage"></p><div class="confirmation-actions"><button value="cancel" autofocus>취소</button><button value="confirm" class="primary" id="confirmationAccept">확인</button></div></form>';
 document.body.append(confirmationDialog);
 confirmationDialog.querySelector('.window-close').onclick=()=>confirmationDialog.close('cancel');
-function confirmAction(message,{title='확인',game=document.body.dataset.learningView==='map',confirmLabel='확인'}={}){
+function fullAdventureView(){return document.body.dataset.learningView==='map'&&!dashboardGameOrigin}
+function confirmAction(message,{title='확인',confirmLabel='확인'}={}){
  if(confirmationDialog.open)return Promise.resolve(false);
- confirmationDialog.dataset.game=String(game);confirmationDialog.returnValue='';
+ confirmationDialog.dataset.game=String(fullAdventureView());confirmationDialog.returnValue='';
  $('confirmationTitle').textContent=title;$('confirmationMessage').textContent=message;$('confirmationAccept').textContent=confirmLabel;
  return new Promise(resolve=>{
   confirmationDialog.addEventListener('close',()=>resolve(confirmationDialog.returnValue==='confirm'),{once:true});
@@ -271,11 +272,12 @@ function mapReturnButton(day){
 }
 function refreshRecords(){save();$('result').hidden=true;render()}
 const manualPassDialog=document.createElement('dialog');
-manualPassDialog.id='manualPassDialog';manualPassDialog.dataset.game='true';manualPassDialog.setAttribute('aria-labelledby','manualPassTitle');manualPassDialog.setAttribute('aria-describedby','manualPassMessage');
+manualPassDialog.id='manualPassDialog';manualPassDialog.setAttribute('aria-labelledby','manualPassTitle');manualPassDialog.setAttribute('aria-describedby','manualPassMessage');
 manualPassDialog.innerHTML='<form method="dialog"><div class="confirmation-heading"><h2 id="manualPassTitle" role="status"></h2><button type="button" class="window-close" aria-label="통과 완료 창 닫기" title="닫기">×</button></div><p id="manualPassMessage"></p><p class="manual-pass-note">검사를 실시하지 않아 정답 수, 검사 시간, 오답 기록은 생성하지 않았습니다.</p><div class="confirmation-actions"><button class="primary" autofocus>확인</button></div></form>';
 document.body.append(manualPassDialog);
 manualPassDialog.querySelector('.window-close').onclick=()=>manualPassDialog.close();
 function showManualPassResult(name,day,dans,recorded,fromDashboard){
+ manualPassDialog.dataset.game=String(fullAdventureView());
  const heading=$('manualPassTitle');heading.textContent=recorded?'통과 처리 및 저장 완료':'통과 처리됨 · 저장 대기';
  $('manualPassMessage').textContent=`${name} 학생 · ${day}일차 · ${dans}단`;
  if(!recorded&&!diskReady)pendingPassResult={element:heading,connectedText:'통과 처리 및 저장 완료'};
@@ -289,7 +291,7 @@ async function manualPass(s,d,name=data.active,fromDashboard=false){
  if(run||data.active!==name||!data.students[name])return;
  s=data.students[name];if(s.passed.includes(d))return;
  const dans=scope(d).join('·');
- if(!await confirmAction(`${name} 학생의 ${d}일차 (${dans}단)를 검사 없이 통과 처리할까요?`,{title:'통과 처리',game:true,confirmLabel:'통과 처리'}))return;
+ if(!await confirmAction(`${name} 학생의 ${d}일차 (${dans}단)를 검사 없이 통과 처리할까요?`,{title:'통과 처리',confirmLabel:'통과 처리'}))return;
  if(run||data.active!==name||!data.students[name])return;
  s=data.students[name];if(s.passed.includes(d))return;
  const previousRewards=earnedRewards(s).length;
@@ -302,7 +304,7 @@ async function manualPass(s,d,name=data.active,fromDashboard=false){
 
 async function deleteDayPass(s,d,name=data.active){
  if(run||data.active!==name||!data.students[name]?.passed.includes(d))return;
- if(!await confirmAction(`${name} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`,{title:"통과 기록 삭제",game:true,confirmLabel:"삭제"}))return;
+ if(!await confirmAction(`${name} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`,{title:"통과 기록 삭제",confirmLabel:"삭제"}))return;
  if(run||data.active!==name||!data.students[name])return;
  s=data.students[name];
  if(!s.passed.includes(d))return;
@@ -1300,18 +1302,22 @@ panel.addEventListener('close',()=>{
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
   const fromDashboard=document.body.classList.contains('dashboard-home')&&document.body.dataset.learningView==='list';
   dialog.querySelector('.mission-close').setAttribute('aria-label','미션 창 닫기');dialog.dataset.kind='mission';dialog.dataset.origin=fromDashboard?'dashboard':'map';
-  dialog.querySelector('.mission-title').innerHTML='<img src="/assets/rewards/star.png" alt=""> 미션 도전 <img src="/assets/rewards/flag_gold.png" alt="">';
+  const game=fullAdventureView();dialog.dataset.game=String(game);
+  if(game)dialog.querySelector('.mission-title').innerHTML='<img src="/assets/rewards/star.png" alt=""> 미션 도전 <img src="/assets/rewards/flag_gold.png" alt="">';
+  else dialog.querySelector('.mission-title').textContent='학습 검사';
   const s=state(),status=adventureCheckpointState(s,day),dans=scope(day),examples=[1,2,3].map((n,i)=>`${dans[i%dans.length]} × ${n}`);
   content.replaceChildren();
   const dayLabel=document.createElement('span');dayLabel.className='mission-day';dayLabel.textContent=`${day}일차`;
   const heading=document.createElement('h2');heading.textContent=`${dans.join('·')}단 ${day<=8?'연습':'검사'}`;
   const exampleRow=document.createElement('div');exampleRow.className='mission-examples';for(const value of examples){const chip=document.createElement('span');chip.textContent=value;exampleRow.append(chip)}const more=document.createElement('b');more.textContent='…';exampleRow.append(more);
-  const host=document.createElement('div');host.className='mission-sprite-host';const sprite=createAnimatedStudent(s);sprite.setFrame('celebrate',2);host.append(sprite.element);
+  const host=document.createElement('div');host.className='mission-sprite-host';if(game){const sprite=createAnimatedStudent(s);sprite.setFrame('celebrate',2);host.append(sprite.element)}
   const statusText=document.createElement('p');statusText.className='mission-status';statusText.textContent=status==='locked'?'이전 단계를 모두 통과하면 도전할 수 있어요.':status==='passed'?'통과 완료 · 다시 검사하거나 기록을 관리할 수 있어요.':'준비되면 검사를 시작하세요!';
   const actions=document.createElement('div');actions.className='mission-actions';
-  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?'🔒 이전 단계 완료 필요':'▶ 검사 시작';startButton.onclick=()=>{dialog.close();start(day,undefined,fromDashboard)};actions.append(startButton);
+  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?'이전 단계 완료 필요':game?'▶ 검사 시작':'검사 시작';
+  const startFromMission=mode=>{dialog.close();if(fromDashboard)switchListView('days');start(day,mode)};
+  startButton.onclick=()=>startFromMission(undefined);actions.append(startButton);
   const secondary=document.createElement('div');secondary.className='mission-secondary-actions';
-  if(day>8&&status!=='locked'){const practice=document.createElement('button');practice.type='button';practice.textContent=document.getElementById('mode').value==='bubble'?'교사 검사':'자기주도';practice.onclick=()=>{dialog.close();start(day,document.getElementById('mode').value==='bubble'?'oral':'bubble',fromDashboard)};secondary.append(practice)}
+  if(day>8&&status!=='locked'){const practice=document.createElement('button');practice.type='button';practice.textContent=document.getElementById('mode').value==='bubble'?'교사 검사':'자기주도';practice.onclick=()=>startFromMission(document.getElementById('mode').value==='bubble'?'oral':'bubble');secondary.append(practice)}
   const record=document.createElement('button'),studentName=data.active,wasPassed=s.passed.includes(day);
   record.type='button';record.textContent=wasPassed?'통과 기록 삭제':'수동 통과 처리';
   if(wasPassed)record.className='danger-action';
@@ -1320,13 +1326,13 @@ panel.addEventListener('close',()=>{
   const managementLabel=document.createElement('summary');managementLabel.innerHTML='교사 관리 <span class="menu-chevron" aria-hidden="true"></span>';
   management.append(managementLabel,secondary);actions.append(management);
   const info=document.createElement('div');info.className='mission-info';info.append(dayLabel,heading,exampleRow);
-  content.append(info,host);if(status!=='active'&&status!=='unpassed')content.append(statusText);content.append(actions);
+  content.append(info);if(game)content.append(host);if(status!=='active'&&status!=='unpassed')content.append(statusText);content.append(actions);
   if(!dialog.open)dialog.showModal();startButton.focus({preventScroll:true})
  }
 
  function openRewards(){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
-  dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';
+  dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';dialog.dataset.game=String(fullAdventureView());
   const s=state(),earned=new Set(earnedRewards(s).map(([name])=>name));dialog.querySelector('.mission-title').textContent='🏆 나의 보상';content.replaceChildren();
   const heading=document.createElement('h2');heading.textContent=`${data.active} 학생의 모험 보상`;
   const grid=document.createElement('div');grid.className='reward-grid';
