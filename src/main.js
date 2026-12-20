@@ -864,6 +864,7 @@ const soundPatterns={move:[[180,.045],[220,.045]],select:[[440,.05]],correct:[[6
 const soundFallbacks={arrive:'select',locked:'wrong',popup_open:'select',popup_close:'select',exam_start:'select',fail:'wrong',reward:'pass',stage_clear:'pass',all_clear:'pass'};
 const soundBuffers=new Map(),playingSounds=new Set();
 let gameAudio=null,gameGain=null,soundBusyUntil=0,soundPriority=0;
+function gameSoundActive(){return document.body.dataset.learningView==='map'&&!dashboardGameOrigin}
 function prepareGameAudio(){
  if(!soundPrefs.enabled)return null;
  if(gameAudio)return gameAudio;
@@ -881,6 +882,7 @@ function prepareGameAudio(){
  }catch{return null}
 }
 function unlockGameAudio(){
+ if(!gameSoundActive())return;
  const context=prepareGameAudio();
  if(context&&(context.state==='suspended'||context.state==='interrupted'))context.resume().catch(()=>{});
 }
@@ -906,7 +908,7 @@ function scheduleSound(name,at){
  return at;
 }
 function playGameSounds(names,{after=false,interrupt=false}={}){
- if(!soundPrefs.enabled||soundPrefs.volume===0)return;
+ if(!gameSoundActive()||!soundPrefs.enabled||soundPrefs.volume===0)return;
  unlockGameAudio();if(!gameAudio)return;
  const now=gameAudio.currentTime,priority=Math.max(...names.map(soundRank));
  if(!interrupt&&now<soundBusyUntil&&priority<soundPriority)return;
@@ -917,6 +919,7 @@ function playGameSounds(names,{after=false,interrupt=false}={}){
 }
 function playGameSound(name,options){playGameSounds([name],options)}
 prepareGameAudio();
+new MutationObserver(()=>{if(!gameSoundActive())stopGameSounds()}).observe(document.body,{attributes:true,attributeFilter:['data-learning-view']});
 document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
