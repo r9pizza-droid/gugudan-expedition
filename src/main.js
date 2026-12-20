@@ -2,6 +2,7 @@ import './styles.css';
 import outfitCatalog from '../assets/characters/outfits.json';
 import { apiFetch, authorizeRequest, journalScope, cloudMode } from './session.js';
 
+document.documentElement.classList.toggle('installed-web-app',matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
 const $=id=>document.getElementById(id), order=[2,5,3,6,4,8,7,9], key='gugudan-expedition-v1';let data,run=null,timer,lastSaved='',diskReady=false,revision='',conflict=false;
 // Native confirmations block UI and cannot follow the app's visual theme.
 const confirmationDialog=document.createElement('dialog');
@@ -31,6 +32,7 @@ function status(message,error=false,showSaveNotice=false){
   if(message.startsWith('연결 끊김'))label='연결 끊김';
   else if(message.startsWith('저장 대기'))label='저장 대기';
   else if(message.startsWith('기록 충돌'))label='기록 충돌';
+  else if(message.startsWith('기기 등록 필요'))label='등록 필요';
   else label='저장 오류';
  }
  headerStatus.textContent=error?label:message.startsWith('✓')?'✓ '+label:'● '+label;
@@ -40,6 +42,10 @@ function status(message,error=false,showSaveNotice=false){
   clearTimeout(saveNoticeTimer);delete headerStatus.dataset.recentSave;
   if(!error){headerStatus.dataset.recentSave='true';saveNoticeTimer=setTimeout(()=>delete headerStatus.dataset.recentSave,2500)}
  }
+ const notice=$('connectionNotice');
+ notice.hidden=!error;
+ $('connectionMessage').textContent=message;
+ $('retryConnection').hidden=conflict;
  $('settingsSaveStatus').textContent=message;$('settingsSaveStatus').dataset.error=String(error);$('testSaveStatus').hidden=!error;$('testSaveStatus').textContent=error?message:''
 }
 function readJournal(){try{const found=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(pendingPrefix)){const v=JSON.parse(localStorage.getItem(k));if(v&&validData(v.base)&&validData(v.data)&&/^[a-f0-9]{32}$/.test(v.id))found.push(v)}}return found.sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id))}catch{localOK=false;return []}}
@@ -56,24 +62,74 @@ function applyRemote(v){
  }
  data=v;lastSaved=lastQueued=JSON.stringify(data);
 }
-function flushQueue(){let latest=null;while(queue.length){const entry=queue[0];try{const remote=disk('POST',JSON.stringify(entry));if(!validData(remote.data)||!remote.ok)throw Error('저장 확인 오류');revision=remote.revision;latest=remote.data;queue.shift();forget(entry);lastSaveTime=new Date().toLocaleTimeString('ko-KR')}catch(e){diskReady=false;conflict=e.status===409;status(conflict?'기록 충돌 — 미저장 기록을 백업하고 관리자에게 확인하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);return false}}
+function flushQueue(){let latest=null;while(queue.length){const entry=queue[0];try{const remote=disk('POST',JSON.stringify(entry));if(!validData(remote.data)||!remote.ok)throw Error('저장 확인 오류');revision=remote.revision;latest=remote.data;queue.shift();forget(entry);lastSaveTime=new Date().toLocaleTimeString('ko-KR')}catch(e){diskReady=false;conflict=e.status===409;status(conflict?'기록 충돌 — 미저장 기록을 백업하고 관리자에게 확인하세요.':e.status===401&&!cloudMode?'저장 대기 · 맥에서 QR코드를 다시 스캔하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);return false}}
  if(latest){const before=JSON.stringify(data);applyRemote(latest);if(!run&&before!==JSON.stringify(data))setTimeout(()=>{if(!run&&diskReady)render()},0)}
  diskReady=true;conflict=false;status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료',false,Boolean(latest));if(pendingPassResult){if(pendingPassResult.element.isConnected)pendingPassResult.element.textContent=pendingPassResult.connectedText;pendingPassResult=null}return true}
-try{const remote=disk('GET');data=remote.data;revision=remote.revision;if(!validData(data))throw Error('저장파일 형식 오류');lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}else status('● 파일 저장 연결 완료')}catch(e){queue=readJournal();if(queue.length){data=copy(queue[queue.length-1].data);lastSaved=JSON.stringify(queue[0].base);lastQueued=JSON.stringify(data);status('저장 대기 · 서버 연결 후 재시도',true)}else{status('저장파일을 열 수 없습니다. 실행.command로 앱을 다시 실행해 주세요.',true);throw e}}
+async function fetchRemoteRecord(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),5000);
+ try{
+  const response=await apiFetch('/api/data',{cache:'no-store',signal:controller.signal});
+  if(!response.ok){const error=Error('서버 연결 오류');error.status=response.status;throw error}
+  const remote=await response.json();
+  if(!validData(remote.data))throw Error('저장파일 형식 오류');
+  return remote;
+ }finally{clearTimeout(timeout)}
+}
+function connectionError(error){
+ return error.status===401&&!cloudMode?'기기 등록 필요 · 맥에서 새 QR코드를 스캔하세요.':'연결 끊김 — 맥 서버와 Wi-Fi를 확인하세요.';
+}
+function waitForStartupRetry(){
+ return new Promise(resolve=>{
+  const retry=$('startupRetry');retry.hidden=false;
+  const next=()=>{clearTimeout(timer);retry.removeEventListener('click',next);window.removeEventListener('online',next);resolve()};
+  const timer=setTimeout(next,3000);
+  retry.addEventListener('click',next,{once:true});window.addEventListener('online',next,{once:true});
+ });
+}
+async function initializeRecords(){
+ const startup=$('startupConnection');document.body.classList.add('connection-starting');startup.hidden=false;
+ try{
+  while(true){
+   $('startupStatus').textContent='맥 서버 연결 중…';$('startupRetry').hidden=true;
+   try{
+    const remote=await fetchRemoteRecord();data=remote.data;revision=remote.revision;
+    lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();
+    if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}
+    else status('● 파일 저장 연결 완료');
+    return;
+   }catch(error){
+    queue=readJournal();
+    if(queue.length){data=copy(queue[queue.length-1].data);lastSaved=JSON.stringify(queue[0].base);lastQueued=JSON.stringify(data);status('저장 대기 · 서버 연결 후 재시도',true);return}
+    if(cloudMode)throw error;
+    $('startupStatus').textContent=connectionError(error);
+    await waitForStartupRetry();
+   }
+  }
+ }finally{startup.hidden=true;document.body.classList.remove('connection-starting')}
+}
+await initializeRecords();
 const save=()=>{const body=JSON.stringify(data);if(body!==lastQueued){const entry={id:newID(),time:Date.now(),base:JSON.parse(lastQueued),data:JSON.parse(body)};journal(entry);queue.push(entry);lastQueued=body}if(queue.length)return flushQueue();return diskReady};
-function refreshRemote(){if(run||queue.length||JSON.stringify(data)!==lastQueued)return;try{const r=disk('GET');if(!validData(r.data))throw Error('저장 형식 오류');const before=JSON.stringify(data);revision=r.revision;applyRemote(r.data);diskReady=true;conflict=false;if(before!==JSON.stringify(data))render();status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료')}catch(e){diskReady=false;status('연결 끊김 — 서버를 확인하세요.',true)}}
+function refreshRemote(){if(run||queue.length||JSON.stringify(data)!==lastQueued)return;try{const r=disk('GET');if(!validData(r.data))throw Error('저장 형식 오류');const before=JSON.stringify(data);revision=r.revision;applyRemote(r.data);diskReady=true;conflict=false;if(before!==JSON.stringify(data))render();status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료')}catch(e){diskReady=false;status(connectionError(e),true)}}
 let pollingRemote=false;
 async function pollRemote(){
  if(pollingRemote||run||document.hidden||confirmationDialog.open)return;
- if(queue.length||JSON.stringify(data)!==lastQueued){save();return}
+ if(queue.length||JSON.stringify(data)!==lastQueued){
+  if(diskReady){save();return}
+  pollingRemote=true;
+  try{
+   await fetchRemoteRecord();
+   if(!run&&!document.hidden&&!confirmationDialog.open)save();
+  }catch(error){
+   if(!run)status(error.status===401&&!cloudMode?'저장 대기 · 맥에서 QR코드를 다시 스캔하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);
+  }finally{pollingRemote=false}
+  return;
+ }
  const base=lastQueued,baseRevision=revision;
  pollingRemote=true;
  const stillCurrent=()=>!run&&!confirmationDialog.open&&!queue.length&&lastQueued===base&&revision===baseRevision&&JSON.stringify(data)===base;
  try{
-  const response=await apiFetch('/api/data',{cache:'no-store'});
-  if(!response.ok)throw Error('저장 서버 오류');
-  const remote=await response.json();
-  if(!validData(remote.data))throw Error('저장 형식 오류');
+  const remote=await fetchRemoteRecord();
   if(!stillCurrent())return;
   revision=remote.revision;diskReady=true;conflict=false;
   if(remote.revision!==baseRevision){
@@ -83,60 +139,85 @@ async function pollRemote(){
   const message=lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료';
   if($('settingsSaveStatus').textContent!==message)status(message);
  }catch(error){
-  if(stillCurrent()){diskReady=false;status('연결 끊김 — 서버를 확인하세요.',true)}
+  if(stillCurrent()){diskReady=false;status(connectionError(error),true)}
  }finally{pollingRemote=false}
 }
 setInterval(pollRemote,1500);
+$('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
 $('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();else refreshRemote();if(diskReady)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
-let pairingUrl='',pairingTimer,devicePoll;
-const pairRequest=path=>apiFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+let pairingUrl='',pairingTimer,devicePoll,connectionInfo=null,pairAddressUsed='',pairGeneration=0;
+const pairAddressMode=$('pairAddressMode');
+const pairRequest=(path,body={})=>apiFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function clearPairQR(){
- clearTimeout(pairingTimer);
+ pairGeneration++;clearTimeout(pairingTimer);
  if(pairingUrl)URL.revokeObjectURL(pairingUrl);
- pairingUrl='';$('pairQR').hidden=true;$('pairQR').removeAttribute('src');
+ pairingUrl='';pairAddressUsed='';$('pairQR').hidden=true;$('pairQR').removeAttribute('src');
 }
-async function refreshDeviceCount(){
- const response=await apiFetch('/api/connect');
- if(!response.ok)throw Error();
- const info=await response.json();
+function selectedPairAddress(){
+ if(!connectionInfo)return '';
+ return pairAddressMode.value==='ip'?(connectionInfo.ipUrl||connectionInfo.url):(connectionInfo.hostnameUrl||connectionInfo.url);
+}
+function showPairAddress(url=selectedPairAddress()){
+ $('lanAddress').textContent=url;$('lanAddress').href=url;
+}
+function applyConnectionInfo(info){
+ connectionInfo=info;
+ $('pairAddressLabel').hidden=!info.canPair||!info.hostnameUrl;
+ if(info.canPair){
+  pairAddressMode.value=info.hostnameUrl?readPreference('gugudan-pair-address',['hostname','ip'],'hostname'):'ip';
+  showPairAddress();
+ }else showPairAddress(cloudMode?info.url:location.origin+'/');
  $('deviceCount').textContent=`등록된 기기 ${info.registeredDevices}대`;
  $('revokeDevices').disabled=!info.registeredDevices;
+}
+async function refreshDeviceCount(regenerate=true){
+ const response=await apiFetch('/api/connect',{cache:'no-store'});
+ if(!response.ok)throw Error();
+ const info=await response.json();
+ if(!$('connectPanel').open)return info;
+ applyConnectionInfo(info);
+ if(regenerate&&pairingUrl&&pairAddressUsed!==selectedPairAddress()&&!$('refreshPair').disabled)void issuePairQR();
  return info;
 }
 async function issuePairQR(){
- clearPairQR();$('refreshPair').disabled=true;$('pairStatus').textContent='QR코드 발급 중…';
+ clearPairQR();const generation=pairGeneration;
+ $('refreshPair').disabled=true;pairAddressMode.disabled=true;$('pairStatus').textContent='QR코드 발급 중…';
  try{
-  const response=await pairRequest('/api/pairing');
+  await refreshDeviceCount(false);
+  if(generation!==pairGeneration||!$('connectPanel').open)return;
+  const response=await pairRequest('/api/pairing',{address:pairAddressMode.value});
   if(!response.ok)throw Error();
   const blob=await response.blob();
-  if(!$('connectPanel').open)return;
+  if(generation!==pairGeneration||!$('connectPanel').open)return;
+  pairAddressUsed=response.headers.get('X-Gugudan-Connect-URL')||selectedPairAddress();showPairAddress(pairAddressUsed);
   pairingUrl=URL.createObjectURL(blob);$('pairQR').src=pairingUrl;$('pairQR').hidden=false;
-  $('pairStatus').textContent='2분 동안 유효하며 한 번만 사용할 수 있습니다.';
+  $('pairStatus').textContent=pairAddressMode.value==='ip'&&connectionInfo?.hostnameUrl?'2분 동안 한 번만 사용 가능합니다. IP가 바뀌면 새 QR로 등록하세요.':'2분 동안 유효하며 한 번만 사용할 수 있습니다.';
   pairingTimer=setTimeout(()=>{clearPairQR();$('pairStatus').textContent='유효 시간이 지났습니다. 새 QR코드를 발급하세요.'},120000);
- }catch{$('pairStatus').textContent='QR코드 발급 실패. 컴퓨터의 연결 상태를 확인하세요.'}
- finally{$('refreshPair').disabled=false}
+ }catch{if(generation===pairGeneration)$('pairStatus').textContent='QR코드 발급 실패. 컴퓨터의 연결 상태를 확인하세요.'}
+ finally{if(generation===pairGeneration){$('refreshPair').disabled=false;pairAddressMode.disabled=false}}
 }
 async function openDeviceConnection(){
+ clearInterval(devicePoll);
  try{
-  const response=await apiFetch('/api/connect');
-  if(!response.ok)throw Error();
-  const info=await response.json();
+  const info=await refreshDeviceCount(false);
   if(!$('connectPanel').open)return;
-  $('lanAddress').textContent=info.url;$('lanAddress').href=info.url;
   $('passwordForm').hidden=!info.canChangePassword;$('legacyConnect').hidden=!info.canChangePassword;
   $('pairControls').hidden=!info.canPair;
+  $('installHelp').hidden=cloudMode||info.canPair||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  $('connectHelp').textContent=info.canPair?'같은 Wi-Fi에서 맥 이름으로 연결하세요. 연결되지 않으면 내부 IP 주소를 사용하세요.':'새 기기 등록은 맥의 기기 연결 메뉴에서 할 수 있습니다.';
   if(info.canPair){
+   if(!info.hostnameUrl)$('connectHelp').textContent='컴퓨터와 아이폰을 같은 Wi-Fi에 연결하세요.';
    $('lanQR').hidden=true;
-   await refreshDeviceCount();
    await issuePairQR();
    if($('connectPanel').open)devicePoll=setInterval(()=>refreshDeviceCount().catch(()=>{}),3000);
   }else if(cloudMode){
    const qr=await apiFetch('/connect.svg');
    if(qr.ok){$('lanQR').src=URL.createObjectURL(await qr.blob());$('lanQR').hidden=false}
-  }else $('connectHelp').textContent='새 기기 등록은 컴퓨터의 기기 연결 메뉴에서 할 수 있습니다.';
+  }
  }catch{$('connectHelp').textContent='기기 연결 정보를 불러오지 못했습니다.'}
 }
 $('refreshPair').onclick=issuePairQR;
+pairAddressMode.onchange=()=>{writePreference('gugudan-pair-address',pairAddressMode.value);showPairAddress();void issuePairQR()};
 $('revokeDevices').onclick=async()=>{
  if(!await confirmAction('등록된 모든 기기의 자동 로그인을 해제할까요?'))return;
  try{
@@ -146,7 +227,7 @@ $('revokeDevices').onclick=async()=>{
  }catch{$('pairStatus').textContent='등록 해제에 실패했습니다.'}
 };
 $('connectPanel').addEventListener('close',()=>{clearPairQR();clearInterval(devicePoll);if(cloudMode&&$('lanQR').src.startsWith('blob:'))URL.revokeObjectURL($('lanQR').src)});
-$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value,status=$('passwordStatus');if(!/^(?:[0-9]{4}|[!-~]{8,64})$/.test(p)){status.textContent='공백 없이 숫자 4자리 또는 영문·숫자·기호 8~64자를 입력하세요.';return}if(p!==c){status.textContent='비밀번호가 일치하지 않습니다.';return}try{const r=await apiFetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});if(!r.ok)throw Error();e.target.reset();status.textContent='비밀번호 변경 완료. 아이폰에서 새 비밀번호로 로그인하세요.'}catch{status.textContent='변경 실패. 컴퓨터에서 접속 중인지 확인하세요.'}});window.addEventListener('online',save);window.addEventListener('focus',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(!diskReady||JSON.stringify(data)!==lastSaved))save()});$('exportData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='gugudan_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('newPassword').value,c=$('confirmPassword').value,status=$('passwordStatus');if(!/^(?:[0-9]{4}|[!-~]{8,64})$/.test(p)){status.textContent='공백 없이 숫자 4자리 또는 영문·숫자·기호 8~64자를 입력하세요.';return}if(p!==c){status.textContent='비밀번호가 일치하지 않습니다.';return}try{const r=await apiFetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});if(!r.ok)throw Error();e.target.reset();status.textContent='비밀번호 변경 완료. 아이폰에서 새 비밀번호로 로그인하세요.'}catch{status.textContent='변경 실패. 컴퓨터에서 접속 중인지 확인하세요.'}});window.addEventListener('online',pollRemote);window.addEventListener('focus',pollRemote);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(!diskReady||JSON.stringify(data)!==lastSaved))save();else if(document.visibilityState==='visible')pollRemote()});$('exportData').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='gugudan_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('importData').onclick=()=>{if(!run)$('importFile').click()};$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f||run)return;try{const v=JSON.parse(await f.text());delete v._applied;if(!validData(v))throw Error('잘못된 저장파일');if(run||!await confirmAction('현재 모든 학생 기록을 이 백업으로 교체할까요?'))return;data=v;save();$('result').hidden=true;render()}catch(e){alert('백업을 불러올 수 없습니다: '+e.message)}};
 window.addEventListener('beforeunload',e=>{if(queue.length||JSON.stringify(data)!==lastQueued){e.preventDefault();e.returnValue=''}});
 // The desktop window follows the same unsaved-record rule as the browser.

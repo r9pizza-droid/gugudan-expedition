@@ -3,6 +3,7 @@ from pathlib import Path
 import json, os, re, tempfile, webbrowser, threading, socket, secrets, hmac, base64, hashlib, getpass, mimetypes
 from urllib.parse import urlsplit
 import sys
+import subprocess
 import time
 import io
 from http.cookies import SimpleCookie, CookieError
@@ -24,6 +25,7 @@ configure_data_dir(ROOT if not getattr(sys,'frozen',False) else Path.home()/'.gu
 PAIR_TTL=120
 DEVICE_TTL=365*24*60*60
 DEVICE_COOKIE='gugudan_device'
+PUBLIC_APP_ASSETS={'/assets/app.webmanifest', '/assets/rewards/app-icon-192.png', '/assets/rewards/app-icon-512.png'}
 DEFAULT={'students':{'학생 1':{'passed':[],'wrong':{},'finalWrong':{},'crown':False,'outfitId':'default'}},'active':'학생 1'}
 def counts(v):
     return isinstance(v,dict) and all(re.fullmatch(r'[2-9],[1-9]',k) and type(n) is int and 0<n<=9007199254740991 for k,n in v.items())
@@ -158,17 +160,20 @@ class DeviceRegistry:
         self.pending=None
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self,status,raw,typ='application/json',cookie=None):
+    def reply(self,status,raw,typ='application/json',cookie=None,headers=None):
         self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(raw)))
         self.send_header('Referrer-Policy','no-referrer')
         if cookie: self.send_header('Set-Cookie',cookie)
+        for name,value in (headers or {}).items(): self.send_header(name,value)
         self.end_headers(); self.wfile.write(raw)
     def allowed(self):
-        return self.headers.get('Host') in self.server.hosts
+        host=self.headers.get('Host','').lower()
+        if hasattr(self.server,'local_hostname') and (host not in self.server.hosts or host==urlsplit(getattr(self.server,'ip_url','')).netloc):
+            refresh_lan_address(self.server)
+        return host in self.server.hosts
     def local(self):
         return self.client_address[0]=='127.0.0.1' and self.headers.get('Host') in ('127.0.0.1:8765','localhost:8765')
-    def auth(self):
-        if not self.allowed(): self.reply(403,b'{}'); return False
+    def authenticated(self):
         if self.local(): return True
         try:
             cookie=SimpleCookie(self.headers.get('Cookie',''))
@@ -180,7 +185,14 @@ class Handler(BaseHTTPRequestHandler):
             user,password=base64.b64decode(encoded,validate=True).decode().split(':',1)
             if scheme.lower()=='basic' and user=='teacher' and check_password(password,self.server.record): return True
         except (ValueError,UnicodeError): pass
-        self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="Gugudan Teacher"'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length','0'); self.end_headers(); return False
+        return False
+    def auth(self,challenge=False):
+        if not self.allowed(): self.reply(403,b'{}'); return False
+        if self.authenticated(): return True
+        if challenge:
+            self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="Gugudan Teacher"'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length','0'); self.end_headers()
+        else: self.reply(401,b'{"registrationRequired":true}')
+        return False
     def revision(self,raw): return hashlib.sha256(raw).hexdigest()
 
     def do_GET(self):
@@ -188,7 +200,18 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/pair':
             if not self.allowed(): return self.reply(403,b'{}')
             return self.reply(200,(ROOT/'pair.html').read_bytes(),'text/html; charset=utf-8')
-        if not self.auth(): return
+        if path=='/legacy-login':
+            if not self.auth(challenge=True): return
+            self.send_response(303); self.send_header('Location','/'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length','0'); self.end_headers(); return
+        if path in ('/','/index.html'):
+            if not self.allowed(): return self.reply(403,b'{}')
+            if not self.authenticated():
+                built=ROOT/'dist'/'assets'/'reconnect.html'
+                page=built if built.is_file() else ROOT/'public-app'/'assets'/'reconnect.html'
+                return self.reply(200,page.read_bytes(),'text/html; charset=utf-8')
+        elif path in PUBLIC_APP_ASSETS:
+            if not self.allowed(): return self.reply(403,b'{}')
+        elif not self.auth(): return
         try:
             if path in ('/','/index.html'):
                 built=ROOT/'dist'/'index.html'
@@ -198,13 +221,19 @@ class Handler(BaseHTTPRequestHandler):
                 assets=(ROOT/'dist'/'assets').resolve()
                 if not assets.is_dir(): assets=(ROOT/'assets').resolve()
                 target=(assets/path.removeprefix('/assets/')).resolve()
-                if assets not in target.parents or not target.is_file(): return self.reply(404,b'{}')
-                typ=mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
+                if assets not in target.parents or not target.is_file():
+                    if path not in PUBLIC_APP_ASSETS: return self.reply(404,b'{}')
+                    target=ROOT/'public-app'/path.lstrip('/')
+                    if not target.is_file(): return self.reply(404,b'{}')
+                typ='application/manifest+json' if target.suffix=='.webmanifest' else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
                 return self.reply(200,target.read_bytes(),typ)
             if path=='/api/data':
                 raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
-            if path=='/api/connect': return self.reply(200,json.dumps({'url':self.server.lan_url,'canChangePassword':self.local(),'canPair':self.local(),'registeredDevices':len(self.server.devices.active()) if self.local() else None}).encode())
+            if path=='/api/connect':
+                if hasattr(self.server,'local_hostname'): refresh_lan_address(self.server)
+                return self.reply(200,json.dumps({'url':self.server.lan_url,'hostnameUrl':getattr(self.server,'hostname_url',None),'ipUrl':getattr(self.server,'ip_url',self.server.lan_url),'canChangePassword':self.local(),'canPair':self.local(),'registeredDevices':len(self.server.devices.active()) if self.local() else None}).encode())
             if path=='/connect.svg':
+                if hasattr(self.server,'local_hostname'): refresh_lan_address(self.server)
                 out=io.BytesIO(); qrcode.make(self.server.lan_url,image_factory=SvgPathImage).save(out); return self.reply(200,out.getvalue(),'image/svg+xml')
             self.reply(404,b'{}')
         except Exception as e: print(e); self.reply(500,b'{}')
@@ -225,10 +254,14 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api/devices/revoke':
                 self.server.devices.revoke()
                 return self.reply(200,b'{"ok":true}')
+            address=payload.get('address','hostname')
+            if address not in ('hostname','ip'): return self.reply(400,b'{}')
+            if hasattr(self.server,'local_hostname'): refresh_lan_address(self.server)
+            url=getattr(self.server,'ip_url',self.server.lan_url) if address=='ip' else self.server.lan_url
             token=self.server.devices.issue()
             out=io.BytesIO()
-            qrcode.make(self.server.lan_url+'pair#'+token,image_factory=SvgPathImage).save(out)
-            return self.reply(200,out.getvalue(),'image/svg+xml')
+            qrcode.make(url+'pair#'+token,image_factory=SvgPathImage).save(out)
+            return self.reply(200,out.getvalue(),'image/svg+xml',headers={'X-Gugudan-Connect-URL':url})
         except (ValueError,TypeError): return self.reply(400,b'{}')
         except OSError: return self.reply(500,b'{}')
 
@@ -260,11 +293,27 @@ def lan_ip():
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
             sock.connect(('192.0.2.1',80)); return sock.getsockname()[0]
     except OSError: return '127.0.0.1'
-def create_server():
+def local_hostname():
+    if sys.platform!='darwin': return None
+    try:
+        name=subprocess.run(['/usr/sbin/scutil','--get','LocalHostName'],capture_output=True,text=True,timeout=2,check=True).stdout.strip()
+        if re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?',name): return name.lower()+'.local'
+    except (OSError,subprocess.SubprocessError): pass
+    return None
+
+def refresh_lan_address(server):
+    # Trust only the actual local address and the Mac's configured Bonjour name.
     ip=lan_ip()
+    hostname=server.local_hostname
+    server.hosts={f'{host}:8765' for host in ('127.0.0.1','localhost',ip,hostname) if host}
+    server.ip_url=f'http://{ip}:8765/'
+    server.hostname_url=f'http://{hostname}:8765/' if hostname else None
+    server.lan_url=server.hostname_url or server.ip_url
+
+def create_server():
     server=HTTPServer(('0.0.0.0',8765),Handler)
-    server.hosts={f'{h}:8765' for h in ('127.0.0.1','localhost',ip)}
-    server.lan_url=f'http://{ip}:8765/'
+    server.local_hostname=local_hostname()
+    refresh_lan_address(server)
     try:
         DATA.parent.mkdir(parents=True,exist_ok=True)
         server.devices=DeviceRegistry(DEVICES)

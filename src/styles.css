@@ -1925,3 +1925,31 @@ body[data-learning-view=map]:not(.testing) .map-point{min-width:44px;min-height:
 }
 .window-close:active,#missionDialog .mission-close:active{opacity:.65}
 body[data-learning-view=map] .game-student-picker summary:active{filter:brightness(.95)}
+
+/* Home Screen installation and server recovery. */
+body.connection-starting>:not(#startupConnection):not(script){display:none!important}
+.startup-connection{position:fixed;inset:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));background:var(--paper);color:var(--ink)}
+.startup-connection>div{display:grid;justify-items:center;gap:16px;width:min(100%,416px);text-align:center}
+.startup-connection img{width:64px;height:64px;border-radius:16px;image-rendering:pixelated}
+.connection-notice{position:fixed;z-index:50;bottom:max(16px,env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));width:min(480px,calc(100vw - 32px));display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px;border:1px solid var(--control-line);border-radius:16px;background:var(--paper);box-shadow:0 8px 24px #17243726}
+.connection-notice p{flex:1 1 176px;min-width:0;color:var(--danger);font-size:.875rem;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.connection-notice button{min-height:48px;padding:8px;white-space:nowrap;color:var(--accent);border-color:var(--line)}
+body.testing .connection-notice{display:none}
+#pairAddressLabel{display:grid;gap:8px;min-width:0;font-size:.875rem;font-weight:650;color:var(--muted)}
+#pairAddressMode{width:100%;min-width:0;font-size:1rem}
+#installHelp{word-break:keep-all;overflow-wrap:break-word}
+@media screen and (max-width:1023px),screen and (pointer:coarse) and (hover:none){
+ .connection-notice{bottom:calc(112px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));width:min(480px,calc(100vw - max(16px,env(safe-area-inset-left,0px)) - max(16px,env(safe-area-inset-right,0px))))}
+}
+@media (orientation:landscape) and (pointer:coarse){body[data-learning-view=map] .connection-notice{bottom:max(16px,env(safe-area-inset-bottom,0px))}}
+/* Installed web apps fill the available viewport while keeping the status bar legible. */
+:root.installed-web-app{overscroll-behavior:none}
+:root.installed-web-app body{overscroll-behavior:none}
+:root.installed-web-app body[data-learning-view=list]:not(.testing) .app-head,
+:root.installed-web-app .startup-connection{background:linear-gradient(to bottom,#172437 0 env(safe-area-inset-top,0px),var(--paper) env(safe-area-inset-top,0px) 100%)}
+:root.installed-web-app body[data-learning-view=list].testing{background:linear-gradient(to bottom,#172437 0 env(safe-area-inset-top,0px),var(--canvas) env(safe-area-inset-top,0px) 100%)}
+:root.installed-web-app :is(button,summary,[role=button]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){
+ :root.installed-web-app :is(input:not([type=radio]):not([type=checkbox]):not([type=range]),select,textarea){font-size:max(16px,1rem)}
+ :root.installed-web-app body[data-learning-view=list] .view-tabs{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px))}
+}

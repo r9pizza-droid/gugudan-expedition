@@ -37,7 +37,7 @@ const apiProxy = {
 };
 const proxy = { '/api': apiProxy, '/connect.svg': apiProxy };
 export default defineConfig({
-  publicDir: false,
+  publicDir: 'public-app',
   plugins: [copyRuntimeAssets()],
   server: { host: '127.0.0.1', proxy, fs: { deny: privatePaths } },
   preview: { host: '127.0.0.1', proxy }

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "구구단 원정대",
+  "short_name": "구구단 원정대",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#172437",
+  "theme_color": "#172437",
+  "icons": [
+    { "src": "/assets/rewards/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/rewards/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
