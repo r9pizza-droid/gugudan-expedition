@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node tools/run-vite.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "node --check src/main.js && python3 -m unittest discover -s tests",

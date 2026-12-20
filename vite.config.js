@@ -45,10 +45,17 @@ const apiProxy = {
     });
   }
 };
+const localModules = process.env.GUGUDAN_LOCAL_NODE_MODULES;
 const proxy = { '/api': apiProxy, '/connect.svg': apiProxy };
 export default defineConfig({
   publicDir: 'public-app',
+  ...(localModules ? {
+    cacheDir: process.env.GUGUDAN_VITE_CACHE_DIR,
+    resolve: { alias: { '@supabase/supabase-js': resolve(localModules, '@supabase/supabase-js') } }
+  } : {}),
   plugins: [copyRuntimeAssets()],
-  server: { host: '127.0.0.1', proxy, fs: { deny: privatePaths } },
+  server: { host: '127.0.0.1', proxy, fs: {
+    deny: privatePaths, ...(localModules ? { allow: [process.cwd(), localModules] } : {})
+  } },
   preview: { host: '127.0.0.1', proxy }
 });

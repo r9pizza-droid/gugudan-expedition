@@ -63,8 +63,7 @@ def dependencies_ready(node, directory):
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
-def build_local_web(root=ROOT, output=None):
-    """Return a validated build path in the local Mac cache, or copy it to output."""
+def local_dependency_cache(root):
     root = Path(root).resolve()
     node, npm = shutil.which('node'), shutil.which('npm')
     if not node or not npm:
@@ -78,6 +77,48 @@ def build_local_web(root=ROOT, output=None):
     dependency_id = digest_files(dependency_files, root)
     cache = CACHE_ROOT / project_id / f'{architecture}-{version}' / dependency_id
     cache.mkdir(parents=True, exist_ok=True)
+    return cache, node, npm, architecture, dependency_files
+
+
+def install_dependencies(cache, node, npm, architecture, dependency_files):
+    if dependencies_ready(node, cache):
+        return
+    log(f'[{architecture}] 이 Mac 전용 패키지를 설치합니다. 최초 1회 시간이 걸립니다.')
+    for path in dependency_files:
+        shutil.copy2(path, cache / path.name)
+    run([npm, 'ci', '--include=dev', '--include=optional', '--no-audit', '--no-fund'], cache)
+    if not dependencies_ready(node, cache):
+        raise RuntimeError('이 Mac에서 Vite/esbuild 패키지를 불러올 수 없습니다.')
+
+
+def run_local_dev(root=ROOT, args=()):
+    root = Path(root).resolve()
+    cache, node, npm, architecture, dependency_files = local_dependency_cache(root)
+    import fcntl
+    with (cache / '.build.lock').open('a') as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        install_dependencies(cache, node, npm, architecture, dependency_files)
+
+    # Keep Vite and its config in the local dependency directory, but serve the
+    # original shared source so edits still trigger Vite's hot reload.
+    config = cache / 'vite.dev.config.mjs'
+    shutil.copy2(root / 'vite.config.js', config)
+    env = os.environ.copy()
+    env['GUGUDAN_LOCAL_NODE_MODULES'] = str(cache / 'node_modules')
+    env['GUGUDAN_VITE_CACHE_DIR'] = str(cache / 'vite-dev-cache')
+    log(f'[{architecture}] 이 Mac의 로컬 Vite로 개발 서버를 시작합니다.')
+    command = [node, str(cache / 'node_modules/vite/bin/vite.js'),
+               str(root), '--config', str(config), *args]
+    try:
+        return subprocess.run(command, cwd=root, env=env).returncode
+    except KeyboardInterrupt:
+        return 0
+
+
+def build_local_web(root=ROOT, output=None):
+    """Return a validated build path in the local Mac cache, or copy it to output."""
+    root = Path(root).resolve()
+    cache, node, npm, architecture, dependency_files = local_dependency_cache(root)
 
     # Multiple Finder launches on the same Mac share one installation safely.
     import fcntl
@@ -98,13 +139,7 @@ def build_local_web(root=ROOT, output=None):
                 # Retain the invalid build for diagnosis, and rebuild into a new path.
                 release.rename(release.with_name(release.name + '-invalid-' + uuid.uuid4().hex))
 
-        if not dependencies_ready(node, cache):
-            log(f'[{architecture}] 이 Mac 전용 패키지를 설치합니다. 최초 1회 시간이 걸립니다.')
-            for path in dependency_files:
-                shutil.copy2(path, cache / path.name)
-            run([npm, 'ci', '--include=dev', '--include=optional', '--no-audit', '--no-fund'], cache)
-            if not dependencies_ready(node, cache):
-                raise RuntimeError('이 Mac에서 Vite/esbuild 패키지를 불러올 수 없습니다.')
+        install_dependencies(cache, node, npm, architecture, dependency_files)
 
         with tempfile.TemporaryDirectory(prefix='build-', dir=cache) as temporary:
             stage = Path(temporary)
@@ -132,8 +167,13 @@ def build_local_web(root=ROOT, output=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
-    args = parser.parse_args()
+    parser.add_argument('--dev', action='store_true')
+    args, vite_args = parser.parse_known_args()
     try:
+        if args.dev:
+            sys.exit(run_local_dev(args=vite_args))
+        if vite_args:
+            parser.error('unrecognized arguments: ' + ' '.join(vite_args))
         print(build_local_web(output=args.output), flush=True)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         log(f'웹앱 빌드 실패: {error}')
