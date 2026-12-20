@@ -1646,6 +1646,8 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
 .teacher-popover summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-weight:700;line-height:1.5}
 .teacher-popover summary::-webkit-details-marker{display:none}
 .teacher-popover summary{padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.menu-chevron{display:inline-grid;place-items:center;flex:0 0 1em;width:1em;height:1em;align-self:center}
+.menu-chevron::before{content:"";width:.75em;height:.5em;background:currentColor;clip-path:polygon(0 15%,15% 0,50% 65%,85% 0,100% 15%,50% 100%)}
 .teacher-popover[open] .menu-chevron{transform:rotate(180deg)}
 .teacher-popover-items{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:grid;width:max-content;min-width:176px;max-width:calc(100vw - 32px);padding:8px;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:var(--shadow-sm)}
 .teacher-popover .teacher-popover-items button{display:flex;justify-content:flex-start;align-items:center;min-height:48px;width:100%;height:auto;padding:8px 16px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);text-align:left;white-space:normal;line-height:1.5}
