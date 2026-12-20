@@ -1,24 +1,34 @@
 import { defineConfig } from 'vite';
-import { cpSync, mkdirSync } from 'node:fs';
-import { resolve, extname } from 'node:path';
+import { cpSync, mkdirSync, statSync } from 'node:fs';
+import { resolve, extname, basename } from 'node:path';
 
 const runtimeDirectories = ['maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds'];
-const runtimeTypes = new Set(['.png', '.json', '.wav', '.mp3', '.ogg', '.webp']);
+const runtimeTypes = new Set(['.png', '.wav', '.mp3', '.ogg', '.webp']);
+const runtimeJson = new Set(['checkpoint_coordinates.json', 'outfits.json', 'sprite_manifest.json', 'idle_manifest.json', 'uniform_frame_coordinates.json']);
 const privatePaths = ['**/gugudan_data*.json', '**/gugudan_auth*.json', '**/gugudan_backup*.json', '**/backups/**', '**/data/**', '**/.env*', '**/.git/**'];
 
 // Sprite manifests and their images use stable relative URLs at runtime.
 function copyRuntimeAssets() {
+  let outputDirectory;
   return {
     name: 'copy-runtime-assets',
+    configResolved(config) {
+      outputDirectory = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const destination = resolve('dist/assets');
+      const destination = resolve(outputDirectory, 'assets');
       mkdirSync(destination, { recursive: true });
+      cpSync('pair.html', resolve(outputDirectory, 'pair.html'));
       cpSync('assets/asset_manifest.json', resolve(destination, 'asset_manifest.json'));
       cpSync('assets/fonts/Galmuri-OFL.txt', resolve(destination, 'Galmuri-OFL.txt'));
       for (const directory of runtimeDirectories) {
         cpSync(resolve('assets', directory), resolve(destination, directory), {
           recursive: true,
-          filter: source => !extname(source) || runtimeTypes.has(extname(source).toLowerCase())
+          filter: source => {
+            const name = basename(source).toLowerCase();
+            if (name.startsWith('.') || /^(gugudan_(data|auth|backup)|data-location|password|credentials)/.test(name) || ['data', 'backups', 'src', 'vendor'].includes(name)) return false;
+            return statSync(source).isDirectory() || runtimeTypes.has(extname(source).toLowerCase()) || runtimeJson.has(name);
+          }
         });
       }
     }

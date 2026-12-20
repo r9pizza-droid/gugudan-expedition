@@ -1,15 +1,20 @@
 # PyInstaller spec for macOS and Windows. Only built, public assets are included.
 from pathlib import Path
 import sys
+import os
 
 root = Path(SPECPATH).parent
 icon = str(root / 'assets' / 'rewards' / 'star.png')
 is_mac = sys.platform == 'darwin'
+web_dist = Path(os.environ.get('GUGUDAN_BUILD_DIST', root / 'dist'))
+datas = [(str(web_dist), 'dist'), (str(root / 'pair.html'), '.')]
+if os.environ.get('GUGUDAN_RUNTIME_METADATA'):
+    datas.append((os.environ['GUGUDAN_RUNTIME_METADATA'], '.'))
 
 analysis = Analysis(
     [str(root / 'desktop.py')],
     pathex=[str(root)],
-    datas=[(str(root / 'dist'), 'dist'), (str(root / 'pair.html'), '.')],
+    datas=datas,
     hiddenimports=['webview.platforms.cocoa'] if is_mac else ['webview.platforms.winforms', 'webview.platforms.edgechromium'],
     excludes=['PyQt5', 'PyQt6', 'PySide2', 'PySide6', 'gtk'],
     noarchive=False,

@@ -231,7 +231,7 @@ $('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const p
 $('importData').onclick=()=>{if(!run)$('importFile').click()};$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f||run)return;try{const v=JSON.parse(await f.text());delete v._applied;if(!validData(v))throw Error('잘못된 저장파일');if(run||!await confirmAction('현재 모든 학생 기록을 이 백업으로 교체할까요?'))return;data=v;save();$('result').hidden=true;render()}catch(e){alert('백업을 불러올 수 없습니다: '+e.message)}};
 window.addEventListener('beforeunload',e=>{if(queue.length||JSON.stringify(data)!==lastQueued){e.preventDefault();e.returnValue=''}});
 // The desktop window follows the same unsaved-record rule as the browser.
-window.gugudanPrepareClose=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();return !queue.length&&JSON.stringify(data)===lastQueued};
+window.gugudanPrepareClose=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();return !run&&!queue.length&&JSON.stringify(data)===lastQueued};
 function readPreference(name, allowed, fallback){
  try{const value=localStorage.getItem(name);return allowed.includes(value)?value:fallback}catch{return fallback}
 }

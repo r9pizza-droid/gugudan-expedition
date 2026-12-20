@@ -8,7 +8,7 @@ import sys
 import threading
 
 import server
-import webview
+from web_release import read_runtime, select_web_root
 
 
 APP_NAME = '구구단 원정대'
@@ -62,6 +62,7 @@ def data_directory(profile):
 
 
 def show_error(message):
+    import webview
     webview.create_window(APP_NAME, html=f'''<!doctype html><html lang="ko"><meta charset="utf-8"><style>
     body{{font:16px/1.5 system-ui,sans-serif;padding:32px;background:Canvas;color:CanvasText;color-scheme:light dark}}
     h1{{font-size:24px;margin:0 0 16px}}p{{margin:0}}
@@ -77,7 +78,7 @@ def protect_pending_records(window):
     def finish_close():
         try:
             saved = window.evaluate_js("typeof window.gugudanPrepareClose === 'function' && window.gugudanPrepareClose()")
-            if saved or window.create_confirmation_dialog(APP_NAME, '저장 대기 중인 기록이 있을 수 있습니다. 종료할까요?'):
+            if saved or window.create_confirmation_dialog(APP_NAME, '검사 진행 중이거나 저장 대기 중인 기록이 있을 수 있습니다. 종료할까요?'):
                 can_close.set()
                 window.destroy()
         finally:
@@ -95,6 +96,7 @@ def protect_pending_records(window):
 
 
 def main():
+    import webview
     # A windowed Windows executable has no standard streams by default.
     for stream in ('stdout', 'stderr'):
         if getattr(sys, stream) is None:
@@ -103,6 +105,8 @@ def main():
         profile = profile_directory()
         profile.mkdir(parents=True, exist_ok=True)
         server.configure_data_dir(data_directory(profile))
+        runtime = read_runtime(server.ROOT / 'runtime.json') if getattr(sys, 'frozen', False) else None
+        server.configure_web_root(select_web_root(profile, runtime, server.ROOT / 'dist'))
         httpd, _ = server.create_server()
     except OSError as error:
         if error.errno==errno.EADDRINUSE or getattr(error,'winerror',None)==10048:

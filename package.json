@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "node --check src/main.js && python3 -m unittest discover -s tests",
-    "build:cloud": "vite build --mode cloud"
+    "build:cloud": "vite build --mode cloud",
+    "update:web": "python3 packaging/update.py web",
+    "update:mac": "python3 packaging/update.py mac",
+    "update": "python3 packaging/update.py auto"
   },
   "devDependencies": {
     "vite": "^7.0.0"

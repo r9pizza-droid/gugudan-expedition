@@ -9,10 +9,16 @@ import io
 from http.cookies import SimpleCookie, CookieError
 from datetime import datetime
 from copy import deepcopy
+from web_release import allowed_web_file
 sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
 import qrcode
 from qrcode.image.svg import SvgPathImage
 ROOT=Path(__file__).resolve().parent
+WEB_ROOT=ROOT/'dist'
+def configure_web_root(path):
+    global WEB_ROOT
+    WEB_ROOT=Path(path).resolve()
+
 def configure_data_dir(path):
     global DATA,BACKUP,AUTH,DEVICES
     path=Path(path).expanduser().resolve()
@@ -197,34 +203,46 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path=urlsplit(self.path).path
+        web_root=getattr(self.server,'web_root',WEB_ROOT)
+        bundled=web_root==ROOT/'dist'
         if path=='/pair':
             if not self.allowed(): return self.reply(403,b'{}')
-            return self.reply(200,(ROOT/'pair.html').read_bytes(),'text/html; charset=utf-8')
+            page=web_root/'pair.html'
+            if bundled and not page.is_file(): page=ROOT/'pair.html'
+            if not page.is_file(): return self.reply(404,b'{}')
+            return self.reply(200,page.read_bytes(),'text/html; charset=utf-8')
         if path=='/legacy-login':
             if not self.auth(challenge=True): return
             self.send_response(303); self.send_header('Location','/'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length','0'); self.end_headers(); return
         if path in ('/','/index.html'):
             if not self.allowed(): return self.reply(403,b'{}')
             if not self.authenticated():
-                built=ROOT/'dist'/'assets'/'reconnect.html'
-                page=built if built.is_file() else ROOT/'public-app'/'assets'/'reconnect.html'
+                page=web_root/'assets'/'reconnect.html'
+                if bundled and not (web_root/'index.html').is_file(): page=ROOT/'public-app'/'assets'/'reconnect.html'
+                if not page.is_file(): return self.reply(404,b'{}')
                 return self.reply(200,page.read_bytes(),'text/html; charset=utf-8')
         elif path in PUBLIC_APP_ASSETS:
             if not self.allowed(): return self.reply(403,b'{}')
         elif not self.auth(): return
         try:
             if path in ('/','/index.html'):
-                built=ROOT/'dist'/'index.html'
-                page=built if built.is_file() else ROOT/'gugudan.html'
+                page=web_root/'index.html'
+                if bundled and not page.is_file(): page=ROOT/'gugudan.html'
+                if not page.is_file(): return self.reply(404,b'{}')
                 return self.reply(200,page.read_bytes(),'text/html; charset=utf-8')
             if path.startswith('/assets/'):
-                assets=(ROOT/'dist'/'assets').resolve()
-                if not assets.is_dir(): assets=(ROOT/'assets').resolve()
+                if not allowed_web_file(path.lstrip('/')): return self.reply(404,b'{}')
+                legacy=bundled and not (web_root/'index.html').is_file()
+                assets=(ROOT/'assets' if legacy else web_root/'assets').resolve()
                 target=(assets/path.removeprefix('/assets/')).resolve()
                 if assets not in target.parents or not target.is_file():
-                    if path not in PUBLIC_APP_ASSETS: return self.reply(404,b'{}')
+                    if not legacy or path not in PUBLIC_APP_ASSETS: return self.reply(404,b'{}')
                     target=ROOT/'public-app'/path.lstrip('/')
                     if not target.is_file(): return self.reply(404,b'{}')
+                if not legacy:
+                    resolved_path='assets/'+target.relative_to(assets).as_posix()
+                    if not allowed_web_file(resolved_path) or (path in PUBLIC_APP_ASSETS and resolved_path!=path.lstrip('/')):
+                        return self.reply(404,b'{}')
                 typ='application/manifest+json' if target.suffix=='.webmanifest' else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
                 return self.reply(200,target.read_bytes(),typ)
             if path=='/api/data':
@@ -312,6 +330,7 @@ def refresh_lan_address(server):
 
 def create_server():
     server=HTTPServer(('0.0.0.0',8765),Handler)
+    server.web_root=WEB_ROOT
     server.local_hostname=local_hostname()
     refresh_lan_address(server)
     try:
