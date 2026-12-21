@@ -1860,6 +1860,11 @@ body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label){grid
 body[data-learning-view=list] .learning-stage .stage-head h2{word-break:keep-all;overflow-wrap:break-word}
 body[data-learning-view=list] .learning-stage .stage-meta{margin:0}
 body[data-learning-view=list] .learning-stage .day-tile>.day-card-main:first-child{padding:0 8px 8px}
+/* Keep mobile day cards inside their grid tracks; long labels must not create a page overflow rail. */
+body[data-learning-view=list] .learning-stage .days{width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-learning-view=list] .learning-stage .day-tile{min-width:0}
+body[data-learning-view=list] .learning-stage .day-tile>.day-card-main:first-child{min-width:0}
+@media(max-width:380px){body[data-learning-view=list] .learning-stage .days{grid-template-columns:minmax(0,1fr)}}
 body[data-learning-view=list] .day-card-main>span:first-child{max-width:calc(100% - 40px);min-height:calc(var(--control-height) - 16px);display:flex;align-items:center;word-break:keep-all}
 body[data-learning-view=list] .day-card-main .day-dan{word-break:keep-all;overflow-wrap:break-word}
 @media screen and (max-width:520px){
@@ -2662,3 +2667,16 @@ body.practice #test .bubble-particle{transform:rotate(var(--angle)) translateY(-
 @keyframes bubble-badge-in{0%{opacity:0;scale:.5}25%{opacity:1;scale:1.15}100%{opacity:0;scale:1}}
 @keyframes bubble-droplet{to{opacity:0;translate:0 -28px;scale:.35}}
 @media(prefers-reduced-motion:reduce){body.practice #test .bubble-correct-badge,body.practice #test .bubble-particle{animation-duration:.01ms}}
+
+/* Time limit selectors use the same viewport anchored app popover as student and mode. */
+#examTimeMenu .select-popover{width:100%;min-width:0}
+#examTimeMenu .select-popover-trigger{min-height:48px;min-block-size:48px;background:var(--paper)}
+#examTimeMenu .teacher-popover-items>label{display:block;min-width:0}
+#examTimeMenu .teacher-popover-items>label .select-popover{margin-top:8px}
+body.practice #test .bubble-field{display:block;width:min(100%,480px);max-width:480px;margin:0 auto;padding:0;position:relative}
+body.practice #test .bubble-canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer}
+body.practice #test .bubble-canvas.bubble-shake{animation:bubble-canvas-shake .18s linear}
+@keyframes bubble-canvas-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){body.practice #test .bubble-canvas.bubble-shake{animation:none}}
+body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:saturate(.92)}
+body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:none;}
