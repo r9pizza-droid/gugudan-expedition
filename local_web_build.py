@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -24,12 +25,71 @@ def run(command, directory):
     subprocess.run(command, cwd=directory, check=True, stdout=sys.stderr)
 
 
-def digest_files(files, root):
+def _project_cache_dir(root):
+    project_id = hashlib.sha256(str(Path(root).resolve()).encode()).hexdigest()[:16]
+    project_cache = CACHE_ROOT / project_id
+    project_cache.mkdir(parents=True, exist_ok=True)
+    return project_cache
+
+
+def _load_json(path):
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def _save_json(path, payload):
+    try:
+        tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+        tmp.write_text(json.dumps(payload), encoding='utf-8')
+        tmp.replace(path)
+    except OSError:
+        pass
+
+
+def _file_sha256(path):
+    h = hashlib.sha256()
+    with path.open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _stat_signature(files, root):
+    entries = []
     digest = hashlib.sha256()
     for path in sorted(files):
-        digest.update(path.relative_to(root).as_posix().encode())
+        rel = path.relative_to(root).as_posix()
+        st = path.stat()
+        entries.append((rel, path, st.st_size, st.st_mtime_ns))
+        digest.update(f'{rel}\0{st.st_size}\0{st.st_mtime_ns}\n'.encode())
+    return digest.hexdigest(), entries
+
+
+def digest_files(files, root, hash_cache_path=None):
+    cached = _load_json(hash_cache_path) if hash_cache_path else None
+    if not isinstance(cached, dict):
+        cached = {}
+    next_cache = {}
+    digest = hashlib.sha256()
+    changed = False
+    for path in sorted(files):
+        rel = path.relative_to(root).as_posix()
+        st = path.stat()
+        prev = cached.get(rel)
+        if (isinstance(prev, list) and len(prev) == 3
+                and prev[0] == st.st_size and prev[1] == st.st_mtime_ns):
+            file_hex = prev[2]
+        else:
+            file_hex = _file_sha256(path)
+            changed = True
+        next_cache[rel] = [st.st_size, st.st_mtime_ns, file_hex]
+        digest.update(rel.encode())
         digest.update(b'\0')
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        digest.update(bytes.fromhex(file_hex))
+    if hash_cache_path and (changed or len(next_cache) != len(cached)):
+        _save_json(hash_cache_path, next_cache)
     return digest.hexdigest()
 
 
@@ -72,10 +132,10 @@ def local_dependency_cache(root):
     platform_name, architecture, version = json.loads(runtime)
     if platform_name != 'darwin':
         raise RuntimeError('이 로컬 캐시 빌더는 macOS용입니다.')
-    project_id = hashlib.sha256(str(root).encode()).hexdigest()[:16]
+    project_cache = _project_cache_dir(root)
     dependency_files = {root / 'package.json', root / 'package-lock.json'}
-    dependency_id = digest_files(dependency_files, root)
-    cache = CACHE_ROOT / project_id / f'{architecture}-{version}' / dependency_id
+    dependency_id = digest_files(dependency_files, root, project_cache / 'dep_hashes.json')
+    cache = project_cache / f'{architecture}-{version}' / dependency_id
     cache.mkdir(parents=True, exist_ok=True)
     return cache, node, npm, architecture, dependency_files
 
@@ -115,22 +175,81 @@ def run_local_dev(root=ROOT, args=()):
         return 0
 
 
+def _try_fast_release(root, project_cache, files):
+    """Return cached release immediately if file sizes/mtimes and Node binary are unchanged."""
+    if sys.platform != 'darwin':
+        return None, None
+    fast_meta_path = project_cache / 'fast_release.json'
+    stat_sig, _ = _stat_signature(files, root)
+    meta = _load_json(fast_meta_path)
+    if not isinstance(meta, dict):
+        return None, stat_sig
+    node = shutil.which('node')
+    if not node:
+        return None, stat_sig
+    try:
+        node_st = Path(node).stat()
+    except OSError:
+        return None, stat_sig
+    release_path = meta.get('release')
+    if (meta.get('stat_sig') == stat_sig
+            and meta.get('node') == node
+            and meta.get('node_size') == node_st.st_size
+            and meta.get('node_mtime_ns') == node_st.st_mtime_ns
+            and meta.get('machine') == platform.machine()
+            and isinstance(release_path, str)):
+        release = Path(release_path)
+        if release.is_dir() and (release / 'index.html').is_file():
+            log(f'[{meta.get("arch", platform.machine())}] 변경된 파일이 없어 기존 로컬 웹 빌드를 즉시 사용합니다.')
+            return release, stat_sig
+    return None, stat_sig
+
+
+def _record_fast_release(project_cache, stat_sig, node, architecture, release):
+    try:
+        node_st = Path(node).stat()
+        _save_json(project_cache / 'fast_release.json', {
+            'stat_sig': stat_sig,
+            'node': node,
+            'node_size': node_st.st_size,
+            'node_mtime_ns': node_st.st_mtime_ns,
+            'machine': platform.machine(),
+            'arch': architecture,
+            'release': str(release),
+        })
+    except OSError:
+        pass
+
+
 def build_local_web(root=ROOT, output=None):
     """Return a validated build path in the local Mac cache, or copy it to output."""
     root = Path(root).resolve()
+    project_cache = _project_cache_dir(root)
+    files = source_files(root)
+
+    fast_release, stat_sig = _try_fast_release(root, project_cache, files)
+    if fast_release is not None:
+        if output is None:
+            return fast_release
+        shutil.copytree(fast_release, output, dirs_exist_ok=True)
+        return Path(output)
+
     cache, node, npm, architecture, dependency_files = local_dependency_cache(root)
+    hash_cache_path = project_cache / 'source_hashes.json'
 
     # Multiple Finder launches on the same Mac share one installation safely.
     import fcntl
     with (cache / '.build.lock').open('a') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
         files = source_files(root)
-        source_id = digest_files(files, root)
+        stat_sig, _ = _stat_signature(files, root)
+        source_id = digest_files(files, root, hash_cache_path)
         release = cache / 'web' / source_id
         if release.is_dir():
             try:
                 inspect_web_tree(release)
                 log(f'[{architecture}] 기존 로컬 웹 빌드를 사용합니다.')
+                _record_fast_release(project_cache, stat_sig, node, architecture, release)
                 if output is None:
                     return release
                 shutil.copytree(release, output, dirs_exist_ok=True)
@@ -154,10 +273,11 @@ def build_local_web(root=ROOT, output=None):
             run([npm, 'run', 'build'], stage)
             built = stage / 'dist'
             inspect_web_tree(built)
-            if digest_files(source_files(root), root) != source_id:
+            if digest_files(source_files(root), root, hash_cache_path) != source_id:
                 raise RuntimeError('빌드 도중 iCloud 소스가 변경되었습니다. 실행 파일을 다시 열어 주세요.')
             release.parent.mkdir(parents=True, exist_ok=True)
             built.rename(release)
+        _record_fast_release(project_cache, stat_sig, node, architecture, release)
         if output is not None:
             shutil.copytree(release, output, dirs_exist_ok=True)
             return Path(output)

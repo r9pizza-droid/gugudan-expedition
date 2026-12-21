@@ -2107,132 +2107,511 @@ body.testing .connection-notice{display:none}
   clip-path:polygon(0 0,100% 0,100% 79%,57% 79%,57% 100%,42% 100%,42% 79%,0 79%)
  }
 }
-/* ===== 모바일 세로 전체화면 · 레트로 타이틀 · 픽셀 에셋 통합 보정 ===== */
-@media screen and (max-width:1023px),
-       screen and (pointer:coarse) and (hover:none){
-  /* 모든 상태(잠금/미통과/현재/통과/깃발/트로피)에 실제 픽셀 PNG 에셋 적용 */
-  body[data-learning-view=map] .adventure-map .map-point,
-  body[data-learning-view=map] .adventure-map .map-point.passed{
-    border:0;
-    border-radius:0;
-    background:transparent var(--checkpoint-image) center/contain no-repeat;
-    box-shadow:none;
-    image-rendering:pixelated;
-    image-rendering:crisp-edges;
-    filter:drop-shadow(0 2px 0 rgba(23,36,55,.45));
-  }
-  /* 기존 CSS 자물쇠/체크 배지 제거 */
-  body[data-learning-view=map] .adventure-map .map-point.locked::before,
-  body[data-learning-view=map] .adventure-map .map-point.locked::after,
-  body[data-learning-view=map] .adventure-map .map-point.passed::after{
-    content:none;
-  }
-  /* 미통과(unpassed.png): 빈 동그라미 중앙에 숫자 표시 */
-  body[data-learning-view=map] .adventure-map .map-point.unpassed{
-    color:#2b2013;
-    text-shadow:0 1px 0 #fff8dc;
-  }
-  /* 아이콘이 중앙에 있는 상태(locked/passed/active): 그림을 살리고 하단에 작은 일차 배지 표시 */
-  body[data-learning-view=map] .adventure-map .map-point:is(.locked,.passed,.active){
-    color:transparent;
-    text-shadow:none;
-  }
-  body[data-learning-view=map] .adventure-map .map-point:is(.locked,.passed,.active)::after{
-    content:attr(data-day);
-    position:absolute;
-    left:50%;
-    bottom:-6px;
-    top:auto;
-    right:auto;
-    width:auto;
-    height:auto;
-    transform:translateX(-50%);
-    min-width:18px;
-    padding:1px 5px;
-    border:1.5px solid #2b1d12;
-    border-radius:999px;
-    background:#fff7dc;
-    color:#2b1d12;
-    font-size:10px;
-    font-weight:900;
-    line-height:1.1;
-    text-align:center;
-    text-shadow:none;
-    pointer-events:none;
-  }
-  body[data-learning-view=map] .adventure-map .map-point.locked::after{
-    background:#545961;
-    color:#ffffff;
-    border-color:#26292e;
-  }
-  body[data-learning-view=map] .adventure-map .map-point.active{
-    filter:drop-shadow(0 0 5px #ffe552) drop-shadow(0 2px 0 rgba(23,36,55,.55));
-  }
-  body[data-learning-view=map] .adventure-map .map-point.active::after{
-    background:#ffcf33;
-    color:#2b1d12;
-  }
+
+
+/* ===== V3 모바일 세로 한 화면 고정 · 숫자 줄바꿈 방지 · 원형 선택 테두리 · 다크모드/보상 팝업 수정 ===== */
+/* 1. 웹·모바일 공통: 체크포인트 선택/포커스 네모 아웃라인 완전 제거 & 정원 테두리 통일 */
+.adventure-map .map-point,
+body[data-learning-view=map] .adventure-map .map-point{
+ border-radius:50%;
+ white-space:nowrap;
+ overflow-wrap:normal;
+ word-break:keep-all;
+}
+.adventure-panel button.map-point:focus,
+.adventure-panel button.map-point:focus-visible,
+.adventure-map .map-point:focus,
+.adventure-map .map-point:focus-visible,
+.adventure-map .map-point[aria-pressed=true],
+body[data-learning-view=map] .adventure-map .map-point:focus,
+body[data-learning-view=map] .adventure-map .map-point:focus-visible,
+body[data-learning-view=map] .adventure-map .map-point[aria-pressed=true]{
+ outline:none!important;
+ outline-offset:0!important;
+}
+body[data-learning-view=map] .adventure-map .map-point.locked:not([aria-pressed=true]):not(:focus-visible)::before,
+body[data-learning-view=map] .adventure-map .map-point.locked::after{
+ content:none;
+}
+.adventure-map .map-point[aria-pressed=true]::before,
+.adventure-map .map-point:focus-visible::before,
+body[data-learning-view=map] .adventure-map .map-point[aria-pressed=true]::before,
+body[data-learning-view=map] .adventure-map .map-point:focus-visible::before{
+ content:"";
+ position:absolute;
+ inset:-5px;
+ border:4px solid #16589b;
+ border-radius:50%;
+ background:transparent;
+ box-shadow:none;
+ box-sizing:border-box;
+ pointer-events:none;
+ z-index:0;
 }
 
+/* 2. 다크모드에서도 게임 팝업(확인/통과 처리/보상/미션) 본문 글씨가 회색으로 흐려지지 않게 고정 */
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] :is(p,.muted,#confirmationMessage,#manualPassMessage){
+ color:#2b2013;
+}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] .manual-pass-note{
+ color:#4e3a22;
+}
+body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-game="true"] button:is(:focus,:focus-visible),
+body[data-learning-view="map"] #missionDialog[data-game="true"] button:is(:focus,:focus-visible){
+ outline:none!important;
+ box-shadow:none;
+}
+#missionDialog[data-game="true"] :is(p,.mission-status,.muted){
+ color:#4a351e;
+}
+
+/* 3. '나의 보상' 팝업 타이틀이 아래 제목을 가리지 않도록 상단 여백 및 정렬 수정 */
+#missionDialog[data-kind="rewards"][data-game="true"] .mission-window{
+ padding:74px 16px 20px;
+}
+#missionDialog[data-kind="rewards"][data-game="true"] .mission-title{
+ top:12px;
+ max-width:calc(100% - 96px);
+ padding:7px 16px;
+ font-size:clamp(16px,4.6vw,20px);
+ line-height:1.2;
+}
+#missionDialog[data-kind="rewards"][data-game="true"] .mission-close{
+ top:8px;
+ right:6px;
+}
+#missionDialog[data-kind="rewards"][data-game="true"] .mission-content h2{
+ display:block;
+ margin:0 0 8px;
+ padding:0;
+ color:#211b15;
+ font-size:clamp(17px,4.8vw,21px);
+ line-height:1.35;
+ text-align:center;
+}
+#missionDialog[data-kind="rewards"][data-game="true"] .reward-grid{
+ margin:16px 0;
+}
+
+/* 4. 모바일 체크포인트 픽셀 에셋 적용 + 두 자리 숫자 줄바꿈 완전 방지 */
+@media screen and (max-width:1023px),
+       screen and (pointer:coarse) and (hover:none){
+ body[data-learning-view=map] .adventure-map .map-point,
+ body[data-learning-view=map] .adventure-map .map-point.passed{
+  border:0;
+  border-radius:50%;
+  background:transparent var(--checkpoint-image) center/contain no-repeat;
+  box-shadow:none;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  filter:drop-shadow(0 2px 0 rgba(23,36,55,.45));
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:keep-all;
+ }
+ body[data-learning-view=map] .adventure-map .map-point.locked:not([aria-pressed=true]):not(:focus-visible)::before,
+ body[data-learning-view=map] .adventure-map .map-point.locked::after,
+ body[data-learning-view=map] .adventure-map .map-point.passed::after{
+  content:none;
+ }
+ body[data-learning-view=map] .adventure-map .map-point.unpassed{
+  color:#2b2013;
+  text-shadow:0 1px 0 #fff8dc;
+ }
+ body[data-learning-view=map] .adventure-map .map-point:is(.locked,.passed,.active){
+  color:transparent;
+  text-shadow:none;
+ }
+ body[data-learning-view=map] .adventure-map .map-point:is(.locked,.passed,.active)::after{
+  content:attr(data-day);
+  position:absolute;
+  left:50%;
+  bottom:-5px;
+  top:auto;
+  right:auto;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:max-content;
+  min-width:20px;
+  height:auto;
+  padding:1px 5px;
+  border:1.5px solid #2b1d12;
+  border-radius:999px;
+  background:#fff7dc;
+  color:#2b1d12;
+  font-size:10px;
+  font-weight:900;
+  line-height:1.1;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:keep-all;
+  text-align:center;
+  text-shadow:none;
+  pointer-events:none;
+  z-index:2;
+ }
+ body[data-learning-view=map] .adventure-map .map-point.locked::after{
+  background:#545961;
+  color:#ffffff;
+  border-color:#26292e;
+ }
+ body[data-learning-view=map] .adventure-map .map-point.active{
+  filter:drop-shadow(0 0 5px #ffe552) drop-shadow(0 2px 0 rgba(23,36,55,.55));
+ }
+ body[data-learning-view=map] .adventure-map .map-point.active::after{
+  background:#ffcf33;
+  color:#2b1d12;
+ }
+}
+
+/* 5. 모바일 세로 화면: 상하 스크롤·좌우 여백 없이 1~23일차 전체를 한 화면에 맞춤 */
 @media screen and (max-width:1023px) and (orientation:portrait),
        screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
-  /* 남색 배경 제거 & 상단 하늘~하단 흙길 톤 연결 */
-  body[data-learning-view=map]:not(.testing){
-    height:100dvh;
-    background:#1c93f0;
-  }
-  body[data-learning-view=map]:not(.testing) .adventure-panel{
-    grid-template:"hud" auto "campus" minmax(0,1fr) "dock" auto / minmax(0,1fr);
-    padding:env(safe-area-inset-top,0px) 0 0 0;
-    background:linear-gradient(180deg,#1b95f3 0%,#35aaf7 20%,#77c94b 78%,#f3d184 100%);
-  }
-  /* 하단 50px 중복 설명 바 숨김 (노드 터치 시 미션 팝업 사용) */
-  body[data-learning-view=map]:not(.testing) .map-detail{
-    display:none!important;
-  }
-  /* 맵 가로 100% 꽉 채우기 + 부드러운 세로 스크롤 허용 */
-  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{
-    width:100%;
-    height:100%;
-    display:block;
-    overflow-x:hidden;
-    overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
-    background:transparent;
-  }
-  body[data-learning-view=map]:not(.testing) .adventure-map{
-    margin:0 auto;
-  }
-  /* 상단 HUD: 하늘색 배경과 자연스럽게 연결 + 레트로 목재 간판 타이틀 */
-  body[data-learning-view=map]:not(.testing) .game-hud{
-    background:linear-gradient(180deg,#178ef0 0%,#2ca5f8 100%);
-    padding:6px 10px 6px;
-    gap:6px;
-    box-shadow:none;
-  }
-  body[data-learning-view=map]:not(.testing) .game-hud .game-title{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    justify-self:center;
-    padding:5px 16px 6px;
-    background:linear-gradient(180deg,#c9863e 0%,#a56424 100%);
-    border:3px solid #3b220d;
-    border-radius:6px;
-    box-shadow:inset 0 2px 0 #eab46b,inset 0 -3px 0 #7b4515,0 3px 0 rgba(23,36,55,.45);
-    color:#fff6c7;
-    font-size:clamp(16px,4.8vw,22px);
-    font-weight:900;
-    letter-spacing:.04em;
-    line-height:1.15;
-    text-shadow:0 2px 0 #4a2307,1px 0 0 #4a2307,-1px 0 0 #4a2307,0 -1px 0 #4a2307;
-    white-space:nowrap;
-  }
-  /* 하단 버튼 바: 아래쪽 남색 빈 공간 제거 & 픽셀 톤 통일 */
-  body[data-learning-view=map]:not(.testing) .game-dock{
-    background:linear-gradient(180deg,#fce8b2,#f1ca74);
-    border-top:3px solid #3c2614;
-    padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
-    gap:6px;
-  }
+ body[data-learning-view=map]:not(.testing){
+  height:100dvh;
+  background:#1c93f0;
+ }
+ body[data-learning-view=map]:not(.testing) .adventure-panel{
+  grid-template:"hud" auto "campus" minmax(0,1fr) "dock" auto / minmax(0,1fr);
+  padding:env(safe-area-inset-top,0px) 0 0 0;
+  background:linear-gradient(180deg,#1b95f3 0%,#35aaf7 20%,#77c94b 78%,#f3d184 100%);
+ }
+ body[data-learning-view=map]:not(.testing) .map-detail{
+  display:none!important;
+ }
+ body[data-learning-view=map]:not(.testing) .adventure-map-viewport{
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:transparent;
+ }
+ body[data-learning-view=map]:not(.testing) .adventure-map{
+  aspect-ratio:auto;
+  max-width:100%;
+  max-height:100%;
+  margin:0 auto;
+  background-size:100% 100%;
+ }
+ body[data-learning-view=map]:not(.testing) .game-hud{
+  background:linear-gradient(180deg,#178ef0 0%,#2ca5f8 100%);
+  padding:4px 8px 4px;
+  gap:4px;
+  box-shadow:none;
+ }
+ body[data-learning-view=map] .game-hud>button,
+ body[data-learning-view=map] .game-student-picker summary,
+ body[data-learning-view=map] .game-stars{
+  min-height:40px;
+  height:40px;
+  padding:2px 6px;
+ }
+ body[data-learning-view=map] .game-hud>button{
+  min-width:40px;
+  width:40px;
+ }
+ body[data-learning-view=map]:not(.testing) .game-hud .game-title{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  justify-self:center;
+  padding:4px 14px 5px;
+  background:linear-gradient(180deg,#c9863e 0%,#a56424 100%);
+  border:3px solid #3b220d;
+  border-radius:6px;
+  box-shadow:inset 0 2px 0 #eab46b,inset 0 -3px 0 #7b4515,0 3px 0 rgba(23,36,55,.45);
+  color:#fff6c7;
+  font-size:clamp(15px,4.6vw,21px);
+  font-weight:900;
+  letter-spacing:.04em;
+  line-height:1.15;
+  text-shadow:0 2px 0 #4a2307,1px 0 0 #4a2307,-1px 0 0 #4a2307,0 -1px 0 #4a2307;
+  white-space:nowrap;
+ }
+ body[data-learning-view=map]:not(.testing) .game-dock{
+  background:linear-gradient(180deg,#fce8b2,#f1ca74);
+  border-top:3px solid #3c2614;
+  padding:4px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  gap:6px;
+ }
+ body[data-learning-view=map] .game-dock button{
+  min-height:50px;
+  min-block-size:50px;
+  padding:2px 4px;
+  gap:1px;
+ }
+}
+
+
+/* ===== V4 학생 목록 드롭다운 스티키 헤더 위쪽 비침(8px 간격) 완전 제거 ===== */
+body[data-learning-view="map"] .game-student-options{
+ padding:0 8px 8px;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+body[data-learning-view="map"] .game-student-options .popup-heading{
+ position:sticky;
+ top:0;
+ z-index:10;
+ margin:0 -8px 4px;
+ padding:4px 8px 6px 12px;
+ background:var(--hud-surface,#fff4d8);
+ border-bottom:1px solid #d9bf8e;
+ box-shadow:0 -16px 0 var(--hud-surface,#fff4d8);
+}
+body[data-learning-view="map"] .game-student-options > button{
+ position:relative;
+ z-index:1;
+}
+
+
+/* ===== V7 미션 통과 완료 배지 · 단계 팻말(순서대로/랜덤 외우기) 리본 스타일 ===== */
+/* 1. 미션 팝업 상단 통과 완료 배지 및 타이틀 정렬 */
+#missionDialog .mission-info-head{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:center;
+ gap:6px 8px;
+}
+#missionDialog[data-kind="mission"][data-game="true"] .mission-content h2{
+ display:inline-block;
+ margin:0;
+ word-break:keep-all;
+}
+#missionDialog[data-kind="mission"][data-game="false"] .mission-content h2{
+ margin:0;
+ word-break:keep-all;
+}
+#missionDialog .mission-passed-badge{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ width:fit-content;
+ margin:0 auto 10px;
+ padding:4px 12px;
+ border:2px solid #165e2d;
+ border-radius:999px;
+ background:linear-gradient(180deg,#36bf59 0%,#1f8e3d 100%);
+ color:#ffffff;
+ font-size:14px;
+ font-weight:900;
+ line-height:1.2;
+ letter-spacing:.02em;
+ box-shadow:0 2px 0 #134723;
+ text-shadow:0 1px 0 #134723;
+}
+#missionDialog .mission-passed-badge img{
+ width:20px;
+ height:20px;
+ flex:none;
+ object-fit:contain;
+ image-rendering:pixelated;
+ image-rendering:crisp-edges;
+}
+#missionDialog[data-kind="mission"][data-game="true"][data-status="passed"] .mission-info{
+ border-color:#3a9a56;
+ background:#f4fce9;
+}
+#missionDialog[data-kind="mission"][data-game="false"] .mission-passed-badge{
+ border:1px solid var(--success);
+ background:var(--success-bg);
+ color:var(--success);
+ font-size:.8125rem;
+ font-weight:750;
+ box-shadow:none;
+ text-shadow:none;
+}
+
+/* 2. 맵 팻말(1단계 순서대로 외우기 / 2단계 랜덤 외우기 / 3단계 랜덤 외우기) 픽셀 리본 */
+.adventure-map .stage-tag,
+body[data-learning-view=map] .adventure-map .stage-tag{
+ --sign-top:#34b54a;
+ --sign-bottom:#1c8532;
+ --sign-hi:#7ce878;
+ --sign-outline:#12441c;
+ display:inline-flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:1px;
+ position:absolute;
+ left:var(--stage-map-x);
+ top:var(--stage-map-y);
+ transform:translate(-50%,-50%);
+ z-index:1;
+ width:auto;
+ min-width:var(--stage-map-w,11.5%);
+ min-height:var(--stage-map-h,5%);
+ max-width:none;
+ aspect-ratio:auto;
+ padding:3px 9px 4px;
+ border:2px solid #ffffff;
+ border-radius:5px;
+ background:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
+ background-image:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
+ clip-path:none;
+ box-shadow:0 0 0 2px var(--sign-outline),0 3px 0 rgba(23,36,55,.45),inset 0 2px 0 var(--sign-hi);
+ color:#ffffff;
+ font-family:var(--game-font,inherit);
+ font-size:clamp(8.5px,calc(var(--point-size,38px) * .27),13px);
+ font-weight:900;
+ line-height:1.12;
+ text-align:center;
+ white-space:nowrap;
+ pointer-events:none;
+}
+.adventure-map .stage-tag[data-stage="2"],
+body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{
+ --sign-top:#2d88e8;
+ --sign-bottom:#1659b5;
+ --sign-hi:#78c7ff;
+ --sign-outline:#0d3066;
+}
+.adventure-map .stage-tag[data-stage="3"],
+body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{
+ --sign-top:#e09226;
+ --sign-bottom:#b36210;
+ --sign-hi:#ffd373;
+ --sign-outline:#4f2704;
+}
+.adventure-map .stage-tag strong,
+body[data-learning-view=map] .adventure-map .stage-tag strong{
+ display:block;
+ color:#ffffff;
+ font-size:1em;
+ font-weight:900;
+ line-height:1.1;
+ text-shadow:0 1px 0 var(--sign-outline),1px 0 0 var(--sign-outline),-1px 0 0 var(--sign-outline);
+}
+.adventure-map .stage-tag small,
+body[data-learning-view=map] .adventure-map .stage-tag small{
+ display:block;
+ color:#fff8d6;
+ font-size:.86em;
+ font-weight:800;
+ line-height:1.1;
+ text-shadow:0 1px 0 var(--sign-outline);
+}
+@media screen and (max-width:1023px) and (orientation:portrait),
+       screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  left:var(--stage-portrait-x);
+  top:var(--stage-portrait-y);
+  min-width:0;
+  min-height:0;
+  width:auto;
+  max-width:min(36%,148px);
+  padding:3px 8px 4px;
+  font-size:clamp(9.5px,2.75vw,13px);
+ }
+}
+
+
+/* ===== V8 아이폰 PWA(홈 화면 웹 앱) 하단 빈 공간 제거 · 맵 상하 확장 · 하단 버튼 재배치 ===== */
+@media screen and (max-width:1023px) and (orientation:portrait),
+       screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ html:has(body[data-learning-view="map"]:not(.testing):has(#result[hidden])){
+  height:var(--app-height,100dvh);
+  min-height:var(--app-height,100dvh);
+  overflow:hidden;
+  background:#f1ca74;
+ }
+ body[data-learning-view="map"]:not(.testing),
+ body[data-learning-view="map"]:not(.testing):has(#result[hidden]){
+  height:var(--app-height,100dvh);
+  min-height:var(--app-height,100dvh);
+  overflow:hidden;
+  overscroll-behavior:none;
+  background:linear-gradient(180deg,#178ef0 0%,#178ef0 30%,#f1ca74 30%,#f1ca74 100%);
+ }
+ body[data-learning-view="map"]:not(.testing):has(#result[hidden]) main,
+ body[data-learning-view="map"]:not(.testing):has(#result[hidden]) .adventure-panel{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:auto;
+  width:100%;
+  height:var(--app-height,100dvh);
+  min-height:var(--app-height,100dvh);
+ }
+ :root.installed-web-app body[data-learning-view="list"]:not(.testing){
+  height:var(--app-height,100dvh);
+ }
+ :root.installed-web-app body[data-learning-view="map"]:not(.testing) .game-dock{
+  padding:6px 8px max(12px,calc(env(safe-area-inset-bottom,0px) * .55));
+  gap:6px;
+ }
+ :root.installed-web-app body[data-learning-view="map"] .game-dock button{
+  min-height:54px;
+  min-block-size:54px;
+ }
+}
+
+
+/* ===== V9 단계별 팻말·완료 체크포인트 색상 통일 (1단계 초록 / 2단계 파랑 / 3단계 갈색) ===== */
+.adventure-map [data-stage="1"],
+body[data-learning-view=map] .adventure-map [data-stage="1"]{
+ --sign-top:#34b54a;
+ --sign-bottom:#1c8532;
+ --sign-hi:#7ce878;
+ --sign-outline:#12441c;
+}
+.adventure-map [data-stage="2"],
+body[data-learning-view=map] .adventure-map [data-stage="2"]{
+ --sign-top:#2d88e8;
+ --sign-bottom:#1659b5;
+ --sign-hi:#78c7ff;
+ --sign-outline:#0d3066;
+}
+.adventure-map [data-stage="3"],
+body[data-learning-view=map] .adventure-map [data-stage="3"]{
+ --sign-top:#a65c26;
+ --sign-bottom:#6e3610;
+ --sign-hi:#d89558;
+ --sign-outline:#3b1a06;
+}
+
+/* 데스크톱: 완료 체크포인트 원형 & 우상단 ✓ 배지를 팻말 색상과 동일하게 적용 */
+.adventure-map .map-point.passed{
+ background:radial-gradient(circle at 35% 20%,var(--sign-top,#34b54a),var(--sign-bottom,#1c8532) 76%);
+ color:#ffffff;
+ border:2px solid #ffffff;
+ box-shadow:0 0 0 2px var(--sign-outline,#12441c),0 3px var(--sign-outline,#12441c);
+ text-shadow:0 1px 2px var(--sign-outline,#12441c);
+ filter:none;
+}
+.adventure-map .map-point.passed::after{
+ background:var(--sign-bottom,#1c8532);
+ color:#ffffff;
+ border:1.5px solid #ffffff;
+}
+
+/* 모바일: 완료 체크포인트 아이콘(1~7 초록 / 9~15 파랑 / 17~22 갈색) & 하단 일차 배지 색상 통일 */
+@media screen and (max-width:1023px),
+       screen and (pointer:coarse) and (hover:none){
+ body[data-learning-view=map] .adventure-map .map-point.passed{
+  border:0;
+  box-shadow:none;
+  filter:drop-shadow(0 2px 0 rgba(23,36,55,.45));
+ }
+ body[data-learning-view=map] .adventure-map .map-point.passed[data-stage="1"]:not([data-day="8"]){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%2312441c'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%2328a140'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ }
+ body[data-learning-view=map] .adventure-map .map-point.passed[data-stage="2"]:not([data-day="16"]){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%230d3066'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%232274d4'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ }
+ body[data-learning-view=map] .adventure-map .map-point.passed[data-stage="3"]:not([data-day="23"]){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%233b1a06'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%238c491b'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ }
+ body[data-learning-view=map] .adventure-map .map-point.passed::after{
+  background:var(--sign-bottom,#1c8532);
+  color:#ffffff;
+  border-color:var(--sign-outline,#12441c);
+ }
 }
