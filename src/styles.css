@@ -2699,3 +2699,33 @@ body[data-learning-view=map] .adventure-map .map-point.locked::after{content:non
  body[data-learning-view=map] .map-sign-layer[data-layout="portrait"]{display:block}
  .map-sign-layer[data-layout="portrait"] .map-layout-sign span{font-size:2.3cqw}
 }
+
+
+/* Phones display two four-column multiplication tables without horizontal scrolling. */
+.matrix-wrap.matrix-split{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-x:visible;
+ border:0;border-radius:0;width:100%;max-width:100%
+}
+.matrix-wrap.matrix-split .matrix{
+ width:100%;min-width:0;table-layout:fixed;border:1px solid var(--line);
+ border-collapse:collapse
+}
+.matrix-wrap.matrix-split .matrix th{padding:4px 2px;font-size:.875rem}
+.matrix-wrap.matrix-split .matrix th button{
+ min-width:0;width:100%;max-width:64px;margin:4px auto 0;
+ min-height:44px;padding:2px;font-size:.7rem;white-space:normal
+}
+.matrix-wrap.matrix-split .matrix td button{
+ min-width:0;min-height:48px;padding:4px 2px;gap:3px;flex-wrap:wrap;
+ font-size:clamp(11px,3.3vw,15px);line-height:1.2;white-space:nowrap
+}
+.matrix-wrap.matrix-split .matrix svg{width:14px;height:14px;flex:none}
+.matrix-wrap.matrix-split .matrix-count{font-size:.65rem;line-height:1}
+@media (min-width:768px) and (max-width:1200px){
+ .matrix-wrap:not(.matrix-split) .matrix{min-width:0}
+ .matrix-wrap:not(.matrix-split) .matrix td button{
+  padding:4px 2px;gap:3px;flex-wrap:wrap;font-size:.75rem
+ }
+ .matrix-wrap:not(.matrix-split) .matrix th{padding:4px 2px}
+ .matrix-wrap:not(.matrix-split) .matrix th button{width:100%;min-width:0;padding:4px 2px}
+}
