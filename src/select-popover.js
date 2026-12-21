@@ -82,6 +82,9 @@ export function enhanceSelect(select) {
       item.id = `${list.id}-${index}`;
       item.className = 'select-popover-option';
       item.setAttribute('role', 'option');
+      // Keep option focus inside the wrapper, including a modal dialog's focus trap.
+      item.tabIndex = -1;
+      item.addEventListener('mousedown', event => event.preventDefault());
       item.setAttribute('aria-selected', String(option.selected));
       if (option.disabled) item.setAttribute('aria-disabled', 'true');
       item.textContent = option.textContent;
@@ -114,6 +117,10 @@ export function enhanceSelect(select) {
   window.addEventListener('scroll', position, true);
   window.visualViewport?.addEventListener('resize', position);
   window.visualViewport?.addEventListener('scroll', position);
+  const dialog = select.closest('dialog');
+  dialog?.addEventListener('close', close);
+  dialog?.addEventListener('cancel', close);
+  dialog?.addEventListener('toggle', () => { if (!dialog.open) close(); });
   select.addEventListener('change', sync);
   select.addEventListener('input', sync);
   new MutationObserver(sync).observe(select, { attributes: true, childList: true, subtree: true, characterData: true });
