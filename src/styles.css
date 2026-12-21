@@ -664,13 +664,9 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  .mission-secondary-actions button{padding:4px;font-size:14px;min-height:44px}
  .mission-secondary-actions button:only-child{grid-column:1/-1}
 }
-.mobile-route,.stage-tag{display:none}
+.stage-tag{display:none}
 @media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map]:not(.testing) .adventure-map{width:100%!important;height:100%!important;aspect-ratio:auto;background:none}
- .adventure-map::before,.adventure-map::after{content:"";position:absolute;left:0;right:0;background-image:url("../assets/maps/school_map1.png");background-size:160% auto;background-repeat:no-repeat;pointer-events:none}
- .adventure-map::before{top:0;height:55%;background-position:right top}
- .adventure-map::after{bottom:0;height:46%;background-position:left bottom}
- .mobile-route{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+ body[data-learning-view=map]:not(.testing) .adventure-map{width:100%;height:auto;aspect-ratio:1080/1920;background:var(--portrait-background-image) center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
  .stage-tag{display:block;position:absolute;z-index:1;transform:translate(-50%,-50%);padding:3px 8px;border:2px solid white;border-radius:7px;box-shadow:0 0 0 2px #412709;background:var(--tone);color:white;text-shadow:0 1px 2px #251b0f;font-weight:900;text-align:center;font-size:clamp(11px,3.1vw,18px);line-height:1.2}
  .stage-tag small{display:block}
  .adventure-map :is(.map-point,.map-party){left:var(--portrait-x);top:var(--portrait-y)}
@@ -1994,3 +1990,120 @@ body.testing .connection-notice{display:none}
 #missionDialog[data-game="false"] .mission-management summary::-webkit-details-marker{display:none}
 #missionDialog[data-game="false"] .mission-management[open] .menu-chevron{transform:rotate(180deg)}
 #missionDialog[data-game="false"] .mission-secondary-actions{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+
+
+/* Portrait adventure: fit all checkpoints to the visible map, with fixed controls. */
+@media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map]:not(.testing) .adventure-map .map-point{
+  min-width:0;min-height:0;min-block-size:0;
+  width:var(--point-size);height:var(--point-size);
+  touch-action:manipulation;font-size:clamp(11px,calc(var(--point-size)*.46),24px)
+ }
+}
+@media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map]:not(.testing) main{
+  inset:0;width:auto;height:auto
+ }
+ body[data-learning-view=map]:not(.testing) .adventure-panel{
+  inset:0;width:auto;height:auto;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)
+ }
+ body[data-learning-view=map]:not(.testing) .game-hud{
+  grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;padding:4px 8px;box-shadow:none
+ }
+ body[data-learning-view=map]:not(.testing) .game-title{
+  font-size:clamp(16px,5vw,23px);line-height:1.2;white-space:nowrap
+ }
+ body[data-learning-view=map] .game-hud>button,
+ body[data-learning-view=map] .game-student-picker summary,
+ body[data-learning-view=map] .game-stars{
+  min-height:44px;height:44px;padding:4px 6px
+ }
+ body[data-learning-view=map] .game-hud>button{min-width:44px;width:44px}
+ body[data-learning-view=map] .game-player-row{gap:6px}
+ body[data-learning-view=map]:not(.testing) .game-dock{
+  gap:5px;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))
+ }
+ body[data-learning-view=map] .game-dock button{
+  min-height:56px;min-block-size:56px;padding:4px;gap:2px;line-height:1.1
+ }
+ body[data-learning-view=map] .game-dock img{width:20px;height:20px}
+ body[data-learning-view=map] .game-dock span{font-size:13px;line-height:1.15}
+ body[data-learning-view=map] .game-dock .primary span{font-size:16px}
+ body[data-learning-view=map]:not(.testing) .adventure-map-viewport{
+  width:100%;height:100%;min-height:0;min-width:0;overflow:hidden
+ }
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  font-size:clamp(9px,calc(var(--point-size)*.34),15px);padding:3px 5px;line-height:1.1
+ }
+}
+
+/* Use the existing desktop adventure artwork in the mobile game chrome. */
+.route-sign{display:none}
+@media screen and (max-width:1023px), screen and (pointer:coarse) and (hover:none){
+ body[data-learning-view=map] .adventure-map .map-point:not(.passed){
+  border:0;border-radius:50%;background:transparent var(--checkpoint-image) center/contain no-repeat;
+  box-shadow:none;color:#2b261b;text-shadow:0 1px #fff8dc;
+  filter:drop-shadow(0 2px 0 #17243755)
+ }
+ body[data-learning-view=map] .adventure-map .map-point.active{
+  filter:drop-shadow(0 0 4px #ffe34c) drop-shadow(0 0 2px #ffcf20);
+  text-shadow:0 1px #fff8dc;box-shadow:none
+ }
+ body[data-learning-view=map] .adventure-map .map-point.locked{
+  color:#fff;text-shadow:0 1px 2px #262626,-1px 0 #262626,1px 0 #262626;
+  filter:drop-shadow(0 2px 0 #17243755)
+ }
+ body[data-learning-view=map] .adventure-map .map-point.locked::before,
+ body[data-learning-view=map] .adventure-map .map-point.locked::after{content:none}
+ body[data-learning-view=map] .adventure-map .map-point.passed{
+  background:radial-gradient(circle at 35% 20%,#a8adb4,#686e75 76%);
+  color:#fff;border:2px solid #eee;text-shadow:0 1px 2px #292d31
+ }
+ body[data-learning-view=map] :is(.game-hud>button,.game-student-picker summary,.game-stars,.game-dock button){
+  border:8px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+  border-radius:0;background:transparent;box-shadow:none;color:#172437;padding:2px 4px
+ }
+ body[data-learning-view=map] .game-dock button.primary{
+  border-image-source:url("../assets/ui/button_selected.png");background:transparent;color:#172437;box-shadow:none
+ }
+ body[data-learning-view=map] .game-dock button:active:not(:disabled){
+  border-image-source:url("../assets/ui/button_pressed.png")
+ }
+}
+@media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map]:not(.testing) .adventure-panel{
+  grid-template:"hud" auto "campus" minmax(0,1fr) "detail" 50px "dock" auto / minmax(0,1fr)
+ }
+ body[data-learning-view=map]:not(.testing) .map-detail{
+  display:flex!important;grid-area:detail;position:relative;inset:auto;width:100%;height:50px;min-height:50px;
+  max-height:50px;flex:none;margin:0;padding:1px 8px;border-width:8px 12px;
+  overflow:hidden;align-items:center;box-shadow:none
+ }
+ body[data-learning-view=map]:not(.testing) .map-detail-copy{flex:1;min-width:0}
+ body[data-learning-view=map]:not(.testing) .map-detail h3{font-size:13px;line-height:1.15}
+ body[data-learning-view=map]:not(.testing) .map-detail-copy p{
+  display:block;font-size:11px;line-height:1.2;margin:2px 0 0;white-space:normal;
+  overflow:hidden;text-overflow:ellipsis;word-break:keep-all
+ }
+ body[data-learning-view=map]:not(.testing) .map-detail-actions{display:none}
+ body[data-learning-view=map]:not(.testing) .map-rewards{
+  display:flex!important;right:4px;bottom:4px;gap:2px;padding:3px
+ }
+ body[data-learning-view=map] .map-rewards img{width:18px;height:18px}
+ body[data-learning-view=map] .adventure-map :is(.stage-tag,.route-sign){
+  display:block;position:absolute;transform:translate(-50%,-50%);z-index:1;
+  aspect-ratio:var(--sign-aspect);height:auto;padding:0;border:0;border-radius:0;
+  box-shadow:none;backface-visibility:hidden;background-repeat:no-repeat;
+  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
+ }
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  width:min(29%,126px);background-color:transparent;
+  clip-path:polygon(0 22%,9% 22%,9% 0,91% 0,91% 22%,100% 22%,95% 49%,100% 89%,89% 89%,89% 100%,11% 100%,11% 89%,0 89%,5% 49%)
+ }
+ body[data-learning-view=map] .adventure-map .route-sign{
+  width:min(17%,74px);background-color:transparent;
+  clip-path:polygon(0 0,100% 0,100% 79%,57% 79%,57% 100%,42% 100%,42% 79%,0 79%)
+ }
+}

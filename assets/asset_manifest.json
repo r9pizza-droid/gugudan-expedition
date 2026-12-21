@@ -7,6 +7,13 @@
     "height": 992,
     "note": "Clean background. Place 23 interactive checkpoints separately."
   },
+  "portraitMap": {
+    "file": "assets/maps/school_map_portrait_1080x1920.png",
+    "width": 1080,
+    "height": 1920,
+    "checkpointLayout": "assets/maps/checkpoint_coordinates.json",
+    "note": "Portrait background with a continuous path; checkpoints and stage labels are HTML overlays."
+  },
   "assets": {
     "checkpoints/unpassed": {
       "file": "assets/checkpoints/unpassed.png",

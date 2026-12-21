@@ -311,7 +311,7 @@ async function deleteDayPass(s,d,name=data.active){
  s.passed=s.passed.filter(x=>x!==d);s.crown=false;refreshRecords();
 }
 // Final artwork can replace these URLs without changing progress or checkpoint behavior.
-const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
+const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map.png',portraitMap:'/assets/maps/school_map_portrait_1080x1920.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
 function buildAdventureMap(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div');const h=document.createElement('h2');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';const intro=document.createElement('p');intro.textContent='체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet=adventureMapAssets.backgroundImage||adventureMapAssets.checkpointImage?'custom':'temporary';map.setAttribute('aria-label','23개 학습 체크포인트 경로');if(adventureMapAssets.backgroundImage)map.style.setProperty('--map-background-image',`url("${adventureMapAssets.backgroundImage}")`);if(adventureMapAssets.checkpointImage)map.style.setProperty('--checkpoint-image',`url("${adventureMapAssets.checkpointImage}")`);const coords=[];for(let row=0;row<6;row++){const count=row===5?3:4,xs=count===3?[25,50,75]:[12,37,63,88],ordered=row%2?xs.slice().reverse():xs;for(const x of ordered)coords.push([x,90-row*16])}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','map-route');svg.setAttribute('viewBox','0 0 1000 1400');svg.setAttribute('aria-hidden','true');const route=document.createElementNS('http://www.w3.org/2000/svg','path');route.setAttribute('d',coords.map(([x,y],i)=>`${i?'L':'M'} ${x*10} ${y*14}`).join(' '));svg.append(route);map.append(svg);const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});select(next);sec.append(head,map,detail);return sec}
 function characterSprite(kind){const asset=adventureMapAssets.characters[kind],scale=.28,visible=asset.visible,frame=document.createElement('span'),img=document.createElement('img');frame.className='map-character';frame.setAttribute('aria-hidden','true');img.src=asset.sheet;img.alt='';img.style.width=`calc(${(asset.image[0]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.height=`calc(${(asset.image[1]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.left=`calc(${(24-(visible.x+visible.width/2)*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.top=`calc(${(62-(visible.y+visible.height)*scale).toFixed(3)}px * var(--char-scale,2))`;frame.append(img);return frame}
 function buildAdventureMapV33(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div'),h=document.createElement('h2'),intro=document.createElement('p');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';intro.textContent='가로 맵의 체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const viewport=document.createElement('div');viewport.className='adventure-map-viewport';viewport.setAttribute('role','region');viewport.setAttribute('aria-label','학교 모험 맵');viewport.tabIndex=0;const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet='v33';map.style.setProperty('--map-background-image',`url("${adventureMapAssets.map}")`);const coords=[[9,88],[17,89],[25,89],[34,89],[43,89],[52,88],[60,86],[58,78],[52,73],[45,70],[38,69],[33,65],[39,61],[48,59],[58,60],[68,62],[75,56],[82,50],[84,42],[78,35],[74,27],[82,22],[90,18]];const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;function checkpointAsset(d){if(d===23)return adventureMapAssets.checkpoints.finalTrophy;if(s.passed.includes(d)&&(d===8||d===16))return adventureMapAssets.checkpoints.stageFlag;if(s.passed.includes(d))return adventureMapAssets.checkpoints.passed;if(d===next)return adventureMapAssets.checkpoints.active;return adventureMapAssets.checkpoints.unpassed}function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.style.setProperty('--checkpoint-image',`url("${checkpointAsset(d)}")`);point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});const [nextX,nextY]=coords[next-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',nextX+'%');party.style.setProperty('--map-y',nextY+'%');party.append(characterSprite('boy'),characterSprite('girl'));map.append(party);const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);viewport.append(map);select(next);sec.append(head,viewport,detail);return sec}
@@ -332,24 +332,28 @@ function revealMapCheckpoint(point,center=false){
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
 function addMobileRoute(map){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.classList.add('mobile-route');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
- const points=adventureMapLayout.map(({portrait:p})=>p.x+','+p.y).join(' ');
- for(const [stroke,width] of [['#985519',8],['#ffe2a6',7],['white',.85]]){
-  const line=document.createElementNS(svg.namespaceURI,'polyline');
-  for(const [key,value] of Object.entries({points,stroke,fill:'none','stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round'}))line.setAttribute(key,value);
-  if(stroke==='white')line.setAttribute('stroke-dasharray','1.5 2');
-  svg.append(line)
+ // Reuse the illustrated ribbons and signs from the landscape artwork.
+ // Source rectangles are measured on a proportional 1280 × 800 reference.
+ const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
+ function sign(className,label,position,crop){
+  const tag=document.createElement('div'),[x,y]=position,[left,top,width,height]=crop;
+  tag.className=className;tag.setAttribute('role','img');tag.setAttribute('aria-label',label);
+  tag.style.cssText=`left:${x}%;top:${y}%;--sign-aspect:${width}/${height};
+   background-image:url("${adventureMapAssets.map}");
+   background-size:${1280/width*100}% ${800/height*100}%;
+   background-position:${left/(1280-width)*100}% ${top/(800-height)*100}%`;
+  map.append(tag);
+  return tag
  }
- map.append(svg);
  adventureStages.forEach(([start,end],i)=>{
-  const tag=document.createElement('div'),[x,y]=[[41,81],[31,44],[32,21]][i];
-  tag.className='stage-tag';tag.dataset.stage=String(i+1);tag.style.cssText=`left:${x}%;top:${y}%;--tone:${stageColors[i]}`;
-  tag.innerHTML=`${i+1}단계<small>${start}~${end}일차</small>`;map.append(tag)
- })
+  sign('stage-tag',`${i+1}단계 ${start}~${end}일차`,portraitStagePositions[i],crops[i]).dataset.stage=String(i+1)
+ });
+ sign('route-sign start-sign','출발',[30,93],[78,738,70,60]);
+ sign('route-sign goal-sign','도착',[86,11.5],[1143,125,82,53]);
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
+let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
 function loadAdventureMapLayout(){
  try{
   const request=new XMLHttpRequest();request.open('GET',adventureMapLayoutPath,false);request.send();
@@ -358,8 +362,15 @@ function loadAdventureMapLayout(){
   if(layout.coordinateSystem!=='percent'||!Array.isArray(points)||points.length!==23)throw Error('좌표 파일 형식 오류');
   const days=new Set(points.map(point=>point.day));
   if(days.size!==23||points.some(point=>!Number.isInteger(point.day)||point.day<1||point.day>23||typeof point.x!=='number'||typeof point.y!=='number'||point.x<4||point.x>96||point.y<6||point.y>94))throw Error('체크포인트 좌표 오류');
+  const validPair=pair=>Array.isArray(pair)&&pair.length===2&&pair.every(value=>Number.isFinite(value)&&value>=0&&value<=100);
+  if(!Array.isArray(layout.portrait)||layout.portrait.length!==23||!layout.portrait.every(validPair))throw Error('세로 맵 좌표 오류');
+  if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
+   portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
+  if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
-   const [x,y]=layout.portrait?.[i]||[point.x,point.y];return {...point,portrait:{x,y}}
+   const [x,y]=layout.portrait[i];
+   const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
+   return {...point,portrait:{x,y},portraitViaNext:via}
   })
  }catch(error){console.error('모험 맵 좌표를 불러오지 못했습니다.',error);return []}
 }
@@ -386,8 +397,10 @@ function buildAdventureMapV34(s,includeParty=true){
  if(adventureMapLayout.length!==23){const error=document.createElement('p');error.className='muted';error.setAttribute('role','alert');error.textContent='체크포인트 좌표를 불러오지 못했습니다. 목록 보기에서 학습을 계속할 수 있습니다.';sec.append(error);return sec}
  const viewport=document.createElement('div');viewport.className='adventure-map-viewport';viewport.setAttribute('role','region');viewport.setAttribute('aria-label','학교 모험 맵');viewport.tabIndex=0;
  const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet='v34';map.style.setProperty('--map-background-image',`url("${adventureMapAssets.map}")`);
+ map.style.setProperty('--portrait-background-image',`url("${adventureMapAssets.portraitMap}")`);
  const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;
  function select(day,move=false){
+  detail.dataset.day=String(day);
   map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===day)));
   detail.replaceChildren();
   const status=adventureCheckpointState(s,day),statusLabel={passed:'통과 완료',active:'도전 가능',unpassed:'미통과',locked:'잠금'}[status];
@@ -747,7 +760,7 @@ function buildAdventureMapV35(s){
   if(map.contains(document.activeElement)&&document.activeElement.matches('.map-point'))points[day-1]?.focus({preventScroll:true});
  }
  const place=(position)=>{setMapPosition(party,position);party.style.transform=baseTransform};
- place(currentPosition);markArrival(currentDay);party.dataset.idle="true";
+ place(currentPosition);points[currentDay-1]?.onclick(false);markArrival(currentDay);party.dataset.idle="true";
  function direction(from,to){
   const dx=to.x-from.x,dy=to.y-from.y;
   if(Math.abs(dx)>Math.abs(dy))return dx>0?'right':'left';
@@ -765,19 +778,34 @@ function buildAdventureMapV35(s){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
    currentPosition={...to};currentDay=to.day;place(currentPosition);revealMapCheckpoint(points[currentDay-1]);return true;
   }
-  const [startPoint,endPoint]=portraitMap.matches?[from.portrait,to.portrait]:[from,to];
-  const dx=(endPoint.x-startPoint.x)*map.clientWidth/100;
-  const dy=(endPoint.y-startPoint.y)*map.clientHeight/100;
-  const duration=Math.max(140,Math.hypot(dx,dy)/240*1000);
-  const facing=direction(startPoint,endPoint);
-  let frameIndex=0;
-  const draw=()=>{const fast=running();sprite.setFrame((fast?'run_':'walk_')+facing,frameIndex);if(frameIndex%(fast?2:4)===0)playGameSound('move');frameIndex++};
+  const portrait=portraitMap.matches;
+  const via=portrait?(to.day>from.day?from.portraitViaNext:[...to.portraitViaNext].reverse()):[];
+  const route=portrait?[from.portrait,...via,to.portrait]:[from,to];
+  const startPoint=route[0],width=map.clientWidth,height=map.clientHeight;
+  const locations=route.map(point=>({
+   x:(point.x-startPoint.x)*width/100,y:(point.y-startPoint.y)*height/100
+  }));
+  const distances=[0];
+  for(let i=1;i<locations.length;i++){
+   distances.push(distances[i-1]+Math.hypot(locations[i].x-locations[i-1].x,locations[i].y-locations[i-1].y));
+  }
+  const total=distances[distances.length-1]||1;
+  const duration=Math.max(140,total/240*1000);
+  let frameIndex=0,anim=null;
+  const draw=()=>{
+   const fast=running(),progress=Math.max(0,Math.min(1,(anim?.currentTime||0)/duration));
+   let leg=distances.findIndex((distance,i)=>i>0&&distance/total>=progress);
+   if(leg<1)leg=locations.length-1;
+   const facing=direction(locations[leg-1],locations[leg]);
+   sprite.setFrame((fast?'run_':'walk_')+facing,frameIndex);
+   if(frameIndex%(fast?2:4)===0)playGameSound('move');frameIndex++
+  };
   place(from);draw();drawMovingFrame=draw;
   const frameTimer=setInterval(draw,90);
-  const anim=party.animate([
-   {transform:baseTransform},
-   {transform:`${baseTransform} translate3d(${dx}px,${dy}px,0)`}
-  ],{duration,easing:'linear',fill:'forwards'});
+  anim=party.animate(locations.map((point,i)=>({
+   transform:`${baseTransform} translate3d(${point.x}px,${point.y}px,0)`,
+   offset:distances[i]/total
+  })),{duration,easing:'linear',fill:'forwards'});
   activeAnimation=anim;anim.playbackRate=running()?2.25:1;
   try{await anim.finished}catch{return false}
   finally{clearInterval(frameTimer);if(activeAnimation===anim){activeAnimation=null;drawMovingFrame=null}}
@@ -1152,9 +1180,12 @@ panel.addEventListener('close',()=>{
   if(isMapMode){
    const vw=vp.clientWidth,vh=vp.clientHeight;
    if(!vw||!vh)return;
-   let mw=vw,mh=portrait?vh:vw/MAP_RATIO;
-   if(!portrait&&mh>vh){mh=vh;mw=vh*MAP_RATIO}
-   pointSize=Math.max(44,portrait?Math.floor(Math.min(56,mw*.09,mh*.078)):mobile?Math.floor(mw*.049):Math.round(mw*.036));
+   const ratio=portrait?portraitMapRatio:MAP_RATIO;
+   let mw=vw,mh=vw/ratio;
+   if(mh>vh){mh=vh;mw=vh*ratio}
+   pointSize=portrait
+    ? Math.floor(Math.min(46,mw*.12,mh*.11))
+    : Math.max(44,mobile?Math.floor(mw*.049):Math.round(mw*.036));
    // Square hit targets must fit between neighboring checkpoints and inside the canvas.
    const positions=adventureMapLayout.map(point=>portrait?point.portrait:point);
    let separation=Infinity,edge=Infinity;
@@ -1162,12 +1193,19 @@ panel.addEventListener('close',()=>{
     edge=Math.min(edge,point.x*mw/100,(100-point.x)*mw/100,point.y*mh/100,(100-point.y)*mh/100);
     for(const other of positions.slice(index+1))separation=Math.min(separation,Math.max(Math.abs(point.x-other.x)*mw/100,Math.abs(point.y-other.y)*mh/100));
    }
-   const scale=Math.max(1,(pointSize+4)/separation,(pointSize/2+4)/edge);
-   mw=Math.ceil(mw*scale);mh=Math.ceil(mh*scale);
+   // Portrait phones keep the complete route visible without enlarging the map.
+   if(portrait){
+    pointSize=Math.max(1,Math.floor(Math.min(pointSize,separation-6,edge*2-8)));
+   }else{
+    const scale=Math.max(1,(pointSize+4)/separation,(pointSize/2+4)/edge);
+    mw*=scale;mh*=scale;
+   }
+   mw=Math.floor(mw);mh=Math.floor(mh);
    const scrollable=mw>vw+1||mh>vh+1;
    const wasScrollable=vp.classList.contains('map-accessible-scroll');
    const resized=mapEl.clientWidth!==mw||mapEl.clientHeight!==mh;
    vp.classList.toggle('map-accessible-scroll',scrollable);
+   if(!scrollable&&(wasScrollable||vp.scrollLeft||vp.scrollTop)){vp.scrollLeft=0;vp.scrollTop=0}
    vp.setAttribute('aria-label',scrollable?'학교 모험 맵 · 지도를 밀어서 이동':'학교 모험 맵');
    mapEl.style.width=mw+'px';mapEl.style.height=mh+'px';
    mapEl.style.setProperty('--accessible-map-width',mw+'px');
@@ -1182,7 +1220,7 @@ panel.addEventListener('close',()=>{
    pointSize=portrait?Math.floor(Math.min(56,w*.09,mapEl.clientHeight*.078)):mobile?Math.floor(w*.049):Math.max(22,Math.round(w*.036));
   }
   const w=mapEl.clientWidth||1200;
-  const charScale=mobile?pointSize/45:Math.min(4.5,Math.max(0.95,w/580));
+  const charScale=mobile?Math.min(2.3,Math.max(.55,pointSize/26)):Math.min(4.5,Math.max(0.95,w/580));
   mapEl.style.setProperty('--point-size',pointSize+'px');
   mapEl.style.setProperty('--char-scale',charScale.toFixed(3));
  }
@@ -1442,7 +1480,8 @@ panel.addEventListener('close',()=>{
   hud.querySelector('[data-game-settings]').onclick=()=>document.getElementById('settingsShortcut')?.click();
   dock.querySelector('[data-game-list]').onclick=()=>switchListView('days');
   dock.querySelector('[data-game-challenge]').onclick=()=>{
-   const point=panel.querySelector(`.map-point[data-day="${nextDay(state())}"]`);
+   const selectedDay=Number(panel.querySelector('.map-detail')?.dataset.day)||nextDay(state());
+   const point=panel.querySelector(`.map-point[data-day="${selectedDay}"]`);
    if(point)navigatePoint(point,true);
   };
   dock.querySelector('[data-game-rewards]').onclick=openRewards;
