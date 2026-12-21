@@ -167,6 +167,12 @@ body[data-learning-view=map]:not(.testing) .map-detail{position:fixed;z-index:12
 .matrix th button{display:block;font-size:0.75rem;padding:var(--space-1);margin:var(--space-1) auto 0;color:var(--danger);background:var(--paper);border:1px solid var(--control-line);border-radius:8px;width:auto;min-height:48px}
 .matrix button.has-error{background:var(--warning-bg);color:var(--warning)}
 .matrix button.frequent,.matrix button.has-error:hover{background:var(--danger-strong);color:var(--danger)}
+.matrix td button[aria-pressed="true"]{
+ background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent);
+}
+.matrix td button.has-error[aria-pressed="true"]{color:var(--warning)}
+.matrix td button.frequent[aria-pressed="true"]{color:var(--danger)}
+
 .matrix svg,.legend svg,.sheet-legend svg{width:16px;height:16px;flex:none;vertical-align:middle}
 .legend{display:flex;gap:var(--space-2);flex-wrap:wrap;font-size:0.75rem;color:var(--muted);margin:var(--space-2) 0}
 .legend span,.sheet-legend span{display:inline-flex;align-items:center;gap:var(--space-1)}
