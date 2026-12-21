@@ -1452,7 +1452,6 @@ panel.addEventListener('close',()=>{
   const menu=$('teacherAdminMenu');
   if(menu&&!menu.dataset.bound){
    menu.dataset.bound='true';
-   $('backupShortcut').onclick=()=>{$('settingsShortcut').click();setTimeout(()=>$('exportData')?.focus({preventScroll:true}),0)};
    menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false});
    for(const id of ['settingsPanel','connectPanel'])$(id).addEventListener('close',()=>{if(!menu.open&&document.body.dataset.learningView==='list')menu.querySelector('summary').focus({preventScroll:true})});
   }

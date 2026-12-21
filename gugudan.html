@@ -1395,10 +1395,9 @@ panel.addEventListener('close',()=>{trigger.focus({preventScroll:true})});
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state());
   if(brandSymbol&&brandSymbol.dataset.character!==brandCharacter){brandSymbol.dataset.character=brandCharacter;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(brandCharacter);sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const actions=document.querySelector('.head-actions');
-  if(actions&&!document.getElementById('backupShortcut')){
+  if(actions&&!actions.querySelector('.teacher-badge')){
    const badge=document.createElement('span');badge.className='teacher-badge';badge.textContent='교사용 관리 모드';
-   const backup=document.createElement('button');backup.id='backupShortcut';backup.type='button';backup.textContent='백업·복원';backup.onclick=()=>{document.getElementById('settingsShortcut')?.click();setTimeout(()=>document.getElementById('exportData')?.focus({preventScroll:true}),0)};
-   actions.prepend(badge);actions.append(backup)
+   actions.prepend(badge)
   }
   ensureMissionDialog();
  }
