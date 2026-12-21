@@ -1033,12 +1033,15 @@ document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
 const soundSetting=document.createElement('div');soundSetting.className='row';soundSetting.innerHTML='<label>효과음<select id="soundEnabled"><option value="on">켜기</option><option value="off">끄기</option></select></label><label>효과음 음량<input id="soundVolume" type="range" min="0" max="100" step="5"></label>';$('displayTools').append(soundSetting);$('soundEnabled').value=soundPrefs.enabled?'on':'off';$('soundVolume').value=String(Math.round(soundPrefs.volume*100));
+const paintSoundVolume=()=>{const input=$('soundVolume');input.style.setProperty('--volume-fill',input.value+'%');input.setAttribute('aria-valuetext',input.value+'%')};
+paintSoundVolume();
 $('soundEnabled').onchange=()=>{
  soundPrefs.enabled=$('soundEnabled').value==='on';writePreference('gugudan-v36-sound',$('soundEnabled').value);
  if(!soundPrefs.enabled){stopGameSounds();return}
  unlockGameAudio();playGameSound('select');
 };
 const updateSoundVolume=()=>{
+ paintSoundVolume();
  soundPrefs.volume=Number($('soundVolume').value)/100;writePreference('gugudan-v36-volume',String(soundPrefs.volume));
  if(gameGain)gameGain.gain.value=soundPrefs.volume;
  if(!soundPrefs.volume)stopGameSounds();

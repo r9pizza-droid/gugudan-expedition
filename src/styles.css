@@ -2766,3 +2766,29 @@ body[data-learning-view=list].practice #test #controls .bubble-stage{z-index:2;p
 body[data-learning-view=list].practice #test #controls .bubble-stage canvas{position:relative;z-index:1;pointer-events:auto}
 body[data-learning-view=list].practice #test #controls .bubble-stage::before,
 body[data-learning-view=list].practice #test #controls .bubble-stage::after{pointer-events:none}
+
+/* Pixel volume control in adventure settings. */
+body[data-learning-view=map] #soundVolume{
+ appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:120px;
+ height:48px;padding:0;margin:0;background:transparent;cursor:pointer;accent-color:#eab543
+}
+body[data-learning-view=map] #soundVolume::-webkit-slider-runnable-track{
+ height:16px;border:3px solid #513c25;border-radius:0;
+ background:repeating-linear-gradient(to right,transparent 0,transparent 9px,#513c2540 9px,#513c2540 12px),linear-gradient(to right,#eab543 var(--volume-fill),#6d563b var(--volume-fill));
+ box-shadow:0 3px 0 #bd9459
+}
+body[data-learning-view=map] #soundVolume::-webkit-slider-thumb{
+ appearance:none;-webkit-appearance:none;width:24px;height:32px;margin-top:-11px;
+ border:3px solid #513c25;border-radius:0;background:#fff3ce;
+ box-shadow:inset 3px 3px #fffbed,inset -3px -3px #d5a451,3px 3px 0 #513c25
+}
+body[data-learning-view=map] #soundVolume::-moz-range-track{
+ height:10px;border:3px solid #513c25;border-radius:0;
+ background:repeating-linear-gradient(to right,transparent 0,transparent 9px,#513c2540 9px,#513c2540 12px),linear-gradient(to right,#eab543 var(--volume-fill),#6d563b var(--volume-fill));
+ box-shadow:0 3px 0 #bd9459
+}
+body[data-learning-view=map] #soundVolume::-moz-range-thumb{
+ width:18px;height:26px;border:3px solid #513c25;border-radius:0;background:#fff3ce;
+ box-shadow:inset 3px 3px #fffbed,inset -3px -3px #d5a451,3px 3px 0 #513c25
+}
+body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f9c;outline-offset:4px}

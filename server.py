@@ -167,10 +167,12 @@ class DeviceRegistry:
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,raw,typ='application/json',cookie=None,headers=None):
-        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(raw)))
+        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control',(headers or {}).get('Cache-Control','no-store'))
+        if status!=304: self.send_header('Content-Length',str(len(raw)))
         self.send_header('Referrer-Policy','no-referrer')
         if cookie: self.send_header('Set-Cookie',cookie)
-        for name,value in (headers or {}).items(): self.send_header(name,value)
+        for name,value in (headers or {}).items():
+            if name.lower()!='cache-control': self.send_header(name,value)
         self.end_headers(); self.wfile.write(raw)
     def allowed(self):
         host=self.headers.get('Host','').lower()
@@ -244,7 +246,12 @@ class Handler(BaseHTTPRequestHandler):
                     if not allowed_web_file(resolved_path) or (path in PUBLIC_APP_ASSETS and resolved_path!=path.lstrip('/')):
                         return self.reply(404,b'{}')
                 typ='application/manifest+json' if target.suffix=='.webmanifest' else mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
-                return self.reply(200,target.read_bytes(),typ)
+                raw=target.read_bytes()
+                etag='"'+hashlib.sha256(raw).hexdigest()+'"'
+                headers={'Cache-Control':'private, no-cache', 'ETag':etag, 'Vary':'Cookie, Authorization'}
+                if etag in self.headers.get('If-None-Match','').split(', '):
+                    return self.reply(304,b'',typ,headers=headers)
+                return self.reply(200,raw,typ,headers=headers)
             if path=='/api/data':
                 raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
             if path=='/api/connect':
