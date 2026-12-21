@@ -2751,7 +2751,7 @@ body[data-learning-view=list] .head-actions{flex:0 0 auto;min-width:max-content;
 body[data-learning-view=list] #teacherAdminMenu>summary{display:flex;visibility:visible;min-width:88px;white-space:nowrap}
 #teacherAdminMenu::details-content{transition:none!important}
 body.practice #test #controls .bubble-stage{display:block;position:relative;width:min(100%,480px);max-width:480px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-body.practice #test #controls .bubble-stage>.bubble-canvas{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:manipulation;pointer-events:auto}
+body.practice #test #controls .bubble-stage>.bubble-canvas{display:block;width:100%;height:224px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:manipulation;pointer-events:auto}
 body.practice #test #controls .bubble-field,body.practice #test #controls>button{display:none!important}
 
 /* Match the number of settings columns to the dialog's usable width. */
