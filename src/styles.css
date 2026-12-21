@@ -2680,3 +2680,20 @@ body.practice #test .bubble-canvas.bubble-shake{animation:bubble-canvas-shake .1
 @media(prefers-reduced-motion:reduce){body.practice #test .bubble-canvas.bubble-shake{animation:none}}
 body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:saturate(.92)}
 body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:none;}
+/* The answer stage owns pointer input; decorative feedback cannot intercept taps. */
+body.practice #test .bubble-canvas{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
+body.practice #test .bubble-field::before,body.practice #test .bubble-field::after,body.practice #test .bubble-correct-badge,body.practice #test .bubble-particle{pointer-events:none}
+/* Isolate adventure answers from legacy card styles. */
+body[data-learning-view=map].practice #test #controls .bubble-field{display:block;border:0;border-image:none;background:transparent;box-shadow:none;width:100%;max-width:480px;height:auto;min-height:0;padding:0}
+body[data-learning-view=map].practice #test #controls .bubble-field>button,
+body[data-learning-view=map].practice #test #controls>button{display:none!important}
+body[data-learning-view=map].practice #test #controls canvas{border:0;border-image:none;background:transparent;box-shadow:none;border-radius:0;max-width:100%}
+.map-exam-settings{display:none}
+body[data-learning-view=map] .map-exam-settings{display:block}
+body[data-learning-view=map] #settingsPanel[open]{font-family:Galmuri11,monospace;background:#fff3d5;color:#302717;border:8px solid #675033;border-radius:0;box-shadow:inset 0 0 0 4px #e6ba70,8px 8px 0 #17243780}
+body[data-learning-view=map] #settingsPanel :is(h2,h3,p,label,button,select){font-family:inherit;color:inherit}
+body[data-learning-view=map] #settingsPanel :is(button,select,.select-popover-trigger){border:3px solid #705536;border-radius:0;background:#fff8e6;box-shadow:3px 3px 0 #b58e57;min-height:48px}
+body[data-learning-view=map] #settingsPanel :is(.settings-heading,.settings-group){border-color:#b58e57}
+body[data-learning-view=map] #settingsPanel .settings-heading{background:#f1d49c}
+body[data-learning-view=map] #settingsPanel .select-popover-list{background:#fff3d5;color:#302717;border:4px solid #705536;border-radius:0;z-index:100}
+body[data-learning-view=map] #settingsPanel .select-popover-option{color:#302717;border-radius:0;font-family:Galmuri11,monospace}
