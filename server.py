@@ -272,10 +272,10 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api/devices/revoke':
                 self.server.devices.revoke()
                 return self.reply(200,b'{"ok":true}')
-            address=payload.get('address','hostname')
+            address=payload.get('address','ip')
             if address not in ('hostname','ip'): return self.reply(400,b'{}')
             if hasattr(self.server,'local_hostname'): refresh_lan_address(self.server)
-            url=getattr(self.server,'ip_url',self.server.lan_url) if address=='ip' else self.server.lan_url
+            url=(getattr(self.server,'ip_url',None) if address=='ip' else getattr(self.server,'hostname_url',None)) or self.server.lan_url
             token=self.server.devices.issue()
             out=io.BytesIO()
             qrcode.make(url+'pair#'+token,image_factory=SvgPathImage).save(out)
@@ -310,7 +310,7 @@ def lan_ip():
     try:
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
             sock.connect(('192.0.2.1',80)); return sock.getsockname()[0]
-    except OSError: return '127.0.0.1'
+    except OSError: return None
 def local_hostname():
     if sys.platform!='darwin': return None
     try:
@@ -324,9 +324,9 @@ def refresh_lan_address(server):
     ip=lan_ip()
     hostname=server.local_hostname
     server.hosts={f'{host}:8765' for host in ('127.0.0.1','localhost',ip,hostname) if host}
-    server.ip_url=f'http://{ip}:8765/'
+    server.ip_url=f'http://{ip}:8765/' if ip else None
     server.hostname_url=f'http://{hostname}:8765/' if hostname else None
-    server.lan_url=server.hostname_url or server.ip_url
+    server.lan_url=server.ip_url or server.hostname_url or 'http://127.0.0.1:8765/'
 
 def create_server():
     server=HTTPServer(('0.0.0.0',8765),Handler)

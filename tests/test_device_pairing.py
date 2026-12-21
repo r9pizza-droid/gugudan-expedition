@@ -84,8 +84,11 @@ class DevicePairingTests(unittest.TestCase):
             server.refresh_lan_address(self.http)
             status, _, raw = self.request('GET', '/api/connect', local=True)
             self.assertEqual(status, 200)
-            self.assertEqual(json.loads(raw)['url'], 'http://school-mac.local:8765/')
+            self.assertEqual(json.loads(raw)['url'], 'http://192.0.2.1:8765/')
             status, headers, _ = self.request('POST', '/api/pairing', local=True, body={})
+            self.assertEqual(status, 200)
+            self.assertEqual(headers['X-Gugudan-Connect-URL'], 'http://192.0.2.1:8765/')
+            status, headers, _ = self.request('POST', '/api/pairing', local=True, body={'address': 'hostname'})
             self.assertEqual(status, 200)
             self.assertEqual(headers['X-Gugudan-Connect-URL'], 'http://school-mac.local:8765/')
             token = self.registry.issue()
@@ -100,6 +103,14 @@ class DevicePairingTests(unittest.TestCase):
             self.assertEqual(self.request('GET', '/api/data', host='192.0.2.1:8765', cookie=cookie)[0], 403)
             self.assertEqual(self.request('GET', '/api/data', host='192.0.2.2:8765')[0], 401)
             self.assertEqual(self.request('GET', '/api/data', host='untrusted.test:8765', cookie=cookie)[0], 403)
+        with patch.object(server, 'lan_ip', return_value=None):
+            status, _, raw = self.request('GET', '/api/connect', local=True)
+            self.assertEqual(status, 200)
+            self.assertIsNone(json.loads(raw)['ipUrl'])
+            self.assertEqual(json.loads(raw)['url'], 'http://school-mac.local:8765/')
+            status, headers, _ = self.request('POST', '/api/pairing', local=True, body={})
+            self.assertEqual(status, 200)
+            self.assertEqual(headers['X-Gugudan-Connect-URL'], 'http://school-mac.local:8765/')
 
     def test_install_assets_and_registration_guidance(self):
         status, _, raw = self.request('GET', '/')

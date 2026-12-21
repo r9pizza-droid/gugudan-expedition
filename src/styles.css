@@ -167,12 +167,6 @@ body[data-learning-view=map]:not(.testing) .map-detail{position:fixed;z-index:12
 .matrix th button{display:block;font-size:0.75rem;padding:var(--space-1);margin:var(--space-1) auto 0;color:var(--danger);background:var(--paper);border:1px solid var(--control-line);border-radius:8px;width:auto;min-height:48px}
 .matrix button.has-error{background:var(--warning-bg);color:var(--warning)}
 .matrix button.frequent,.matrix button.has-error:hover{background:var(--danger-strong);color:var(--danger)}
-.matrix td button[aria-pressed="true"]{
- background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent);
-}
-.matrix td button.has-error[aria-pressed="true"]{color:var(--warning)}
-.matrix td button.frequent[aria-pressed="true"]{color:var(--danger)}
-
 .matrix svg,.legend svg,.sheet-legend svg{width:16px;height:16px;flex:none;vertical-align:middle}
 .legend{display:flex;gap:var(--space-2);flex-wrap:wrap;font-size:0.75rem;color:var(--muted);margin:var(--space-2) 0}
 .legend span,.sheet-legend span{display:inline-flex;align-items:center;gap:var(--space-1)}
@@ -620,7 +614,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
   background:linear-gradient(#1599f6 25%,#85cc42 68%,#ffd478 96%)
  }
  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{grid-area:campus;min-width:0;background:transparent}
- body[data-learning-view=map]:not(.testing) .adventure-map{background-image:var(--map-background-image);box-shadow:none;border-radius:0}
+ body[data-learning-view=map]:not(.testing) .adventure-map{background-image:url("../assets/maps/school_map1.png");box-shadow:none;border-radius:0}
  body[data-learning-view=map]:not(.testing) :is(.map-detail,.map-settings-button,.map-rewards){display:none!important}
  body[data-learning-view=map]:not(.testing) .game-hud{grid-area:hud;display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;padding:6px 10px 9px}
  .game-hud button,.game-player-row label,.game-stars,.game-dock button{
@@ -2622,110 +2616,49 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
  }
 }
 
+/* App-styled student and exam-mode selection controls. */
+.student-panel .select-field{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--muted);font-size:.8125rem;font-weight:650}
+.student-exam-row .select-field.exam-mode{flex-direction:row;align-items:center}
+.student-selection .student-choice{flex:1}
+.select-popover{position:relative;min-width:0;width:100%}
+.exam-mode .select-popover{flex:1;width:auto}
+.select-popover-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:48px;min-block-size:var(--control-height,48px);padding:8px 16px;background:var(--subtle);font-size:1rem;text-align:left;white-space:nowrap}
+.select-popover-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.select-popover-trigger .menu-chevron{flex:none}
+.select-popover-trigger[aria-expanded=true] .menu-chevron{transform:rotate(180deg)}
+.select-popover-list{position:fixed;z-index:60;overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);white-space:normal;animation:teacher-menu-appear 120ms ease-out}
+.select-popover-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 16px;border-radius:8px;color:var(--ink);font-size:1rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
+.select-popover-option::after{content:'';flex:0 0 16px}
+.select-popover-option[aria-selected=true]::after{content:'✓';color:var(--accent);font-weight:800}
+.select-popover-option[aria-selected=true]{font-weight:750}
+.select-popover-option.is-active,.select-popover-option:hover,.select-popover-option:active{background:var(--panel)}
+.select-popover-option[aria-disabled=true]{color:var(--muted);cursor:default}
+@media(max-width:600px){.exam-mode .select-popover-trigger{padding-inline:8px}}
 
-/* Keep the lock illustration unobstructed in both map orientations. */
-.adventure-map .map-point.locked,
-body[data-learning-view=map] .adventure-map .map-point.locked{
- background:transparent var(--checkpoint-image) center/contain no-repeat;
- color:transparent;text-shadow:none;border:0;box-shadow:none
+/* Translucent floating answer bubbles share the same grid in both modes. */
+body.practice #test .bubble-field{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;max-width:480px;padding:8px 0;justify-items:center;align-items:center}
+body.practice #test .bubble-field .bubble{
+  display:grid;place-items:center;aspect-ratio:1;width:min(100%,104px);height:auto;min-width:44px;min-height:44px;max-width:104px;padding:8px;
+  border:2px solid #6799bd;border-image:none;border-radius:50%;
+  background:radial-gradient(ellipse at 29% 23%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.46) 9%,transparent 25%),radial-gradient(circle at 74% 78%,rgba(119,213,194,.45),transparent 46%),radial-gradient(circle at 30% 30%,#f8fcffdf,#a6d6f0d4 72%,#90addcde);
+  color:#172b49;font-size:clamp(1.5rem,6vw,2.125rem);font-weight:750;box-shadow:inset 0 0 8px #fff8,0 4px 8px #17243724;
+  animation:bubble-float 3s ease-in-out infinite alternate;touch-action:manipulation;image-rendering:auto;
 }
-.adventure-map .map-point.locked::after,
-body[data-learning-view=map] .adventure-map .map-point.locked::after{content:none!important}
+body.practice #test .bubble-field .bubble:nth-child(2n){animation-delay:-1.5s}
+body.practice #test .bubble-field .bubble:nth-child(3n){animation-delay:-.8s}
+body.practice #test .bubble-field .bubble:not(:disabled):active{filter:brightness(.91);border-color:#21558f}
+body.practice #test .bubble-field .bubble:disabled{animation-play-state:paused}
+body.practice #test .bubble-field .bubble.hit,body.practice #test .bubble-field .bubble.reveal{background:radial-gradient(circle at 28% 25%,#e9fce7,#a0df9e 72%,#6ab67f);border:2px solid #438452;border-image:none;color:#153f25}
+body.practice #test .bubble-field .bubble.hit{animation:bubble-pop .32s ease-out forwards}
+body.practice #test .bubble-field .bubble.miss{background:radial-gradient(circle at 28% 25%,#fff5f1,#ffb7af 72%,#e98c85);border:2px solid #a53535;border-image:none;color:#701f23;animation:bubble-pop .32s ease-out forwards}
+@keyframes bubble-float{from{transform:translate(-2px,-4px)}to{transform:translate(2px,4px)}}
+@keyframes bubble-pop{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(.82);opacity:.3}}
+:root:is([data-text-scale="150"],[data-text-scale="200"]) body.practice #test .bubble-field{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* Result guidance and cumulative table labels must fit narrow phone cards. */
-#feedback{white-space:pre-line;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
-.learning-stage .day-tile,.learning-stage .day-card-main{min-width:0}
-.learning-stage .day-card-main .day-dan{
- display:block;min-width:0;max-width:100%;white-space:normal;
- overflow-wrap:anywhere;word-break:keep-all;line-height:1.35
-}
-@media(max-width:760px){
- .learning-stage .day-card-main .day-dan{font-size:clamp(1rem,5vw,1.25rem)}
-}
-.matrix svg,.legend svg,.sheet-legend svg{flex-shrink:0}
-
-/* A teacher can correct progress and cumulative problem counts without fabricating an exam. */
-#recordEditDialog{
- width:min(500px,calc(100% - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
- padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);
- overflow:auto;overscroll-behavior:contain
-}
-#recordEditDialog::backdrop{background:#101a31a8}
-#recordEditDialog form{display:grid;gap:12px}
-#recordEditDialog .record-edit-student{font-weight:700}
-#recordEditDialog .record-edit-pass{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
-#recordEditDialog .record-edit-pass input{width:22px;height:22px;accent-color:var(--accent)}
-#recordEditDialog .record-edit-dan{display:flex;gap:8px;align-items:center}
-#recordEditDialog .record-edit-dan select{flex:1;min-width:0}
-#recordEditDialog .record-edit-questions{display:grid;gap:4px;max-height:38dvh;overflow-y:auto}
-#recordEditDialog .record-edit-question{display:grid;grid-template-columns:minmax(0,1fr) 44px 66px 44px;gap:4px;align-items:center}
-#recordEditDialog .record-edit-question label{font-weight:650;white-space:normal;overflow-wrap:anywhere}
-#recordEditDialog .record-edit-question button,#recordEditDialog .record-edit-question input{
- min-width:0;width:100%;min-height:44px;block-size:44px;padding:4px;text-align:center
-}
-#recordEditDialog .record-edit-question input{appearance:textfield}
-#recordEditDialog .record-edit-question input::-webkit-inner-spin-button{appearance:none}
-#recordEditDialog .record-edit-status{color:var(--danger);font-size:.875rem}
-#recordEditDialog .record-edit-status:empty{display:none}
-#recordEditDialog[data-game=true]{
- border:16px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
- border-radius:0;background:#fff4d8;color:#172437;font-family:var(--game-font);padding:8px
-}
-
-
-/* Package-defined signs share the same coordinate space as the actual map image. */
-.adventure-map{container-type:inline-size}
-.map-sign-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
-.map-sign-layer[data-layout="portrait"]{display:none}
-.map-layout-sign{
- position:absolute;transform:translate(-50%,-50%);
- pointer-events:none;line-height:1;image-rendering:pixelated
-}
-.map-layout-sign img{
- display:block;width:100%;height:auto;max-width:none;
- image-rendering:pixelated;image-rendering:crisp-edges;
- pointer-events:none
-}
-.map-layout-sign span{
- position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
- font-family:system-ui,"Noto Sans CJK KR",sans-serif;font-weight:800;
- font-size:1.6cqw;line-height:1;color:#fff9e6;
- text-shadow:1px 1px #23301f,-1px -1px #23301f,1px -1px #23301f,-1px 1px #23301f;
- pointer-events:none
-}
-.map-layout-sign.wood span{color:#482d18;text-shadow:none}
-@media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .map-sign-layer[data-layout="landscape"]{display:none}
- body[data-learning-view=map] .map-sign-layer[data-layout="portrait"]{display:block}
- .map-sign-layer[data-layout="portrait"] .map-layout-sign span{font-size:2.3cqw}
-}
-
-
-/* Phones display two four-column multiplication tables without horizontal scrolling. */
-.matrix-wrap.matrix-split{
- display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-x:visible;
- border:0;border-radius:0;width:100%;max-width:100%
-}
-.matrix-wrap.matrix-split .matrix{
- width:100%;min-width:0;table-layout:fixed;border:1px solid var(--line);
- border-collapse:collapse
-}
-.matrix-wrap.matrix-split .matrix th{padding:4px 2px;font-size:.875rem}
-.matrix-wrap.matrix-split .matrix th button{
- min-width:0;width:100%;max-width:64px;margin:4px auto 0;
- min-height:44px;padding:2px;font-size:.7rem;white-space:normal
-}
-.matrix-wrap.matrix-split .matrix td button{
- min-width:0;min-height:48px;padding:4px 2px;gap:3px;flex-wrap:wrap;
- font-size:clamp(11px,3.3vw,15px);line-height:1.2;white-space:nowrap
-}
-.matrix-wrap.matrix-split .matrix svg{width:14px;height:14px;flex:none}
-.matrix-wrap.matrix-split .matrix-count{font-size:.65rem;line-height:1}
-@media (min-width:768px) and (max-width:1200px){
- .matrix-wrap:not(.matrix-split) .matrix{min-width:0}
- .matrix-wrap:not(.matrix-split) .matrix td button{
-  padding:4px 2px;gap:3px;flex-wrap:wrap;font-size:.75rem
- }
- .matrix-wrap:not(.matrix-split) .matrix th{padding:4px 2px}
- .matrix-wrap:not(.matrix-split) .matrix th button{width:100%;min-width:0;padding:4px 2px}
-}
+/* Brief success badge and droplets for self-directed answer bubbles. */
+body.practice #test .bubble-correct-badge{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:999px;background:#fff;color:#17643a;font-size:1.25rem;font-weight:800;box-shadow:0 4px 20px #1234;pointer-events:none;animation:bubble-badge-in .55s ease-out both}
+body.practice #test .bubble-particle{position:fixed;z-index:10;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff, #8de5ff 65%,#56a5df);pointer-events:none;animation:bubble-droplet .5s ease-out forwards}
+body.practice #test .bubble-particle{transform:rotate(var(--angle)) translateY(-38px)}
+@keyframes bubble-badge-in{0%{opacity:0;scale:.5}25%{opacity:1;scale:1.15}100%{opacity:0;scale:1}}
+@keyframes bubble-droplet{to{opacity:0;translate:0 -28px;scale:.35}}
+@media(prefers-reduced-motion:reduce){body.practice #test .bubble-correct-badge,body.practice #test .bubble-particle{animation-duration:.01ms}}
