@@ -366,6 +366,48 @@ async function manualPass(s,d,name=data.active,fromDashboard=false){
  showManualPassResult(name,d,dans,diskReady&&!queue.length,fromDashboard);
 }
 
+const bulkPassDialog=document.createElement('dialog');
+bulkPassDialog.id='bulkPassDialog';
+bulkPassDialog.setAttribute('aria-labelledby','bulkPassTitle');
+bulkPassDialog.innerHTML='<form method="dialog"><div class="confirmation-heading"><h2 id="bulkPassTitle">여러 일차 통과 처리</h2><button type="button" class="window-close" aria-label="닫기">×</button></div><p class="bulk-pass-student"></p><div class="bulk-pass-tools"><button type="button" data-select-all>미통과 전체 선택</button><button type="button" data-clear>선택 해제</button><span role="status" data-count></span></div><div class="bulk-pass-days"></div><div class="confirmation-actions"><button type="button" data-cancel>취소</button><button type="submit" class="primary" disabled>선택 항목 통과 처리</button></div></form>';
+document.body.append(bulkPassDialog);
+bulkPassDialog.querySelector('.window-close').onclick=bulkPassDialog.querySelector('[data-cancel]').onclick=()=>bulkPassDialog.close();
+function openBulkPass(){
+ if(run||bulkPassDialog.open)return;
+ const name=data.active,record=data.students[name];
+ if(!record)return;
+ bulkPassDialog.dataset.game='false';
+ bulkPassDialog.querySelector('.bulk-pass-student').textContent=`${name} 학생 · 통과 처리할 일차를 선택하세요.`;
+ const grid=bulkPassDialog.querySelector('.bulk-pass-days');grid.replaceChildren();
+ const submit=bulkPassDialog.querySelector('[type=submit]');
+ const update=()=>{const count=grid.querySelectorAll('input:checked').length;bulkPassDialog.querySelector('[data-count]').textContent=`${count}개 선택`;submit.disabled=!count};
+ for(let day=1;day<=23;day++){
+  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+  input.type='checkbox';input.value=String(day);input.disabled=record.passed.includes(day);
+  text.textContent=`${day}일차 · ${scope(day).join('·')}단${input.disabled?' · 통과 완료':''}`;
+  input.onchange=update;label.append(input,text);grid.append(label);
+ }
+ bulkPassDialog.querySelector('[data-select-all]').onclick=()=>{grid.querySelectorAll('input:not(:disabled)').forEach(input=>input.checked=true);update()};
+ bulkPassDialog.querySelector('[data-clear]').onclick=()=>{grid.querySelectorAll('input').forEach(input=>input.checked=false);update()};
+ bulkPassDialog.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const selected=[...grid.querySelectorAll('input:checked:not(:disabled)')].map(input=>Number(input.value));
+  if(!selected.length)return;
+  bulkPassDialog.close();
+  if(run||data.active!==name||!data.students[name])return;
+  const description=selected.map(day=>`${day}일차 (${scope(day).join('·')}단)`).join(', ');
+  if(!await confirmAction(`${name} 학생의 다음 ${selected.length}개 일차를 검사 없이 통과 처리할까요?\n${description}`,{title:'여러 일차 통과 처리',confirmLabel:'선택 항목 통과 처리'}))return;
+  if(run||data.active!==name||!data.students[name])return;
+  const student=data.students[name],days=selected.filter(day=>!student.passed.includes(day));
+  if(!days.length)return;
+  student.passed.push(...days);student.passed.sort((a,b)=>a-b);
+  save();$('result').hidden=true;render();
+  showManualPassResult(name,days[days.length-1],scope(days[days.length-1]).join('·'),diskReady&&!queue.length,false);
+  $('manualPassMessage').textContent=`${name} 학생 · ${days.length}개 일차 통과 완료 · ${days.map(day=>day+'일차').join(', ')}`;
+ };
+ update();bulkPassDialog.showModal();
+}
+
 async function deleteDayPass(s,d,name=data.active){
  if(run||data.active!==name||!data.students[name]?.passed.includes(d))return;
  if(!await confirmAction(`${name} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`,{title:"통과 기록 삭제",confirmLabel:"삭제"}))return;
@@ -1171,6 +1213,11 @@ function buildLearningStages(s){
  if(!expanded||expanded.active!==activeStage){expanded={active:activeStage,open:new Set([activeStage])};learningStageState.set(data.active,expanded)}
  for(const {from,to,title,tag} of learningStageSpecs){
   const section=document.createElement('section');section.className='stage-panel';
+  if(from===1){
+   const tools=document.createElement('div');tools.className='bulk-pass-toolbar';
+   const button=document.createElement('button');button.type='button';button.textContent='여러 일차 통과 처리';
+   button.disabled=s.passed.length===23;button.onclick=openBulkPass;tools.append(button);section.append(tools);
+  }
   const stage=document.createElement('details');stage.className='learning-stage';stage.open=expanded.open.has(from);
   const head=document.createElement('summary');head.className='stage-head';
   const heading=document.createElement('h2');heading.textContent=title;head.append(heading);
