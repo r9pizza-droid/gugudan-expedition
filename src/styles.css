@@ -2697,3 +2697,16 @@ body[data-learning-view=map] #settingsPanel :is(.settings-heading,.settings-grou
 body[data-learning-view=map] #settingsPanel .settings-heading{background:#f1d49c}
 body[data-learning-view=map] #settingsPanel .select-popover-list{background:#fff3d5;color:#302717;border:4px solid #705536;border-radius:0;z-index:100}
 body[data-learning-view=map] #settingsPanel .select-popover-option{color:#302717;border-radius:0;font-family:Galmuri11,monospace}
+/* A filtered header establishes a containing block for fixed descendants. */
+body[data-learning-view=list]:has(#teacherAdminMenu[open]) .app-head{backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-learning-view=list] .teacher-popover .viewport-popover{box-sizing:border-box;left:var(--popover-left);right:auto;top:var(--popover-top);bottom:auto;inline-size:var(--popover-width);max-inline-size:calc(100vw - 32px);min-inline-size:0;transform:none}
+/* End-of-exam messages fit on one line inside the adventure frame. */
+body[data-learning-view=map].testing #test{container-type:inline-size}
+body[data-learning-view=map].testing #test:has(#cancel.primary) #question{
+ white-space:nowrap;
+ overflow-wrap:normal;
+ word-break:keep-all;
+ font-size:min(2.5rem,3.4vw);
+ font-size:min(2.5rem,4cqw);
+ letter-spacing:-.04em;
+}

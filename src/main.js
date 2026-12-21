@@ -1686,8 +1686,15 @@ panel.addEventListener('close',()=>{
   const bottom=top+(viewport?.height||window.innerHeight);
   const margin=16,gap=8;
   if(!anchor.width||anchor.bottom<top||anchor.top>bottom){menu.open=false;return}
-  const width=Math.min(items.getBoundingClientRect().width,right-left-2*margin);
-  const naturalHeight=items.getBoundingClientRect().height;
+  // Absolute panels inside narrow flex/grid triggers can shrink to a sliver.
+  // Measure at an explicit viewport-bounded width before calculating the anchor.
+  const width=Math.max(0,Math.min(menu.id==='examTimeMenu'?288:272,right-left-2*margin));
+  items.style.setProperty('--popover-width',`${width}px`);
+  items.style.setProperty('--popover-left',`${left+margin}px`);
+  items.style.setProperty('--popover-top',`${top+margin}px`);
+  items.style.setProperty('--popover-height',`${Math.max(0,bottom-top-2*margin)}px`);
+  items.classList.add('viewport-popover');
+  const naturalHeight=items.scrollHeight+2;
   const below=bottom-anchor.bottom-gap-margin,above=anchor.top-top-gap-margin;
   const opensAbove=naturalHeight>below&&above>below;
   const available=Math.max(0,opensAbove?above:below);
@@ -1762,6 +1769,7 @@ panel.addEventListener('close',()=>{
  function updateOpenTeacherMenus(){document.querySelectorAll('.teacher-popover[open]').forEach(positionTeacherMenu)}
  window.addEventListener('resize',updateOpenTeacherMenus);
  window.visualViewport?.addEventListener('resize',updateOpenTeacherMenus);
+ window.visualViewport?.addEventListener('scroll',updateOpenTeacherMenus);
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.teacher-popover[open]'))if(!menu.contains(event.target))menu.open=false});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]')){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});event.preventDefault()}}});
  addPopupClose($('examTimeMenu'),$('examTimeMenu').querySelector('.teacher-popover-items'),'시간 설정');
