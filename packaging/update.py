@@ -47,7 +47,7 @@ def source_snapshot(root=ROOT):
     native.update(input_files(root / 'vendor'))
     native.update(input_files(root / 'native'))
     web = {root / name for name in ('index.html', 'vite.config.js', 'package.json', 'package-lock.json',
-                                  'assets/asset_manifest.json', 'assets/fonts/Galmuri-OFL.txt')}
+                                  'assets/asset_manifest.json', 'assets/sign_layout.json', 'assets/fonts/Galmuri-OFL.txt')}
     web.update(input_files(root / 'src'))
     for path in input_files(root / 'public-app'):
         if not allowed_web_file(path.relative_to(root / 'public-app').as_posix()):

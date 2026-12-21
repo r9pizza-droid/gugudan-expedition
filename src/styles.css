@@ -620,7 +620,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
   background:linear-gradient(#1599f6 25%,#85cc42 68%,#ffd478 96%)
  }
  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{grid-area:campus;min-width:0;background:transparent}
- body[data-learning-view=map]:not(.testing) .adventure-map{background-image:url("../assets/maps/school_map1.png");box-shadow:none;border-radius:0}
+ body[data-learning-view=map]:not(.testing) .adventure-map{background-image:var(--map-background-image);box-shadow:none;border-radius:0}
  body[data-learning-view=map]:not(.testing) :is(.map-detail,.map-settings-button,.map-rewards){display:none!important}
  body[data-learning-view=map]:not(.testing) .game-hud{grid-area:hud;display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;padding:6px 10px 9px}
  .game-hud button,.game-player-row label,.game-stars,.game-dock button{
@@ -2670,4 +2670,32 @@ body[data-learning-view=map] .adventure-map .map-point.locked::after{content:non
 #recordEditDialog[data-game=true]{
  border:16px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
  border-radius:0;background:#fff4d8;color:#172437;font-family:var(--game-font);padding:8px
+}
+
+
+/* Package-defined signs share the same coordinate space as the actual map image. */
+.adventure-map{container-type:inline-size}
+.map-sign-layer{position:absolute;inset:0;z-index:1;pointer-events:none}
+.map-sign-layer[data-layout="portrait"]{display:none}
+.map-layout-sign{
+ position:absolute;transform:translate(-50%,-50%);
+ pointer-events:none;line-height:1;image-rendering:pixelated
+}
+.map-layout-sign img{
+ display:block;width:100%;height:auto;max-width:none;
+ image-rendering:pixelated;image-rendering:crisp-edges;
+ pointer-events:none
+}
+.map-layout-sign span{
+ position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+ font-family:system-ui,"Noto Sans CJK KR",sans-serif;font-weight:800;
+ font-size:1.6cqw;line-height:1;color:#fff9e6;
+ text-shadow:1px 1px #23301f,-1px -1px #23301f,1px -1px #23301f,-1px 1px #23301f;
+ pointer-events:none
+}
+.map-layout-sign.wood span{color:#482d18;text-shadow:none}
+@media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map] .map-sign-layer[data-layout="landscape"]{display:none}
+ body[data-learning-view=map] .map-sign-layer[data-layout="portrait"]{display:block}
+ .map-sign-layer[data-layout="portrait"] .map-layout-sign span{font-size:2.3cqw}
 }

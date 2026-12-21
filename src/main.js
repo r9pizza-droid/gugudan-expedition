@@ -1,4 +1,5 @@
 import './styles.css';
+import signLayout from '../assets/sign_layout.json';
 import outfitCatalog from '../assets/characters/outfits.json';
 import { apiFetch, authorizeRequest, journalScope, cloudMode } from './session.js';
 
@@ -441,37 +442,23 @@ function revealMapCheckpoint(point,center=false){
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
 function addMobileRoute(map){
- // Reuse the illustrated start/goal signs from the landscape artwork,
- // and render stage banners as crisp pixel HTML overlays with matching text.
- const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
- const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
- function sign(className,label,position,crop){
-  const tag=document.createElement('div'),[x,y]=position,[left,top,width,height]=crop;
-  tag.className=className;tag.setAttribute('role','img');tag.setAttribute('aria-label',label);
-  tag.style.cssText=`left:${x}%;top:${y}%;--sign-aspect:${width}/${height};
-   background-image:url("${adventureMapAssets.map}");
-   background-size:${1280/width*100}% ${800/height*100}%;
-   background-position:${left/(1280-width)*100}% ${top/(800-height)*100}%`;
-  map.append(tag);
-  return tag
+ for(const [orientation,layout] of Object.entries(signLayout.layouts)){
+  const layer=document.createElement('div');
+  layer.className='map-sign-layer';layer.dataset.layout=orientation;
+  for(const item of layout.signs){
+   const sign=document.createElement('div');sign.className='map-layout-sign';
+   sign.style.left=item.x+'%';sign.style.top=item.y+'%';sign.style.width=item.width+'%';
+   if(item.asset.endsWith('start_sign.png')||item.asset.endsWith('goal_sign.png'))sign.classList.add('wood');
+   const image=document.createElement('img');image.src='/assets/'+item.asset;image.alt='';image.draggable=false;
+   const label=document.createElement('span');label.textContent=item.label;label.style.top=item.labelY+'%';
+   sign.append(image,label);layer.append(sign)
+  }
+  map.append(layer)
  }
- adventureStages.forEach(([,],i)=>{
-  const [px,py]=portraitStagePositions[i],[left,top,width,height]=crops[i];
-  const [stageTitle,stageDesc]=stageSignLabels[i];
-  const tag=document.createElement('div');
-  tag.className='stage-tag';
-  tag.dataset.stage=String(i+1);
-  tag.setAttribute('aria-label',`${stageTitle} ${stageDesc}`);
-  tag.style.cssText=`--stage-portrait-x:${px}%;--stage-portrait-y:${py}%;--stage-map-x:${((left+width/2)/1280*100).toFixed(2)}%;--stage-map-y:${((top+height/2)/800*100).toFixed(2)}%;--stage-map-w:${(width/1280*100).toFixed(2)}%;--stage-map-h:${(height/800*100).toFixed(2)}%`;
-  tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
-  map.append(tag);
- });
- sign('route-sign start-sign','출발',[30,93],[78,738,70,60]);
- sign('route-sign goal-sign','도착',[86,11.5],[1143,125,82,53]);
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
-let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
+let portraitMapRatio=signLayout.layouts.portrait.naturalWidth/signLayout.layouts.portrait.naturalHeight;
 function loadAdventureMapLayout(){
  try{
   const request=new XMLHttpRequest();request.open('GET',adventureMapLayoutPath,false);request.send();
@@ -484,7 +471,6 @@ function loadAdventureMapLayout(){
   if(!Array.isArray(layout.portrait)||layout.portrait.length!==23||!layout.portrait.every(validPair))throw Error('세로 맵 좌표 오류');
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
-  if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
@@ -1328,7 +1314,7 @@ panel.addEventListener('close',()=>{
 })();
 ;
 (()=>{
- const MAP_RATIO=2558/1600;
+ const MAP_RATIO=signLayout.layouts.landscape.naturalWidth/signLayout.layouts.landscape.naturalHeight;
  function fitAdventurePanel(panel){
   if(!panel)return;
   const vp=panel.querySelector('.adventure-map-viewport');

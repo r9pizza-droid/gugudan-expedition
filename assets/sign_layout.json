@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "units": "percent of rendered map image; center anchor",
+  "layouts": {
+    "landscape": {
+      "map": "maps/school_map.png",
+      "naturalWidth": 1586,
+      "naturalHeight": 992,
+      "signs": [
+        {
+          "asset": "signs/stage_green.png",
+          "label": "1단계 (1~8)",
+          "x": 33.75,
+          "y": 84.0,
+          "width": 13.0,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/stage_blue.png",
+          "label": "2단계 (9~16)",
+          "x": 52.5,
+          "y": 52.6,
+          "width": 13.0,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/stage_gold.png",
+          "label": "3단계 (17~23)",
+          "x": 70.75,
+          "y": 17.2,
+          "width": 13.0,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/start_sign.png",
+          "label": "출발",
+          "x": 18.125,
+          "y": 81.0,
+          "width": 6.75,
+          "labelY": 37
+        },
+        {
+          "asset": "signs/goal_sign.png",
+          "label": "도착",
+          "x": 96.625,
+          "y": 13.6,
+          "width": 6.0,
+          "labelY": 37
+        }
+      ]
+    },
+    "portrait": {
+      "map": "maps/school_map_portrait_1080x1920.png",
+      "naturalWidth": 1080,
+      "naturalHeight": 1920,
+      "signs": [
+        {
+          "asset": "signs/stage_green.png",
+          "label": "1단계 (1~8)",
+          "x": 26.481,
+          "y": 87.812,
+          "width": 18.519,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/stage_blue.png",
+          "label": "2단계 (9~16)",
+          "x": 54.074,
+          "y": 61.146,
+          "width": 18.519,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/stage_gold.png",
+          "label": "3단계 (17~23)",
+          "x": 52.778,
+          "y": 22.917,
+          "width": 18.519,
+          "labelY": 50
+        },
+        {
+          "asset": "signs/start_sign.png",
+          "label": "출발",
+          "x": 73.148,
+          "y": 95.833,
+          "width": 10.0,
+          "labelY": 37
+        },
+        {
+          "asset": "signs/goal_sign.png",
+          "label": "도착",
+          "x": 89.259,
+          "y": 12.188,
+          "width": 10.0,
+          "labelY": 37
+        }
+      ]
+    }
+  }
+}

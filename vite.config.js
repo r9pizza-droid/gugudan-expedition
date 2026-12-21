@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { cpSync, mkdirSync, statSync } from 'node:fs';
 import { resolve, extname, basename } from 'node:path';
 
-const runtimeDirectories = ['maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds'];
+const runtimeDirectories = ['maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds', 'signs'];
 const runtimeTypes = new Set(['.png', '.wav', '.mp3', '.ogg', '.webp']);
 const runtimeJson = new Set(['checkpoint_coordinates.json', 'outfits.json', 'sprite_manifest.json', 'idle_manifest.json', 'uniform_frame_coordinates.json']);
 const privatePaths = ['**/gugudan_data*.json', '**/gugudan_auth*.json', '**/gugudan_backup*.json', '**/backups/**', '**/data/**', '**/.env*', '**/.git/**'];
@@ -20,6 +20,7 @@ function copyRuntimeAssets() {
       mkdirSync(destination, { recursive: true });
       cpSync('pair.html', resolve(outputDirectory, 'pair.html'));
       cpSync('assets/asset_manifest.json', resolve(destination, 'asset_manifest.json'));
+      cpSync('assets/sign_layout.json', resolve(destination, 'sign_layout.json'));
       cpSync('assets/fonts/Galmuri-OFL.txt', resolve(destination, 'Galmuri-OFL.txt'));
       for (const directory of runtimeDirectories) {
         cpSync(resolve('assets', directory), resolve(destination, directory), {

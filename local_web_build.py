@@ -96,7 +96,7 @@ def digest_files(files, root, hash_cache_path=None):
 def source_files(root):
     files = {root / name for name in (
         'package.json', 'package-lock.json', 'index.html', 'pair.html',
-        'vite.config.js', 'assets/asset_manifest.json', 'assets/fonts/Galmuri-OFL.txt'
+        'vite.config.js', 'assets/asset_manifest.json', 'assets/sign_layout.json', 'assets/fonts/Galmuri-OFL.txt'
     )}
     files.update(path for path in (root / 'src').rglob('*')
                  if path.is_file() and path.suffix.lower() in {'.js', '.css', '.json', '.html', '.svg', '.png', '.woff2'}

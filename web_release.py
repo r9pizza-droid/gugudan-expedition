@@ -10,11 +10,11 @@ from urllib.parse import urlsplit
 
 SCHEMA = 1
 STATE_FILE = 'web-deployment.json'
-RUNTIME_DIRS = {'maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds'}
+RUNTIME_DIRS = {'maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds', 'signs'}
 ASSET_TYPES = {'.png', '.webp', '.wav', '.mp3', '.ogg'}
 ASSET_JSON = {'checkpoint_coordinates.json', 'outfits.json', 'sprite_manifest.json',
               'idle_manifest.json', 'uniform_frame_coordinates.json'}
-TOP_ASSETS = {'app.webmanifest', 'asset_manifest.json', 'reconnect.html', 'Galmuri-OFL.txt'}
+TOP_ASSETS = {'app.webmanifest', 'asset_manifest.json', 'sign_layout.json', 'reconnect.html', 'Galmuri-OFL.txt'}
 REQUIRED_FILES = {'index.html', 'pair.html', 'assets/reconnect.html', 'assets/app.webmanifest',
                   'assets/asset_manifest.json', 'assets/maps/checkpoint_coordinates.json',
                   'assets/characters/outfits.json', 'assets/rewards/app-icon-192.png',
