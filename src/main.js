@@ -1182,7 +1182,7 @@ panel.addEventListener('close',()=>{
    if(!vw||!vh)return;
    const ratio=portrait?portraitMapRatio:MAP_RATIO;
    let mw=vw,mh=vw/ratio;
-   if(mh>vh){mh=vh;mw=vh*ratio}
+   if(!portrait&&mh>vh){mh=vh;mw=vh*ratio}
    pointSize=portrait
     ? Math.floor(Math.min(46,mw*.12,mh*.11))
     : Math.max(44,mobile?Math.floor(mw*.049):Math.round(mw*.036));
