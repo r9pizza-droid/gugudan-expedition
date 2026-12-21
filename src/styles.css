@@ -2615,3 +2615,53 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
   border-color:var(--sign-outline,#12441c);
  }
 }
+
+
+/* Keep the lock illustration unobstructed in both map orientations. */
+.adventure-map .map-point.locked,
+body[data-learning-view=map] .adventure-map .map-point.locked{
+ background:transparent var(--checkpoint-image) center/contain no-repeat;
+ color:transparent;text-shadow:none;border:0;box-shadow:none
+}
+.adventure-map .map-point.locked::after,
+body[data-learning-view=map] .adventure-map .map-point.locked::after{content:none!important}
+
+/* Result guidance and cumulative table labels must fit narrow phone cards. */
+#feedback{white-space:pre-line;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+.learning-stage .day-tile,.learning-stage .day-card-main{min-width:0}
+.learning-stage .day-card-main .day-dan{
+ display:block;min-width:0;max-width:100%;white-space:normal;
+ overflow-wrap:anywhere;word-break:keep-all;line-height:1.35
+}
+@media(max-width:760px){
+ .learning-stage .day-card-main .day-dan{font-size:clamp(1rem,5vw,1.25rem)}
+}
+.matrix svg,.legend svg,.sheet-legend svg{flex-shrink:0}
+
+/* A teacher can correct progress and cumulative problem counts without fabricating an exam. */
+#recordEditDialog{
+ width:min(500px,calc(100% - 24px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);
+ overflow:auto;overscroll-behavior:contain
+}
+#recordEditDialog::backdrop{background:#101a31a8}
+#recordEditDialog form{display:grid;gap:12px}
+#recordEditDialog .record-edit-student{font-weight:700}
+#recordEditDialog .record-edit-pass{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:700}
+#recordEditDialog .record-edit-pass input{width:22px;height:22px;accent-color:var(--accent)}
+#recordEditDialog .record-edit-dan{display:flex;gap:8px;align-items:center}
+#recordEditDialog .record-edit-dan select{flex:1;min-width:0}
+#recordEditDialog .record-edit-questions{display:grid;gap:4px;max-height:38dvh;overflow-y:auto}
+#recordEditDialog .record-edit-question{display:grid;grid-template-columns:minmax(0,1fr) 44px 66px 44px;gap:4px;align-items:center}
+#recordEditDialog .record-edit-question label{font-weight:650;white-space:normal;overflow-wrap:anywhere}
+#recordEditDialog .record-edit-question button,#recordEditDialog .record-edit-question input{
+ min-width:0;width:100%;min-height:44px;block-size:44px;padding:4px;text-align:center
+}
+#recordEditDialog .record-edit-question input{appearance:textfield}
+#recordEditDialog .record-edit-question input::-webkit-inner-spin-button{appearance:none}
+#recordEditDialog .record-edit-status{color:var(--danger);font-size:.875rem}
+#recordEditDialog .record-edit-status:empty{display:none}
+#recordEditDialog[data-game=true]{
+ border:16px solid transparent;border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
+ border-radius:0;background:#fff4d8;color:#172437;font-family:var(--game-font);padding:8px
+}
