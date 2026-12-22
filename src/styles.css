@@ -2826,3 +2826,15 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
 }
 .checkpoint-sequence-lock{position:absolute;right:0;top:0;width:28%;height:26%;box-sizing:border-box;border:2px solid #664a20;border-radius:2px;background:#f6cc66;pointer-events:none}
 .checkpoint-sequence-lock::before{content:"";position:absolute;width:65%;height:80%;left:17.5%;bottom:100%;border:2px solid #664a20;border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;background:#fff4cf}
+
+/* Size lettering against each sign, including maps constrained by screen height. */
+.adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
+ container-type:inline-size;box-sizing:border-box;width:var(--stage-map-w,11.5%)
+}
+.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong{font-size:10cqw}
+.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{font-size:8cqw}
+.adventure-map .map-endpoint-sign{container-type:inline-size}
+.adventure-map .map-endpoint-sign span{font-size:16cqw}
+@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px)}
+}
