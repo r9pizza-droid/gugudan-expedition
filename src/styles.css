@@ -662,11 +662,8 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  .mission-secondary-actions button{padding:4px;font-size:14px;min-height:44px}
  .mission-secondary-actions button:only-child{grid-column:1/-1}
 }
-.stage-tag{display:none}
 @media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
  body[data-learning-view=map]:not(.testing) .adventure-map{width:100%;height:auto;aspect-ratio:1080/1920;background:var(--portrait-background-image) center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
- .stage-tag{display:block;position:absolute;z-index:1;transform:translate(-50%,-50%);padding:3px 8px;border:2px solid white;border-radius:7px;box-shadow:0 0 0 2px #412709;background:var(--tone);color:white;text-shadow:0 1px 2px #251b0f;font-weight:900;text-align:center;font-size:clamp(11px,3.1vw,18px);line-height:1.2}
- .stage-tag small{display:block}
  .adventure-map :is(.map-point,.map-party){left:var(--portrait-x);top:var(--portrait-y)}
 }
 @media screen and (max-width:1023px) and (orientation:landscape), screen and (pointer:coarse) and (hover:none) and (orientation:landscape){
@@ -1602,12 +1599,6 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
   body[data-learning-view="map"] .adventure-map .map-point.passed{
     background:radial-gradient(circle at 35% 20%,#606973,#424952 76%);
   }
-  body[data-learning-view="map"] .adventure-map .stage-tag{
-    background:var(--mobile-tone);
-    padding:8px;
-    font-size:clamp(.75rem,3.1vw,1rem);
-    line-height:1.5;
-  }
 }
 @media screen and (max-width:360px){
   body[data-learning-view="list"]:not(.testing) .head-inner{grid-template-columns:1fr}
@@ -2037,9 +2028,6 @@ body.testing .connection-notice{display:none}
  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{
   width:100%;height:100%;min-height:0;min-width:0;overflow:hidden
  }
- body[data-learning-view=map] .adventure-map .stage-tag{
-  font-size:clamp(9px,calc(var(--point-size)*.34),15px);padding:3px 5px;line-height:1.1
- }
 }
 
 /* Use the existing desktop adventure artwork in the mobile game chrome. */
@@ -2095,16 +2083,6 @@ body.testing .connection-notice{display:none}
   display:flex!important;right:4px;bottom:4px;gap:2px;padding:3px
  }
  body[data-learning-view=map] .map-rewards img{width:18px;height:18px}
- body[data-learning-view=map] .adventure-map :is(.stage-tag,.route-sign){
-  display:block;position:absolute;transform:translate(-50%,-50%);z-index:1;
-  aspect-ratio:var(--sign-aspect);height:auto;padding:0;border:0;border-radius:0;
-  box-shadow:none;backface-visibility:hidden;background-repeat:no-repeat;
-  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
- }
- body[data-learning-view=map] .adventure-map .stage-tag{
-  width:min(29%,126px);background-color:transparent;
-  clip-path:polygon(0 22%,9% 22%,9% 0,91% 0,91% 22%,100% 22%,95% 49%,100% 89%,89% 89%,89% 100%,11% 100%,11% 89%,0 89%,5% 49%)
- }
  body[data-learning-view=map] .adventure-map .route-sign{
   width:min(17%,74px);background-color:transparent;
   clip-path:polygon(0 0,100% 0,100% 79%,57% 79%,57% 100%,42% 100%,42% 79%,0 79%)
@@ -2429,89 +2407,8 @@ body[data-learning-view="map"] .game-student-options > button{
  box-shadow:none;
  text-shadow:none;
 }
-
-/* 2. 맵 팻말(1단계 순서대로 외우기 / 2단계 랜덤 외우기 / 3단계 랜덤 외우기) 픽셀 리본 */
-.adventure-map .stage-tag,
-body[data-learning-view=map] .adventure-map .stage-tag{
- --sign-top:#34b54a;
- --sign-bottom:#1c8532;
- --sign-hi:#7ce878;
- --sign-outline:#12441c;
- display:inline-flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:1px;
- position:absolute;
- left:var(--stage-map-x);
- top:var(--stage-map-y);
- transform:translate(-50%,-50%);
- z-index:1;
- width:auto;
- min-width:var(--stage-map-w,11.5%);
- min-height:var(--stage-map-h,5%);
- max-width:none;
- aspect-ratio:auto;
- padding:3px 9px 4px;
- border:2px solid #ffffff;
- border-radius:5px;
- background:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
- background-image:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
- clip-path:none;
- box-shadow:0 0 0 2px var(--sign-outline),0 3px 0 rgba(23,36,55,.45),inset 0 2px 0 var(--sign-hi);
- color:#ffffff;
- font-family:var(--game-font,inherit);
- font-size:clamp(8.5px,calc(var(--point-size,38px) * .27),13px);
- font-weight:900;
- line-height:1.12;
- text-align:center;
- white-space:nowrap;
- pointer-events:none;
-}
-.adventure-map .stage-tag[data-stage="2"],
-body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{
- --sign-top:#2d88e8;
- --sign-bottom:#1659b5;
- --sign-hi:#78c7ff;
- --sign-outline:#0d3066;
-}
-.adventure-map .stage-tag[data-stage="3"],
-body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{
- --sign-top:#e09226;
- --sign-bottom:#b36210;
- --sign-hi:#ffd373;
- --sign-outline:#4f2704;
-}
-.adventure-map .stage-tag strong,
-body[data-learning-view=map] .adventure-map .stage-tag strong{
- display:block;
- color:#ffffff;
- font-size:1em;
- font-weight:900;
- line-height:1.1;
- text-shadow:0 1px 0 var(--sign-outline),1px 0 0 var(--sign-outline),-1px 0 0 var(--sign-outline);
-}
-.adventure-map .stage-tag small,
-body[data-learning-view=map] .adventure-map .stage-tag small{
- display:block;
- color:#fff8d6;
- font-size:.86em;
- font-weight:800;
- line-height:1.1;
- text-shadow:0 1px 0 var(--sign-outline);
-}
 @media screen and (max-width:1023px) and (orientation:portrait),
        screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .adventure-map .stage-tag{
-  left:var(--stage-portrait-x);
-  top:var(--stage-portrait-y);
-  min-width:0;
-  min-height:0;
-  width:auto;
-  max-width:min(36%,148px);
-  padding:3px 8px 4px;
-  font-size:clamp(9.5px,2.75vw,13px);
- }
 }
 
 
@@ -2803,10 +2700,7 @@ body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f
 #bulkPassDialog .bulk-pass-days label:has(input:disabled){opacity:.55;cursor:default}
 #bulkPassDialog input{flex:none;width:20px;height:20px;margin:0}
 @media(max-width:480px){#bulkPassDialog .bulk-pass-days{grid-template-columns:minmax(0,1fr)}#bulkPassDialog{padding:16px}}
-
-.adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{top:calc(var(--stage-map-y) - 2%)}
 @media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .adventure-map .stage-tag{top:var(--stage-portrait-y)}
 }
 
 /* Individual prerequisites retain a numbered checkpoint and a small padlock. */
@@ -2817,20 +2711,13 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
 }
 .checkpoint-sequence-lock{position:absolute;right:0;top:0;width:28%;height:26%;box-sizing:border-box;border:2px solid #664a20;border-radius:2px;background:#f6cc66;pointer-events:none}
 .checkpoint-sequence-lock::before{content:"";position:absolute;width:65%;height:80%;left:17.5%;bottom:100%;border:2px solid #664a20;border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;background:#fff4cf}
-
-/* Size lettering against each sign, including maps constrained by screen height. */
-.adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
- container-type:inline-size;box-sizing:border-box;width:var(--stage-map-w,11.5%)
-}
-.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong{font-size:10cqw}
-.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{font-size:8cqw}
 @media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px)}
 }
 
 /* Wooden signs retain their native ratio, anchored at the bottom of the stake. */
 .adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
  left:var(--sign-landscape-x);top:var(--sign-landscape-y);transform:translate(-50%,-96%);width:8.5%;
+ position:absolute;z-index:1;container-type:inline-size;box-sizing:border-box;
  min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/272;
  padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;gap:0;
  background:transparent url("../assets/signs/stage_green.png") center/contain no-repeat;
@@ -2848,3 +2735,5 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
 @media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
  body[data-learning-view=map] .adventure-map .stage-tag{left:var(--sign-portrait-x);top:var(--sign-portrait-y);width:min(18%,86px)}
 }
+
+.adventure-map .stage-tag::before,.adventure-map .stage-tag::after{content:none;display:none}
