@@ -2817,3 +2817,12 @@ body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f
  .map-endpoint-sign span{font-size:clamp(7px,2.3vw,12px)}
  body[data-learning-view=map] .adventure-map .stage-tag{top:var(--stage-portrait-y)}
 }
+
+/* Individual prerequisites retain a numbered checkpoint and a small padlock. */
+.adventure-map .map-point.locked[data-lock-kind=sequence],
+body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=sequence]{
+ background:transparent var(--checkpoint-image) center/contain no-repeat;
+ color:#66543a;text-shadow:0 1px #fff8dc;filter:none
+}
+.checkpoint-sequence-lock{position:absolute;right:0;top:0;width:28%;height:26%;box-sizing:border-box;border:2px solid #664a20;border-radius:2px;background:#f6cc66;pointer-events:none}
+.checkpoint-sequence-lock::before{content:"";position:absolute;width:65%;height:80%;left:17.5%;bottom:100%;border:2px solid #664a20;border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;background:#fff4cf}
