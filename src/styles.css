@@ -2713,27 +2713,3 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
 .checkpoint-sequence-lock::before{content:"";position:absolute;width:65%;height:80%;left:17.5%;bottom:100%;border:2px solid #664a20;border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;background:#fff4cf}
 @media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
 }
-
-/* Wooden signs retain their native ratio, anchored at the bottom of the stake. */
-.adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
- left:var(--sign-landscape-x);top:var(--sign-landscape-y);transform:translate(-50%,-96%);width:8.5%;
- position:absolute;z-index:1;container-type:inline-size;box-sizing:border-box;
- min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/272;
- padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;gap:0;
- background:transparent url("../assets/signs/stage_green.png") center/contain no-repeat;
- image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
-}
-.adventure-map .stage-tag[data-stage="2"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{background-image:url("../assets/signs/stage_blue.png")}
-.adventure-map .stage-tag[data-stage="3"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{background-image:url("../assets/signs/stage_gold.png")}
-.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong,
-.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{
- position:absolute;left:10%;width:80%;font-family:Galmuri11,monospace;font-weight:700;color:#fff4d5;
- line-height:1.2;text-shadow:0 1px #263d20;white-space:nowrap
-}
-.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong{top:22%;font-size:10cqw}
-.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{top:39%;font-size:8cqw}
-@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .adventure-map .stage-tag{left:var(--sign-portrait-x);top:var(--sign-portrait-y);width:min(18%,86px)}
-}
-
-.adventure-map .stage-tag::before,.adventure-map .stage-tag::after{content:none;display:none}

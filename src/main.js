@@ -437,31 +437,9 @@ function revealMapCheckpoint(point,center=false){
  const top=center?y-viewport.clientHeight/2:Math.min(y-half-8,Math.max(viewport.scrollTop,y+half+8-viewport.clientHeight));
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
-function addMobileRoute(map){
- // Render supplied stage artwork with responsive HTML lettering.
- const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
- const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
- adventureStages.forEach(([,],i)=>{
-  const [px,py]=portraitStagePositions[i],[left,top,width,height]=crops[i];
-  const [stageTitle,stageDesc]=stageSignLabels[i];
-  const tag=document.createElement('div');
-  tag.className='stage-tag';
-  tag.dataset.stage=String(i+1);
-  tag.setAttribute('aria-label',`${stageTitle} ${stageDesc}`);
-  tag.style.cssText=`--stage-portrait-x:${px}%;--stage-portrait-y:${py}%;--stage-map-x:${((left+width/2)/1280*100).toFixed(2)}%;--stage-map-y:${((top+height/2)/800*100).toFixed(2)}%;--stage-map-w:${(width/1280*100).toFixed(2)}%;--stage-map-h:${(height/800*100).toFixed(2)}%`;
-  for(const [layout,coordinates] of Object.entries(stageSignGround)){
-   const point=coordinates[i];if(!point)continue;
-   tag.style.setProperty(`--sign-${layout}-x`,point[0]+'%');tag.style.setProperty(`--sign-${layout}-y`,point[1]+'%');
-  }
-  tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
-  map.append(tag);
- });
-
-}
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
-let stageSignGround={landscape:[],portrait:[]};
-let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
+let portraitMapRatio=1080/1920;
 function loadAdventureMapLayout(){
  try{
   const request=new XMLHttpRequest();request.open('GET',adventureMapLayoutPath,false);request.send();
@@ -474,8 +452,6 @@ function loadAdventureMapLayout(){
   if(!Array.isArray(layout.portrait)||layout.portrait.length!==23||!layout.portrait.every(validPair))throw Error('세로 맵 좌표 오류');
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
-  if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
-  if(['landscape','portrait'].every(key=>Array.isArray(layout.stageSignGround?.[key])&&layout.stageSignGround[key].length===3&&layout.stageSignGround[key].every(validPair)))stageSignGround=layout.stageSignGround;
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
@@ -533,7 +509,6 @@ function buildAdventureMapV34(s,includeParty=true){
   if(s.passed.includes(day)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,day)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,day)}
   actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})
  }
- addMobileRoute(map);
  for(const pointData of adventureMapLayout){
   const day=pointData.day,status=adventureCheckpointState(s,day),point=document.createElement('button');point.type='button';point.className=`map-point ${status}${status==='active'?' next':''}`;point.dataset.day=String(day);point.dataset.state=status;setMapPosition(point,pointData);const stage=adventureStages.findIndex(([,end])=>day<=end);point.dataset.stage=String(stage+1);point.style.setProperty('--tone',stageColors[stage]);point.style.setProperty('--light',['#8ee63c','#52caff','#ffcf39'][stage]);point.style.setProperty('--checkpoint-image',`url("${adventureCheckpointAsset(day,status)}")`);point.textContent=String(day);point.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 · ${{passed:'통과 완료',active:'도전 가능',unpassed:'미통과',locked:'잠금'}[status]}`);point.setAttribute('aria-disabled',String(status==='locked'));if(status==='locked')point.tabIndex=-1;if(status==='locked'){
    const kind=adventureLockKind(s,day),label=adventureLockLabel(s,day);point.dataset.lockKind=kind;
