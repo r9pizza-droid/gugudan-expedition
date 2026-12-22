@@ -2758,3 +2758,136 @@ body[data-learning-view=list] .day-card-main .day-dan {
     transition: none;
   }
 }
+
+/* 반응형 오답 체크리스트(모바일·웹 공통): 창/패널 너비에 맞춰 단별 카드 열 수 자동 조절 */
+.wrong-panel {
+  container-type: inline-size;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: var(--space-2);
+  align-items: start;
+}
+/* @media 폴백 (컨테이너 쿼리 미지원/평가 지연 환경 대응) */
+@media screen and (max-width: 360px) {
+  .matrix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+@media screen and (min-width: 361px) and (max-width: 760px) {
+  .matrix-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1120px) {
+  .matrix-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media screen and (min-width: 1121px) {
+  .matrix-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+/* @container 지원 시 실제 패널 너비 기준으로 더 정확하게 전환 */
+@container (max-width: 340px) {
+  .matrix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+@container (min-width: 341px) and (max-width: 699px) {
+  .matrix-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@container (min-width: 700px) and (max-width: 999px) {
+  .matrix-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@container (min-width: 1000px) {
+  .matrix-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+.matrix-dan-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.matrix-dan-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.matrix-dan-head button {
+  width: 100%;
+  min-height: 30px;
+  min-block-size: 30px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  color: var(--danger);
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+}
+.matrix-dan-items {
+  display: grid;
+}
+.matrix-cell-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  min-block-size: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.matrix-cell-btn:first-child {
+  border-top: 0;
+}
+.matrix-cell-btn.has-error {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.matrix-cell-btn.frequent {
+  background: var(--danger-strong);
+  color: var(--danger);
+}
+.matrix-cell-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.matrix-cell-btn small {
+  font-size: 0.6875rem;
+}
