@@ -2803,3 +2803,17 @@ body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f
 #bulkPassDialog .bulk-pass-days label:has(input:disabled){opacity:.55;cursor:default}
 #bulkPassDialog input{flex:none;width:20px;height:20px;margin:0}
 @media(max-width:480px){#bulkPassDialog .bulk-pass-days{grid-template-columns:minmax(0,1fr)}#bulkPassDialog{padding:16px}}
+
+/* Endpoint signs use map-relative coordinates independently for each layout. */
+.adventure-map .map-endpoint-sign{
+ position:absolute;left:var(--endpoint-x);top:var(--endpoint-y);transform:translate(-50%,-50%);
+ width:6%;aspect-ratio:1;background-position:center;background-size:contain;background-repeat:no-repeat;
+ image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;z-index:1
+}
+.map-endpoint-sign span{position:absolute;left:12%;top:38%;width:76%;text-align:center;font-family:Galmuri11,monospace;font-size:clamp(7px,.9vw,14px);line-height:1;color:#492d16;white-space:nowrap}
+.adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{top:calc(var(--stage-map-y) - 2%)}
+@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ .adventure-map .map-endpoint-sign{left:var(--endpoint-portrait-x);top:var(--endpoint-portrait-y);width:17%}
+ .map-endpoint-sign span{font-size:clamp(7px,2.3vw,12px)}
+ body[data-learning-view=map] .adventure-map .stage-tag{top:var(--stage-portrait-y)}
+}

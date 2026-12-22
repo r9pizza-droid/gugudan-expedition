@@ -442,16 +442,6 @@ function addMobileRoute(map){
  // and render stage banners as crisp pixel HTML overlays with matching text.
  const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
  const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
- function sign(className,label,position,crop){
-  const tag=document.createElement('div'),[x,y]=position,[left,top,width,height]=crop;
-  tag.className=className;tag.setAttribute('role','img');tag.setAttribute('aria-label',label);
-  tag.style.cssText=`left:${x}%;top:${y}%;--sign-aspect:${width}/${height};
-   background-image:url("${adventureMapAssets.map}");
-   background-size:${1280/width*100}% ${800/height*100}%;
-   background-position:${left/(1280-width)*100}% ${top/(800-height)*100}%`;
-  map.append(tag);
-  return tag
- }
  adventureStages.forEach(([,],i)=>{
   const [px,py]=portraitStagePositions[i],[left,top,width,height]=crops[i];
   const [stageTitle,stageDesc]=stageSignLabels[i];
@@ -463,11 +453,17 @@ function addMobileRoute(map){
   tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
   map.append(tag);
  });
- sign('route-sign start-sign','출발',[30,93],[78,738,70,60]);
- sign('route-sign goal-sign','도착',[86,11.5],[1143,125,82,53]);
+ for(const definition of endpointSigns){
+  const sign=document.createElement('div');sign.className='map-endpoint-sign';
+  sign.style.backgroundImage=`url("assets/signs/${definition.image}")`;
+  sign.style.setProperty('--endpoint-x',definition.landscape[0]+'%');sign.style.setProperty('--endpoint-y',definition.landscape[1]+'%');
+  sign.style.setProperty('--endpoint-portrait-x',definition.portrait[0]+'%');sign.style.setProperty('--endpoint-portrait-y',definition.portrait[1]+'%');
+  const text=document.createElement('span');text.textContent=definition.label;sign.append(text);map.append(sign);
+ }
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
+let endpointSigns=[];
 let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
 function loadAdventureMapLayout(){
  try{
@@ -482,10 +478,12 @@ function loadAdventureMapLayout(){
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
   if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
+  endpointSigns=(layout.endpointSigns||[]).filter(sign=>['출발','도착'].includes(sign.label)&&['start_sign.png','goal_sign.png'].includes(sign.image)&&validPair(sign.landscape)&&validPair(sign.portrait));
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
-   return {...point,portrait:{x,y},portraitViaNext:via}
+   const landscapeViaNext=(layout.landscapeLegs?.[point.day]||[]).filter(validPair).map(([x,y])=>({x,y}));
+   return {...point,portrait:{x,y},portraitViaNext:via,landscapeViaNext}
   })
  }catch(error){console.error('모험 맵 좌표를 불러오지 못했습니다.',error);return []}
 }
@@ -900,8 +898,11 @@ function buildAdventureMapV35(s){
    currentPosition={...to};currentDay=to.day;place(currentPosition);revealMapCheckpoint(points[currentDay-1]);return true;
   }
   const portrait=portraitMap.matches;
-  const via=portrait?(to.day>from.day?from.portraitViaNext:[...to.portraitViaNext].reverse()):[];
-  const route=portrait?[from.portrait,...via,to.portrait]:[from,to];
+  const forward=to.day>from.day;
+  const leg=forward?from:to;
+  const intermediate=portrait?leg.portraitViaNext:leg.landscapeViaNext;
+  const via=forward?intermediate:[...intermediate].reverse();
+  const route=portrait?[from.portrait,...via,to.portrait]:[from,...via,to];
   const startPoint=route[0],width=map.clientWidth,height=map.clientHeight;
   const locations=route.map(point=>({
    x:(point.x-startPoint.x)*width/100,y:(point.y-startPoint.y)*height/100
