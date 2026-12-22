@@ -1,0 +1,13 @@
+./index.html
+./vite.config.js
+./local_web_build.py
+./public-app/assets/app.webmanifest
+./assets/maps/checkpoint_coordinates.json
+./assets/asset_manifest.json
+./assets/characters/outfits.json
+./assets/characters/default/idle_manifest.json
+./assets/characters/default/sprite_manifest.json
+./assets/characters/student_sprite_assets/idle_manifest.json
+./assets/characters/student_sprite_assets/sprite_manifest.json
+./assets/characters/school/idle_manifest.json
+./assets/characters/school/sprite_manifest.json

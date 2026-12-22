@@ -44,6 +44,9 @@ function confirmAction(message,{title='확인',confirmLabel='확인'}={}){
 }
 function validData(v){return v&&typeof v==='object'&&v.students&&typeof v.students==='object'&&!Array.isArray(v.students)&&Object.keys(v.students).length>0&&Object.hasOwn(v.students,v.active)&&Object.values(v.students).every(s=>s&&Array.isArray(s.passed)&&s.passed.every(d=>Number.isInteger(d)&&d>=1&&d<=23)&&new Set(s.passed).size===s.passed.length&&validCounts(s.wrong)&&(!s.finalWrong||validCounts(s.finalWrong))&&typeof s.crown==='boolean'&&(s.character===undefined||s.character==='boy'||s.character==='girl')&&(s.outfitId===undefined||outfitCatalog.some(outfit=>outfit.id===s.outfitId))&&validPractice(s.practice))}
 function validPractice(p){if(p===undefined)return true;const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),n=v=>Number.isSafeInteger(v)&&v>=0;return obj(p)&&obj(p.days)&&obj(p.items)&&Object.entries(p.days).every(([k,v])=>/^(9|1[0-9]|2[0-5])$/.test(k)&&obj(v)&&n(v.attempts)&&n(v.best)&&v.best<=100)&&Object.entries(p.items).every(([k,v])=>/^[2-9],[1-9]$/.test(k)&&obj(v)&&n(v.wrong)&&n(v.streak)&&n(v.correct))}function validCounts(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,n])=>/^[2-9],[1-9]$/.test(k)&&Number.isSafeInteger(n)&&n>0)}
+const recordSnapshotKey='gugudan-v37-snapshot:'+journalScope();
+function readSnapshot(){try{const raw=localStorage.getItem(recordSnapshotKey);if(!raw)return null;const parsed=JSON.parse(raw);return parsed&&validData(parsed.data)?parsed:null}catch{return null}}
+function writeSnapshot(v,rev){try{localStorage.setItem(recordSnapshotKey,JSON.stringify({revision:rev||'',data:v}))}catch{}}
 const pendingPrefix='gugudan-v27-pending:'+journalScope(), copy=v=>JSON.parse(JSON.stringify(v));
 let queue=[],lastQueued='',localOK=true,pendingPassResult=null,lastSaveTime='';
 let saveNoticeTimer;
@@ -82,7 +85,7 @@ function applyRemote(v){
   const previous=data?.students[name];
   if(previous&&JSON.stringify(previous)===JSON.stringify(record))v.students[name]=previous;
  }
- data=v;lastSaved=lastQueued=JSON.stringify(data);
+ data=v;lastSaved=lastQueued=JSON.stringify(data);writeSnapshot(data,revision);
 }
 let flushingQueue=null;
 function enqueueLocalChanges(){
@@ -147,6 +150,7 @@ async function initializeRecords(){
    $('startupStatus').textContent='맥 서버 연결 중…';$('startupRetry').hidden=true;
    try{
     const remote=await fetchRemoteRecord();data=remote.data;revision=remote.revision;
+    writeSnapshot(data,revision);
     lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();
     if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}
     else status('● 파일 저장 연결 완료');
@@ -154,6 +158,8 @@ async function initializeRecords(){
    }catch(error){
     queue=readJournal();
     if(queue.length){data=copy(queue[queue.length-1].data);lastSaved=JSON.stringify(queue[0].base);lastQueued=JSON.stringify(data);status('저장 대기 · 서버 연결 후 재시도',true);return}
+    const snap=readSnapshot();
+    if(snap){data=snap.data;revision=snap.revision||'';lastSaved=lastQueued=JSON.stringify(data);diskReady=false;status('캐시 표시 중 · 서버 연결 확인 필요',true);void refreshRemote();return}
     if(cloudMode)throw error;
     $('startupStatus').textContent=connectionError(error);
     await waitForStartupRetry();
@@ -1060,7 +1066,6 @@ function playGameSounds(names,{after=false,interrupt=false}={}){
  soundBusyUntil=at;soundPriority=priority;
 }
 function playGameSound(name,options){playGameSounds([name],options)}
-prepareGameAudio();
 new MutationObserver(()=>{if(!gameSoundActive())stopGameSounds()}).observe(document.body,{attributes:true,attributeFilter:['data-learning-view']});
 document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
@@ -1221,7 +1226,10 @@ function buildLearningStages(s){
    const passed=s.passed.includes(day),tile=document.createElement('article');tile.className='day-tile';tile.dataset.day=String(day);tile.dataset.passed=String(passed);tile.dataset.next=String(day===next);
    const card=document.createElement('button');card.type='button';card.className='day-card-main';card.setAttribute('aria-expanded','false');card.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 ${passed?'통과':'미통과'}`);
    const label=document.createElement('span');label.textContent=`${day}일차`;
-   const dan=document.createElement('strong');dan.className='day-dan';dan.textContent=scope(day).join('·')+'단';
+   const dan=document.createElement('strong');dan.className='day-dan';
+   const danParts=scope(day);
+   danParts.forEach((n,idx)=>{if(idx>0){dan.append('·');dan.append(document.createElement('wbr'))}dan.append(String(n))});
+   dan.append('단');
    const status=document.createElement('span');status.className='day-status';status.textContent=passed?'✓ 통과':'○ 미통과';
    card.append(label,dan,status);card.onclick=()=>prepare(day);tile.append(card);
    const menu=document.createElement('details');menu.className='teacher-popover day-menu';menu.innerHTML=`<summary aria-label="${day}일차 기록 및 검사 메뉴">···</summary><div class="teacher-popover-items"></div>`;

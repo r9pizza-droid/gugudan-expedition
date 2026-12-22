@@ -6,10 +6,20 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#172437",
-  "theme_color": "#172437",
+  "background_color": "#f2f4f7",
+  "theme_color": "#ffffff",
   "icons": [
-    { "src": "/assets/rewards/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/assets/rewards/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/assets/rewards/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/rewards/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

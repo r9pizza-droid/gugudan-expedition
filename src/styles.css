@@ -2720,3 +2720,21 @@ body[data-view=wrong] .student-exam-row{display:none}
 #learningUIHealth[data-state=error]{color:var(--danger)}
 .app-update-notice{position:fixed;z-index:100;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #17243740}
 .app-update-notice[hidden]{display:none}
+
+/* 일차 카드 단수 텍스트(2·5·3·6·4·8·7·9단) 영역 이탈 방지 */
+body[data-learning-view=list] .learning-stage .day-tile {
+  overflow: hidden;
+}
+body[data-learning-view=list] .day-card-main .day-dan {
+  font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media screen and (max-width: 520px) {
+  body[data-learning-view=list] .day-card-main .day-dan {
+    font-size: clamp(0.875rem, 3.8vw, 1.05rem);
+  }
+}
