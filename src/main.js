@@ -438,14 +438,17 @@ function revealMapCheckpoint(point,center=false){
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
 function addMobileRoute(map){
- // Keep sign positions tied to the map and overlay live text on supplied artwork.
+ // Reuse the illustrated start/goal signs from the landscape artwork,
+ // and render stage banners as crisp pixel HTML overlays with matching text.
  const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
  const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
- function sign(className,label,position){
-  const tag=document.createElement('div'),[x,y]=position;
+ function sign(className,label,position,crop){
+  const tag=document.createElement('div'),[x,y]=position,[left,top,width,height]=crop;
   tag.className=className;tag.setAttribute('role','img');tag.setAttribute('aria-label',label);
-  tag.style.cssText=`left:${x}%;top:${y}%`;
-  const text=document.createElement('span');text.textContent=label;tag.append(text);
+  tag.style.cssText=`left:${x}%;top:${y}%;--sign-aspect:${width}/${height};
+   background-image:url("${adventureMapAssets.map}");
+   background-size:${1280/width*100}% ${800/height*100}%;
+   background-position:${left/(1280-width)*100}% ${top/(800-height)*100}%`;
   map.append(tag);
   return tag
  }
@@ -460,8 +463,8 @@ function addMobileRoute(map){
   tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
   map.append(tag);
  });
- sign('route-sign start-sign','출발',[30,93]);
- sign('route-sign goal-sign','도착',[86,11.5]);
+ sign('route-sign start-sign','출발',[30,93],[78,738,70,60]);
+ sign('route-sign goal-sign','도착',[86,11.5],[1143,125,82,53]);
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';

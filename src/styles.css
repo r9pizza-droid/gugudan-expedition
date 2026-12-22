@@ -2803,32 +2803,3 @@ body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f
 #bulkPassDialog .bulk-pass-days label:has(input:disabled){opacity:.55;cursor:default}
 #bulkPassDialog input{flex:none;width:20px;height:20px;margin:0}
 @media(max-width:480px){#bulkPassDialog .bulk-pass-days{grid-template-columns:minmax(0,1fr)}#bulkPassDialog{padding:16px}}
-
-/* Supplied pixel sign artwork, with live HTML labels. */
-.adventure-map .stage-tag,
-body[data-learning-view=map] .adventure-map .stage-tag{
- box-sizing:border-box;width:var(--stage-map-w,11.5%);height:auto;min-width:0;min-height:0;
- min-block-size:0;aspect-ratio:320/128;padding:0;
- border:0;border-radius:0;box-shadow:none;clip-path:none;
- background:transparent url("../assets/signs/stage_green.png") center/100% 100% no-repeat;
- image-rendering:pixelated;image-rendering:crisp-edges;
- font-family:Galmuri11,monospace;font-size:clamp(7px,1.6cqw,13px);
- font-weight:400;gap:2px;pointer-events:none
-}
-.adventure-map .stage-tag[data-stage="2"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{background-image:url("../assets/signs/stage_blue.png")}
-.adventure-map .stage-tag[data-stage="3"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{background-image:url("../assets/signs/stage_gold.png")}
-.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong{font-size:1.15em;font-weight:400;color:#fffce8;text-shadow:1px 1px #26351e;line-height:1.1}
-.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{font-size:.8em;font-weight:400;color:#fffce8;text-shadow:1px 1px #26351e;line-height:1.1}
-.adventure-map .route-sign,body[data-learning-view=map] .adventure-map .route-sign{
- display:none;place-items:start center;box-sizing:border-box;position:absolute;transform:translate(-50%,-50%);
- width:6%;height:auto;aspect-ratio:1;min-height:0;padding:0;
- border:0;border-radius:0;box-shadow:none;clip-path:none;z-index:1;
- background:transparent url("../assets/signs/start_sign.png") center/contain no-repeat;
- pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges
-}
-.adventure-map .route-sign span{position:absolute;top:38%;left:10%;width:80%;text-align:center;font:clamp(7px,1.4cqw,12px)/1.1 Galmuri11,monospace;color:#492d16}
-.adventure-map .route-sign.goal-sign,body[data-learning-view=map] .adventure-map .route-sign.goal-sign{background-image:url("../assets/signs/goal_sign.png")}
-@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
- body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px);min-block-size:0;aspect-ratio:320/128;font-size:clamp(7px,2.1cqw,11px)}
- body[data-learning-view=map] .adventure-map .route-sign{display:grid;width:min(17%,74px)}
-}
