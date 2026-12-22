@@ -1907,3 +1907,48 @@ new MutationObserver(checkLearningUI).observe($('home'),{childList:true});
 checkLearningUI();
 if(cloudMode)runtimeInfo.textContent='클라우드 모드';
 else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListener('focus',checkWebVersion);document.addEventListener('visibilitychange',checkWebVersion)}
+
+// 모바일 하단 내비게이션 바 스크롤 자동 숨김/표시
+(() => {
+  const nav = document.querySelector('.view-tabs');
+  const scroller = document.querySelector('main');
+  if (!nav || !scroller) return;
+
+  let lastTop = scroller.scrollTop;
+  let ticking = false;
+
+  const updateNavVisibility = () => {
+    ticking = false;
+    const currentTop = scroller.scrollTop;
+    const delta = currentTop - lastTop;
+
+    // 최상단 근처이거나 모바일이 아닌 경우 항상 표시
+    if (currentTop <= 24 || window.innerWidth > 760) {
+      nav.classList.remove('is-scroll-hidden');
+      lastTop = Math.max(0, currentTop);
+      return;
+    }
+
+    // 아래로 10px 이상 스크롤 시 숨김, 위로 8px 이상 스크롤 시 다시 표시
+    if (delta > 10) {
+      nav.classList.add('is-scroll-hidden');
+      lastTop = currentTop;
+    } else if (delta < -8) {
+      nav.classList.remove('is-scroll-hidden');
+      lastTop = currentTop;
+    }
+  };
+
+  scroller.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateNavVisibility);
+    }
+  }, { passive: true });
+
+  // 탭 전환 시 다시 보이게 초기화
+  nav.addEventListener('click', () => {
+    nav.classList.remove('is-scroll-hidden');
+    lastTop = scroller.scrollTop;
+  });
+})();

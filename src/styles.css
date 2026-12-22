@@ -2738,3 +2738,23 @@ body[data-learning-view=list] .day-card-main .day-dan {
     font-size: clamp(0.875rem, 3.8vw, 1.05rem);
   }
 }
+
+/* 모바일 하단 내비게이션 바 위치 하단 조정 및 스크롤 자동 숨김 */
+@media screen and (max-width: 760px) {
+  .view-tabs {
+    bottom: calc(2px + env(safe-area-inset-bottom, 0px));
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    will-change: transform, opacity;
+  }
+  .view-tabs.is-scroll-hidden {
+    transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px) + 16px));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-tabs {
+    transition: none;
+  }
+}
