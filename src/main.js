@@ -449,6 +449,10 @@ function addMobileRoute(map){
   tag.dataset.stage=String(i+1);
   tag.setAttribute('aria-label',`${stageTitle} ${stageDesc}`);
   tag.style.cssText=`--stage-portrait-x:${px}%;--stage-portrait-y:${py}%;--stage-map-x:${((left+width/2)/1280*100).toFixed(2)}%;--stage-map-y:${((top+height/2)/800*100).toFixed(2)}%;--stage-map-w:${(width/1280*100).toFixed(2)}%;--stage-map-h:${(height/800*100).toFixed(2)}%`;
+  for(const [layout,coordinates] of Object.entries(stageSignGround)){
+   const point=coordinates[i];if(!point)continue;
+   tag.style.setProperty(`--sign-${layout}-x`,point[0]+'%');tag.style.setProperty(`--sign-${layout}-y`,point[1]+'%');
+  }
   tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
   map.append(tag);
  });
@@ -456,6 +460,7 @@ function addMobileRoute(map){
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
+let stageSignGround={landscape:[],portrait:[]};
 let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
 function loadAdventureMapLayout(){
  try{
@@ -470,6 +475,7 @@ function loadAdventureMapLayout(){
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
   if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
+  if(['landscape','portrait'].every(key=>Array.isArray(layout.stageSignGround?.[key])&&layout.stageSignGround[key].length===3&&layout.stageSignGround[key].every(validPair)))stageSignGround=layout.stageSignGround;
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];

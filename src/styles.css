@@ -2828,19 +2828,23 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
  body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px)}
 }
 
-/* Full ribbon artwork with a taller center for two lines of lettering. */
+/* Wooden signs retain their native ratio, anchored at the bottom of the stake. */
 .adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
- min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/160;
- padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;
- background:none;isolation:isolate;gap:2px;
+ left:var(--sign-landscape-x);top:var(--sign-landscape-y);transform:translate(-50%,-96%);
+ min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/272;
+ padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;gap:0;
+ background:transparent url("../assets/signs/stage_green.png") center/contain no-repeat;
  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
 }
-.adventure-map .stage-tag::before{
- content:"";position:absolute;inset:0;z-index:0;box-sizing:border-box;
- border-style:solid;border-color:transparent;border-width:10cqw 20cqw;
- border-image:url("../assets/signs/stage_green.png") 32 64 fill stretch;
- image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
+.adventure-map .stage-tag[data-stage="2"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{background-image:url("../assets/signs/stage_blue.png")}
+.adventure-map .stage-tag[data-stage="3"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{background-image:url("../assets/signs/stage_gold.png")}
+.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong,
+.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{
+ position:absolute;left:10%;width:80%;font-family:Galmuri11,monospace;font-weight:700;color:#fff4d5;
+ line-height:1.2;text-shadow:0 1px #263d20;white-space:nowrap
 }
-.adventure-map .stage-tag[data-stage="2"]::before{border-image-source:url("../assets/signs/stage_blue.png")}
-.adventure-map .stage-tag[data-stage="3"]::before{border-image-source:url("../assets/signs/stage_gold.png")}
-.adventure-map .stage-tag strong,.adventure-map .stage-tag small{position:relative;z-index:1}
+.adventure-map .stage-tag strong,body[data-learning-view=map] .adventure-map .stage-tag strong{top:22%;font-size:10cqw}
+.adventure-map .stage-tag small,body[data-learning-view=map] .adventure-map .stage-tag small{top:39%;font-size:8cqw}
+@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map] .adventure-map .stage-tag{left:var(--sign-portrait-x);top:var(--sign-portrait-y);width:min(23%,110px)}
+}
