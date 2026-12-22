@@ -1,18 +1,18 @@
 {
   "version": "V37",
   "map": {
-    "file": "assets/maps/school_map.png",
+    "file": "assets/maps/school_map_planted_signs_3172x1984.png",
     "checkpointLayout": "assets/maps/checkpoint_coordinates.json",
-    "width": 1586,
-    "height": 992,
-    "note": "Clean background. Place 23 interactive checkpoints separately."
+    "width": 3172,
+    "height": 1984,
+    "note": "Stage signs are baked into the background. Place 23 interactive checkpoints separately."
   },
   "portraitMap": {
-    "file": "assets/maps/school_map_portrait_1080x1920.png",
+    "file": "assets/maps/school_map_portrait_planted_signs.png",
     "width": 1080,
     "height": 1920,
     "checkpointLayout": "assets/maps/checkpoint_coordinates.json",
-    "note": "Portrait background with a continuous path; checkpoints and stage labels are HTML overlays."
+    "note": "Portrait background with baked-in stage signs; checkpoints are HTML overlays."
   },
   "assets": {
     "checkpoints/unpassed": {

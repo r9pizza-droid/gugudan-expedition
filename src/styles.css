@@ -490,7 +490,7 @@ body.testing #test{border-color:transparent;box-shadow:var(--shadow-md)}
 body.testing .map-settings-button{display:none}
 body[data-learning-view=map]:not(.testing) .adventure-panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100vw;height:100dvh;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));margin:0;border:0;border-radius:0;background:#10251d;box-shadow:none;overflow:hidden}
 body[data-learning-view=map]:not(.testing) .adventure-map-viewport{flex:1 1 auto;min-height:0;width:100%;height:auto;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:0;background:#10251d}
-body[data-learning-view=map]:not(.testing) .adventure-map{width:min(100%,calc((100dvh - 104px) * 1.59875));height:auto;max-width:100%;max-height:100%;min-width:0;aspect-ratio:2558/1600;flex:none;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 4px 20px #00000055}
+body[data-learning-view=map]:not(.testing) .adventure-map{width:min(100%,calc((100dvh - 104px) * 1.5987903226));height:auto;max-width:100%;max-height:100%;min-width:0;aspect-ratio:3172/1984;flex:none;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 4px 20px #00000055}
 body[data-learning-view=map]:not(.testing) .map-detail{position:relative;left:auto;right:auto;bottom:auto;z-index:12;box-sizing:border-box;height:84px;flex:0 0 84px;flex-wrap:nowrap;white-space:nowrap;overflow:auto;width:min(100%,var(--map-rendered-width,100%));margin:0;padding:4px 10px;border-style:solid;border-width:14px;border-radius:0;border-image-source:url("../assets/ui/reward_frame.png");border-image-slice:66 fill;border-image-repeat:stretch;background:transparent;color:#2b2013;box-shadow:0 6px 20px #00000055;backdrop-filter:none;image-rendering:pixelated}
 body[data-learning-view=map]:not(.testing) .map-detail h3{color:#2b2013;font-size:1rem}
 body[data-learning-view=map]:not(.testing) .map-detail-copy p{color:#5a4429;margin-top:2px;font-size:.8125rem}
@@ -535,7 +535,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .dashboard-map-card .adventure-panel{display:block!important;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
 .dashboard-map-card .adventure-head,.dashboard-map-card .map-detail,.dashboard-map-card .map-settings-button{display:none!important}
 .dashboard-map-card .adventure-map-viewport{width:100%;max-width:none;border:0;border-radius:0;overflow:hidden}
-.dashboard-map-card .adventure-map{width:100%!important;height:auto!important;min-width:0;max-width:none;aspect-ratio:2558/1600;border-radius:0;background-size:100% 100%}
+.dashboard-map-card .adventure-map{width:100%!important;height:auto!important;min-width:0;max-width:none;aspect-ratio:3172/1984;border-radius:0;background-size:100% 100%}
 .dashboard-map-card .map-point{--point-size:clamp(26px,3.2vw,46px)}
 .dashboard-map-card .map-character{--char-scale:1.25}
 .dashboard-side{display:grid;gap:16px}
