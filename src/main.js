@@ -438,8 +438,7 @@ function revealMapCheckpoint(point,center=false){
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
 function addMobileRoute(map){
- // Reuse the illustrated start/goal signs from the landscape artwork,
- // and render stage banners as crisp pixel HTML overlays with matching text.
+ // Render supplied stage artwork with responsive HTML lettering.
  const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
  const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
  adventureStages.forEach(([,],i)=>{
@@ -453,17 +452,10 @@ function addMobileRoute(map){
   tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
   map.append(tag);
  });
- for(const definition of endpointSigns){
-  const sign=document.createElement('div');sign.className='map-endpoint-sign';
-  sign.style.backgroundImage=`url("assets/signs/${definition.image}")`;
-  sign.style.setProperty('--endpoint-x',definition.landscape[0]+'%');sign.style.setProperty('--endpoint-y',definition.landscape[1]+'%');
-  sign.style.setProperty('--endpoint-portrait-x',definition.portrait[0]+'%');sign.style.setProperty('--endpoint-portrait-y',definition.portrait[1]+'%');
-  const text=document.createElement('span');text.textContent=definition.label;sign.append(text);map.append(sign);
- }
+
 }
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
-let endpointSigns=[];
 let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
 function loadAdventureMapLayout(){
  try{
@@ -478,7 +470,6 @@ function loadAdventureMapLayout(){
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
   if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
-  endpointSigns=(layout.endpointSigns||[]).filter(sign=>['출발','도착'].includes(sign.label)&&['start_sign.png','goal_sign.png'].includes(sign.image)&&validPair(sign.landscape)&&validPair(sign.portrait));
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
