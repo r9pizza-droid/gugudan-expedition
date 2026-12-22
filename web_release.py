@@ -167,3 +167,8 @@ def select_web_root(profile, runtime, bundled):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
     return bundled
+
+
+def web_version(root):
+    """Identify the exact web assets served to classroom devices."""
+    return hash_document(inspect_web_tree(root))

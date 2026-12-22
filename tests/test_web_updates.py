@@ -118,9 +118,15 @@ class WebReleaseTests(unittest.TestCase):
             finally:
                 connection.close()
         self.assertIn(b'first', get('/')[1])
+        version_status, version_raw = get('/api/version')
+        self.assertEqual(version_status, 200)
+        original_version = json.loads(version_raw)['version']
+        self.assertEqual(len(original_version), 64)
+        self.assertEqual(get('/api/version', 'school.test:8765')[0], 401)
         self.activate(second)
         self.assertEqual(select_web_root(self.profile, RUNTIME, self.bundled), next_root)
         self.assertIn(b'first', get('/')[1])
+        self.assertEqual(json.loads(get('/api/version')[1])['version'], original_version)
         self.assertEqual(get('/pair'), (200, b'first pair'))
         self.assertEqual(get('/assets/main-abcdefgh.js'), (200, b'first'))
         self.assertEqual(get('/', 'school.test:8765'), (200, b'first reconnect'))

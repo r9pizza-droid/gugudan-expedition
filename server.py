@@ -9,7 +9,7 @@ import io
 from http.cookies import SimpleCookie, CookieError
 from datetime import datetime
 from copy import deepcopy
-from web_release import allowed_web_file
+from web_release import allowed_web_file, web_version
 sys.path.insert(0,str(Path(__file__).resolve().parent / "vendor"))
 import qrcode
 from qrcode.image.svg import SvgPathImage
@@ -252,6 +252,10 @@ class Handler(BaseHTTPRequestHandler):
                 if etag in self.headers.get('If-None-Match','').split(', '):
                     return self.reply(304,b'',typ,headers=headers)
                 return self.reply(200,raw,typ,headers=headers)
+            if path=='/api/version':
+                if not hasattr(self.server,'web_version'):
+                    self.server.web_version=web_version(web_root)
+                return self.reply(200,json.dumps({'version':self.server.web_version}).encode())
             if path=='/api/data':
                 raw=read_data(); return self.reply(200,json.dumps({'data':public_data(json.loads(raw)),'revision':self.revision(raw)}).encode())
             if path=='/api/connect':
@@ -338,6 +342,7 @@ def refresh_lan_address(server):
 def create_server():
     server=HTTPServer(('0.0.0.0',8765),Handler)
     server.web_root=WEB_ROOT
+    server.web_version=web_version(WEB_ROOT)
     server.local_hostname=local_hostname()
     refresh_lan_address(server)
     try:

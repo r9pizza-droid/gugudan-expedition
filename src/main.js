@@ -49,7 +49,7 @@ let queue=[],lastQueued='',localOK=true,pendingPassResult=null,lastSaveTime='';
 let saveNoticeTimer;
 function status(message,error=false,showSaveNotice=false){
  const headerStatus=$('diskStatus');
- let label=message.startsWith('✓')?'저장 완료':'연결 완료';
+ let label=message.startsWith('저장 중')?'저장 중':message.startsWith('재시도 중')?'재시도 중':message.startsWith('✓')?'서버 저장 완료':'연결 완료';
  if(error){
   if(message.startsWith('연결 끊김'))label='연결 끊김';
   else if(message.startsWith('저장 대기'))label='저장 대기';
@@ -59,7 +59,7 @@ function status(message,error=false,showSaveNotice=false){
  }
  headerStatus.textContent=error?label:message.startsWith('✓')?'✓ '+label:'● '+label;
  headerStatus.dataset.shortLabel=label;headerStatus.title=message;headerStatus.setAttribute('aria-label',message);
- headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':'connected';
+ headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':message.startsWith('저장 중')||message.startsWith('재시도 중')?'saving':'connected';
  if(error||showSaveNotice){
   clearTimeout(saveNoticeTimer);delete headerStatus.dataset.recentSave;
   if(!error){headerStatus.dataset.recentSave='true';saveNoticeTimer=setTimeout(()=>delete headerStatus.dataset.recentSave,2500)}
@@ -107,6 +107,7 @@ function flushQueue(){
  if(!queue.length)return Promise.resolve(diskReady);
  flushingQueue=(async()=>{
   let latest=null;
+  status(`저장 중 · ${queue.length}건 서버 확인 대기`);
   try{
    while(queue.length){
     const entry=queue[0];
@@ -187,7 +188,7 @@ async function pollRemote(){
  await refreshRemote();
 }
 setInterval(pollRemote,4500);
-$('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
+$('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';status('재시도 중 · 서버 연결 확인');try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
 $('manualSave').onclick=async()=>{enqueueLocalChanges();const confirmed=queue.length?await flushQueue():await refreshRemote();if(confirmed&&!queue.length&&JSON.stringify(data)===lastQueued)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
 let pairingUrl='',pairingTimer,devicePoll,connectionInfo=null,pairAddressUsed='',pairGeneration=0;
 const pairAddressMode=$('pairAddressMode');
@@ -1856,3 +1857,45 @@ panel.addEventListener('close',()=>{
  mobileDisplay.addEventListener('change',()=>{document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&document.body.dataset.view==='days'?'학습 목록':'학습 관리';renderDashboard()});
  document.addEventListener('keydown',event=>{const dialog=document.getElementById('missionDialog');if(event.key==='Escape'&&dialog?.open){event.preventDefault();event.stopImmediatePropagation();dialog.close()}},{capture:true});
 })();
+
+
+// Report the running build and protect unsaved work when a new build is available.
+const runtimeInfo=document.createElement('p');runtimeInfo.className='muted';runtimeInfo.id='runtimeVersion';
+$('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
+const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
+$('settingsPanel').querySelector('.settings-body').append(healthInfo);
+const updateNotice=document.createElement('aside');updateNotice.className='app-update-notice';updateNotice.hidden=true;
+updateNotice.innerHTML='<span role="status">새 버전이 준비되었습니다.</span><button type="button">새 버전 열기</button>';
+document.body.append(updateNotice);
+let loadedWebVersion=null,checkingVersion=false;
+async function checkWebVersion(){
+ if(cloudMode||checkingVersion||document.hidden)return;
+ checkingVersion=true;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
+ try{
+  const response=await apiFetch('/api/version',{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const info=await response.json();if(!/^[a-f0-9]{64}$/.test(info.version))throw Error();
+  if(!loadedWebVersion)loadedWebVersion=info.version;
+  runtimeInfo.textContent=`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 ${info.version.slice(0,12)}`;
+  updateNotice.hidden=loadedWebVersion===info.version;
+ }catch{runtimeInfo.textContent=loadedWebVersion?`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 확인 대기`:'서버 버전 확인 대기'}
+ finally{clearTimeout(timeout);checkingVersion=false}
+}
+updateNotice.querySelector('button').onclick=async()=>{
+ if(run||document.querySelector('dialog[open]')){updateNotice.querySelector('span').textContent='검사와 열려 있는 창을 마친 후 새 버전을 열어 주세요.';return}
+ enqueueLocalChanges();
+ if(queue.length)await flushQueue();
+ if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){updateNotice.querySelector('span').textContent='기록 저장을 완료한 후 새 버전을 열 수 있습니다.';return}
+ location.reload();
+};
+function checkLearningUI(){
+ const checks=[['학습 항목',document.querySelectorAll('#home .day-tile').length,23],['오답 기록표',document.querySelectorAll('#home .matrix [data-a][data-b]').length,72],['모험 맵 지점',document.querySelectorAll('#home .adventure-map .map-point').length,23]];
+ const failures=checks.filter(([,actual,expected])=>actual!==expected);
+ healthInfo.textContent=failures.length?'화면 확인 필요 · '+failures.map(([name])=>name).join(', '):'학습 화면 확인 완료';
+ healthInfo.dataset.state=failures.length?'error':'ok';
+}
+new MutationObserver(checkLearningUI).observe($('home'),{childList:true});
+checkLearningUI();
+if(cloudMode)runtimeInfo.textContent='클라우드 모드';
+else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListener('focus',checkWebVersion);document.addEventListener('visibilitychange',checkWebVersion)}
