@@ -2828,11 +2828,11 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
  body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px)}
 }
 
-/* Supplied stage ribbons keep their original aspect ratio at every map size. */
+/* Show only the front plaque, source rectangle (42, 12, 236, 94). */
 .adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
- min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/128;
+ min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:236/94;
  padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;
- background:transparent url("../assets/signs/stage_green.png") center/contain no-repeat;
+ background:transparent url("../assets/signs/stage_green.png") 50% 35.294118%/135.59322% 136.170213% no-repeat;
  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
 }
 .adventure-map .stage-tag[data-stage="2"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{background-image:url("../assets/signs/stage_blue.png")}
