@@ -2828,12 +2828,19 @@ body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=seq
  body[data-learning-view=map] .adventure-map .stage-tag{width:min(29%,126px)}
 }
 
-/* Retain the upper ribbon silhouette and omit the lower backing strip. */
+/* Full ribbon artwork with a taller center for two lines of lettering. */
 .adventure-map .stage-tag,body[data-learning-view=map] .adventure-map .stage-tag{
- min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/104;
+ min-width:0;min-height:0;min-block-size:0;height:auto;aspect-ratio:320/160;
  padding:0;border:0;border-radius:0;box-shadow:none;clip-path:none;
- background:transparent url("../assets/signs/stage_green.png") center top/100% 123.076923% no-repeat;
+ background:none;isolation:isolate;gap:2px;
  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
 }
-.adventure-map .stage-tag[data-stage="2"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{background-image:url("../assets/signs/stage_blue.png")}
-.adventure-map .stage-tag[data-stage="3"],body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{background-image:url("../assets/signs/stage_gold.png")}
+.adventure-map .stage-tag::before{
+ content:"";position:absolute;inset:0;z-index:0;box-sizing:border-box;
+ border-style:solid;border-color:transparent;border-width:10cqw 20cqw;
+ border-image:url("../assets/signs/stage_green.png") 32 64 fill stretch;
+ image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
+}
+.adventure-map .stage-tag[data-stage="2"]::before{border-image-source:url("../assets/signs/stage_blue.png")}
+.adventure-map .stage-tag[data-stage="3"]::before{border-image-source:url("../assets/signs/stage_gold.png")}
+.adventure-map .stage-tag strong,.adventure-map .stage-tag small{position:relative;z-index:1}
