@@ -2065,7 +2065,7 @@ function syncMapBgm() {
   const soundEnabled = typeof le === 'object' ? le.enabled !== false : true;
   const soundVolume = typeof le === 'object' && Number.isFinite(le.volume) ? le.volume : 0.45;
   mapBgm.muted = !soundEnabled;
-  mapBgm.volume = Math.min(1, Math.max(0, soundVolume * 0.6));
+  mapBgm.volume = Math.min(1, Math.max(0, typeof bgmVolume === 'number' ? bgmVolume : soundVolume * 0.6));
   mapBgm.play().catch(() => {});
 }
 
@@ -2081,3 +2081,52 @@ document.addEventListener('visibilitychange', syncMapBgm);
 window.addEventListener('focus', syncMapBgm);
 document.addEventListener('pointerdown', syncMapBgm, { passive: true });
 syncMapBgm();
+
+// === Settings BGM Slider Patch ===
+const BGM_VOL_KEY = 'gugudan-v36-bgm-volume';
+let bgmVolume = 0.45;
+try {
+  const savedBgm = Number(localStorage.getItem(BGM_VOL_KEY) ?? 0.45);
+  if (Number.isFinite(savedBgm)) bgmVolume = Math.max(0, Math.min(1, savedBgm));
+} catch {}
+
+(() => {
+  const displayTools = document.getElementById('displayTools');
+  if (!displayTools) return;
+
+  // 기존 효과음 라벨 텍스트를 '효과음 음량'으로 보정
+  const soundInput = document.getElementById('soundVolume');
+  const soundLabel = soundInput?.closest('label');
+  if (soundLabel && soundLabel.firstChild?.nodeType === Node.TEXT_NODE) {
+    soundLabel.firstChild.textContent = '효과음 음량';
+  }
+
+  if (!document.getElementById('bgmVolume')) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<label>배경음악<input id="bgmVolume" type="range" min="0" max="100" step="5"></label>';
+    displayTools.append(row);
+  }
+
+  const bgmInput = document.getElementById('bgmVolume');
+  bgmInput.value = String(Math.round(bgmVolume * 100));
+
+  const applyBgmVolume = () => {
+    bgmVolume = Math.max(0, Math.min(1, Number(bgmInput.value) / 100));
+    try { localStorage.setItem(BGM_VOL_KEY, String(bgmVolume)); } catch {}
+    if (typeof mapBgm !== 'undefined' && mapBgm) {
+      mapBgm.volume = bgmVolume;
+    }
+    if (typeof syncMapBgm === 'function') syncMapBgm();
+  };
+
+  bgmInput.addEventListener('input', applyBgmVolume);
+  bgmInput.addEventListener('change', applyBgmVolume);
+
+  // 기존 syncMapBgm이 le.volume * 0.6을 쓰더라도 bgmVolume이 우선 적용되도록 보완
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => {
+      try { localStorage.setItem(BGM_VOL_KEY, String(bgmVolume)); } catch {}
+    });
+  }
+})();
