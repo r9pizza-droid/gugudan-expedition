@@ -2130,3 +2130,30 @@ try {
     });
   }
 })();
+
+/* === Adventure BGM Loop === */
+(() => {
+  const bgm = new Audio('/assets/sounds/adventure_bgm.mp3');
+  bgm.loop = true;
+  bgm.preload = 'auto';
+  const syncBgm = () => {
+    const vol = (typeof soundPrefs === 'object' && Number.isFinite(soundPrefs.volume)) ? soundPrefs.volume : 0.45;
+    const enabled = (typeof soundPrefs === 'object') ? Boolean(soundPrefs.enabled) : true;
+    bgm.volume = Math.max(0, Math.min(1, vol * 0.45));
+    if (!enabled || bgm.volume === 0) {
+      bgm.pause();
+      return;
+    }
+    bgm.play().catch(() => {});
+  };
+  const unlockBgm = () => {
+    syncBgm();
+  };
+  document.addEventListener('pointerdown', unlockBgm, { passive: true });
+  document.addEventListener('keydown', unlockBgm, { passive: true });
+  const soundEnabledEl = document.getElementById('soundEnabled');
+  const soundVolumeEl = document.getElementById('soundVolume');
+  soundEnabledEl?.addEventListener('change', () => setTimeout(syncBgm, 0));
+  soundVolumeEl?.addEventListener('input', () => setTimeout(syncBgm, 0));
+  soundVolumeEl?.addEventListener('change', () => setTimeout(syncBgm, 0));
+})();
