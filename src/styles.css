@@ -2870,7 +2870,6 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   }
 }
 
-
 /* === Student Select-Popover Spacing & Center Align === */
 label:has(.select-popover),
 .student-panel label,
@@ -2898,4 +2897,9 @@ label:has(.select-popover),
 
 .select-popover-trigger[aria-expanded="true"] .menu-chevron {
   transform: translateY(-50%) rotate(180deg);
+}
+
+.select-popover-option {
+  justify-content: center;
+  text-align: center;
 }
