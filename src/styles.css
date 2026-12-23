@@ -2883,20 +2883,27 @@ label:has(.select-popover),
 }
 
 .select-popover-trigger {
-  position: relative;
-  justify-content: center;
-  padding: 6px 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+.select-popover-trigger > :first-child:not(.menu-chevron) {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
 }
 
 .select-popover-trigger .menu-chevron {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  position: static;
+  flex: 0 0 auto;
+  transform: none;
 }
 
 .select-popover-trigger[aria-expanded="true"] .menu-chevron {
-  transform: translateY(-50%) rotate(180deg);
+  transform: rotate(180deg);
 }
 
 .select-popover-option {
