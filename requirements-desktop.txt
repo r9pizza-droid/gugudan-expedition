@@ -1,7 +1,7 @@
 -r requirements.txt
 pyinstaller==6.22.3
 pywebview==6.2.1
-Pillow>=10,<12
+Pillow>=10,<13
 pyobjc-core==11.1; sys_platform == 'darwin'
 pyobjc-framework-Cocoa==11.1; sys_platform == 'darwin'
 pyobjc-framework-Quartz==11.1; sys_platform == 'darwin'
