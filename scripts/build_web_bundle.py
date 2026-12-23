@@ -16,9 +16,13 @@ def main():
     tag = os.environ.get("WEB_BUNDLE_TAG", "web-latest")
     repo = os.environ.get("GITHUB_REPOSITORY", "r9pizza-droid/gugudan-expedition")
 
+    dist_dir = ROOT / "dist"
     stage = ROOT / "release_tmp"
     zip_path = ROOT / "web-bundle.zip"
     manifest_path = ROOT / "manifest.json"
+
+    if not dist_dir.is_dir():
+        raise FileNotFoundError("dist/ 폴더가 없습니다. 먼저 `npm run build`를 실행하세요.")
 
     for target in (stage, zip_path):
         if target.is_dir():
@@ -26,13 +30,19 @@ def main():
         elif target.exists():
             target.unlink()
 
-    stage.mkdir(parents=True, exist_ok=True)
-    for item in ("index.html", "pair.html", "src", "assets"):
-        src = ROOT / item
-        dst = stage / item
-        if src.is_dir():
-            shutil.copytree(src, dst)
-        elif src.is_file():
+    shutil.copytree(dist_dir, stage)
+
+    # dist/에 누락되기 쉬운 런타임 파일 보완 (존재할 때만 복사)
+    for extra in ("pair.html",):
+        src = ROOT / extra
+        if src.is_file() and not (stage / extra).exists():
+            shutil.copy2(src, stage / extra)
+
+    for rel in ("reconnect.html", "app.webmanifest", "asset_manifest.json", "sign_layout.json", "Galmuri-OFL.txt"):
+        src = ROOT / "assets" / rel
+        dst = stage / "assets" / rel
+        if src.is_file() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
     for ds in stage.rglob(".DS_Store"):
