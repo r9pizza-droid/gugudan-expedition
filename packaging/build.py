@@ -104,6 +104,9 @@ def main():
         parser.add_argument('--web-build-id', required=True)
         stage_mac(parser.parse_args())
     else:
+        parser = argparse.ArgumentParser()
+        parser.add_argument('--after-class', action='store_true')
+        parser.parse_known_args()
         build_windows()
 
 
