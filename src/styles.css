@@ -2843,3 +2843,37 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   white-space: nowrap;
   flex: none;
 }
+
+/* === Wrong Panel Popup Visibility Guard === */
+.wrong-panel .matrix-cell-popup {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 14px 36px #17243742;
+  display: grid;
+  gap: 10px;
+}
+.wrong-panel .matrix-cell-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wrong-panel .matrix-cell-popup-close {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+.wrong-panel .matrix-cell-popup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
