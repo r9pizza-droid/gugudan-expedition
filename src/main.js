@@ -2084,9 +2084,9 @@ syncMapBgm();
 
 // === Settings BGM Slider Patch ===
 const BGM_VOL_KEY = 'gugudan-v36-bgm-volume';
-let bgmVolume = 0.45;
+let bgmVolume = 0.5;
 try {
-  const savedBgm = Number(localStorage.getItem(BGM_VOL_KEY) ?? 0.45);
+  const savedBgm = Number(localStorage.getItem(BGM_VOL_KEY) ?? 0.5);
   if (Number.isFinite(savedBgm)) bgmVolume = Math.max(0, Math.min(1, savedBgm));
 } catch {}
 
