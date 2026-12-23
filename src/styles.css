@@ -2796,22 +2796,26 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   color: var(--danger);
   border-color: var(--danger);
 }
-
-/* === Wrong Panel Compact 3x3 Cell Size === */
+/* === Wrong Panel Cell Text & Checkbox Tuning === */
 .wrong-panel .matrix-dan-card {
-  padding: 6px;
+  padding: 8px;
 }
 .wrong-panel .matrix-dan-items {
-  gap: 3px;
+  gap: 5px;
 }
 .wrong-panel .matrix-cell-btn {
-  min-height: 26px;
-  height: 26px;
-  padding: 2px 3px;
-  font-size: .66rem;
-  border-radius: 5px;
+  --wrong-check-size: 14px;
+  min-height: 44px;
+  height: auto;
+  padding: 6px 6px;
+  gap: 5px;
+  font-size: .92rem;
+  font-weight: 700;
+  overflow: visible;
+  text-overflow: clip;
 }
 .wrong-panel .matrix-cell-btn svg {
-  width: 12px;
-  height: 12px;
+  width: var(--wrong-check-size);
+  height: var(--wrong-check-size);
+  flex: none;
 }
