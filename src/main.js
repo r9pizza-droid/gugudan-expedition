@@ -1100,6 +1100,38 @@ document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
 const soundSetting=document.createElement('div');soundSetting.className='row';soundSetting.innerHTML='<label>효과음<select id="soundEnabled"><option value="on">켜기</option><option value="off">끄기</option></select></label><label>효과음 음량<input id="soundVolume" type="range" min="0" max="100" step="5"></label>';$('displayTools').append(soundSetting);$('soundEnabled').value=soundPrefs.enabled?'on':'off';$('soundVolume').value=String(Math.round(soundPrefs.volume*100));
+const bgmPrefKey = 'gugudan-v36-bgm';
+const bgmInitialOn = (localStorage.getItem(bgmPrefKey) ?? 'on') !== 'off';
+const bgmSetting = document.createElement('div');
+bgmSetting.className = 'row sound-toggle-row';
+bgmSetting.innerHTML = '<span class="sound-toggle-label">배경음악</span><label class="switch-toggle"><input id="bgmEnabled" type="checkbox"' + (bgmInitialOn ? ' checked' : '') + '><span class="switch-slider" aria-hidden="true"></span></label>';
+soundSetting.insertAdjacentElement('afterend', bgmSetting);
+const sfxToggleRow = document.createElement('div');
+sfxToggleRow.className = 'row sound-toggle-row';
+sfxToggleRow.innerHTML = '<span class="sound-toggle-label">효과음 토글</span><label class="switch-toggle"><input id="sfxToggle" type="checkbox"' + (soundPrefs.enabled ? ' checked' : '') + '><span class="switch-slider" aria-hidden="true"></span></label>';
+soundSetting.insertAdjacentElement('beforebegin', sfxToggleRow);
+window.__gugudanBgmEnabled = bgmInitialOn;
+const applyBgmToggleState = () => {
+  const on = Boolean(document.getElementById('bgmEnabled')?.checked);
+  window.__gugudanBgmEnabled = on;
+  localStorage.setItem(bgmPrefKey, on ? 'on' : 'off');
+  const bgm = window.__gugudanBgm;
+  if (bgm) {
+    bgm.muted = !on;
+    if (!on) {
+      try { bgm.pause(); } catch {}
+    } else if (document.body.dataset.learningView === 'map' && !document.body.classList.contains('testing')) {
+      bgm.play().catch(() => {});
+    }
+  }
+};
+document.getElementById('bgmEnabled').addEventListener('change', applyBgmToggleState);
+document.getElementById('sfxToggle').addEventListener('change', (e) => {
+  const on = Boolean(e.target.checked);
+  $('soundEnabled').value = on ? 'on' : 'off';
+  $('soundEnabled').dispatchEvent(new Event('change', { bubbles: true }));
+});
+
 const paintSoundVolume=()=>{const input=$('soundVolume');input.style.setProperty('--volume-fill',input.value+'%');input.setAttribute('aria-valuetext',input.value+'%')};
 paintSoundVolume();
 $('soundEnabled').onchange=()=>{

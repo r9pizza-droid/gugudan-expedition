@@ -2943,3 +2943,49 @@ label:has(.select-popover),
   width: 100%;
   margin-left: 0;
 }
+
+
+/* === Sound & BGM Toggle Switch === */
+.sound-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.switch-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 28px;
+  cursor: pointer;
+}
+.switch-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--control-line, #cbd5e1);
+  transition: background-color 0.2s ease;
+}
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper, #fff);
+  transition: transform 0.2s ease;
+}
+.switch-toggle input:checked + .switch-slider {
+  background: var(--accent, #2563eb);
+}
+.switch-toggle input:checked + .switch-slider::before {
+  transform: translateX(20px);
+}
