@@ -2910,3 +2910,36 @@ label:has(.select-popover),
   justify-content: center;
   text-align: center;
 }
+
+
+/* === Time Settings Size & Padding Fix === */
+#examTimeMenu > summary {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+#examTimeMenu .teacher-popover-items {
+  padding: 14px;
+  gap: 12px;
+}
+
+#examTimeMenu .teacher-popover-items label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+#examTimeMenu .teacher-popover-items :is(select, .select-popover-trigger) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+#examTimeMenu .teacher-popover-items .select-popover {
+  width: 100%;
+  margin-left: 0;
+}
