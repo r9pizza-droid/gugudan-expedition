@@ -427,14 +427,14 @@ body:has(#settingsPanel[open]){overflow:hidden}
 .settings-heading{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-3);background:var(--paper);border-bottom:1px solid var(--line)}
 .settings-heading h2{font-size:1.25rem}
 .settings-heading button{min-block-size:var(--control-height);min-inline-size:88px;color:var(--accent);background:var(--soft);border-color:transparent}
-.settings-body{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3);container-type:inline-size;container-name:settings-layout}
+.settings-body{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3)}
 .settings-group{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .settings-group+.settings-group{border-top:1px solid var(--line);padding-top:var(--space-3)}
 .settings-group h3{font-size:1rem;color:var(--ink)}
-.settings-group .row{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:var(--space-1);align-items:stretch}
+.settings-group .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--space-1);align-items:stretch}
 .settings-group .row button{display:flex;align-items:center;justify-content:center;width:100%;min-block-size:var(--control-height);padding:var(--space-1);font-size:.875rem;border-radius:8px}
 .settings-group .muted{font-size:.8125rem;overflow-wrap:anywhere}
-.settings-group.display-tools .row{align-items:end}
+.settings-group.display-tools .row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 .settings-group label{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;color:var(--muted);font-size:.875rem;font-weight:650}
 .settings-group select{width:100%;block-size:var(--control-height);font-size:1rem;padding:var(--space-1)}
 #settingsSaveStatus[data-error="true"]{color:var(--danger)}
@@ -449,6 +449,8 @@ body:has(#settingsPanel[open]){overflow:hidden}
  .day-tile>button:first-child{padding:var(--space-1);block-size:var(--day-height);min-block-size:var(--day-height)}
  .settings-heading{padding:var(--space-2)}
  .settings-body{padding:var(--space-2)}
+ .settings-group .row{grid-template-columns:1fr}
+ .settings-group.display-tools .row{grid-template-columns:1fr}
 }
 @media screen and (max-width:520px){
  .head-right{flex:1 1 100%;width:100%}
@@ -490,7 +492,7 @@ body.testing #test{border-color:transparent;box-shadow:var(--shadow-md)}
 body.testing .map-settings-button{display:none}
 body[data-learning-view=map]:not(.testing) .adventure-panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100vw;height:100dvh;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));margin:0;border:0;border-radius:0;background:#10251d;box-shadow:none;overflow:hidden}
 body[data-learning-view=map]:not(.testing) .adventure-map-viewport{flex:1 1 auto;min-height:0;width:100%;height:auto;max-width:none;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;border-radius:0;background:#10251d}
-body[data-learning-view=map]:not(.testing) .adventure-map{width:min(100%,calc((100dvh - 104px) * 1.5987903226));height:auto;max-width:100%;max-height:100%;min-width:0;aspect-ratio:3172/1984;flex:none;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 4px 20px #00000055}
+body[data-learning-view=map]:not(.testing) .adventure-map{width:min(100%,calc((100dvh - 104px) * 1.59875));height:auto;max-width:100%;max-height:100%;min-width:0;aspect-ratio:2558/1600;flex:none;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 4px 20px #00000055}
 body[data-learning-view=map]:not(.testing) .map-detail{position:relative;left:auto;right:auto;bottom:auto;z-index:12;box-sizing:border-box;height:84px;flex:0 0 84px;flex-wrap:nowrap;white-space:nowrap;overflow:auto;width:min(100%,var(--map-rendered-width,100%));margin:0;padding:4px 10px;border-style:solid;border-width:14px;border-radius:0;border-image-source:url("../assets/ui/reward_frame.png");border-image-slice:66 fill;border-image-repeat:stretch;background:transparent;color:#2b2013;box-shadow:0 6px 20px #00000055;backdrop-filter:none;image-rendering:pixelated}
 body[data-learning-view=map]:not(.testing) .map-detail h3{color:#2b2013;font-size:1rem}
 body[data-learning-view=map]:not(.testing) .map-detail-copy p{color:#5a4429;margin-top:2px;font-size:.8125rem}
@@ -535,7 +537,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
 .dashboard-map-card .adventure-panel{display:block!important;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}
 .dashboard-map-card .adventure-head,.dashboard-map-card .map-detail,.dashboard-map-card .map-settings-button{display:none!important}
 .dashboard-map-card .adventure-map-viewport{width:100%;max-width:none;border:0;border-radius:0;overflow:hidden}
-.dashboard-map-card .adventure-map{width:100%!important;height:auto!important;min-width:0;max-width:none;aspect-ratio:3172/1984;border-radius:0;background-size:100% 100%}
+.dashboard-map-card .adventure-map{width:100%!important;height:auto!important;min-width:0;max-width:none;aspect-ratio:2558/1600;border-radius:0;background-size:100% 100%}
 .dashboard-map-card .map-point{--point-size:clamp(26px,3.2vw,46px)}
 .dashboard-map-card .map-character{--char-scale:1.25}
 .dashboard-side{display:grid;gap:16px}
@@ -612,7 +614,7 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
   background:linear-gradient(#1599f6 25%,#85cc42 68%,#ffd478 96%)
  }
  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{grid-area:campus;min-width:0;background:transparent}
- body[data-learning-view=map]:not(.testing) .adventure-map{background-image:var(--map-background-image);box-shadow:none;border-radius:0}
+ body[data-learning-view=map]:not(.testing) .adventure-map{background-image:url("../assets/maps/school_map1.png");box-shadow:none;border-radius:0}
  body[data-learning-view=map]:not(.testing) :is(.map-detail,.map-settings-button,.map-rewards){display:none!important}
  body[data-learning-view=map]:not(.testing) .game-hud{grid-area:hud;display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;padding:6px 10px 9px}
  .game-hud button,.game-player-row label,.game-stars,.game-dock button{
@@ -662,8 +664,11 @@ body[data-learning-view=map]:not(.testing) .map-detail-actions button:disabled,b
  .mission-secondary-actions button{padding:4px;font-size:14px;min-height:44px}
  .mission-secondary-actions button:only-child{grid-column:1/-1}
 }
+.stage-tag{display:none}
 @media screen and (max-width:1023px) and (orientation:portrait), screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
  body[data-learning-view=map]:not(.testing) .adventure-map{width:100%;height:auto;aspect-ratio:1080/1920;background:var(--portrait-background-image) center/100% 100% no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
+ .stage-tag{display:block;position:absolute;z-index:1;transform:translate(-50%,-50%);padding:3px 8px;border:2px solid white;border-radius:7px;box-shadow:0 0 0 2px #412709;background:var(--tone);color:white;text-shadow:0 1px 2px #251b0f;font-weight:900;text-align:center;font-size:clamp(11px,3.1vw,18px);line-height:1.2}
+ .stage-tag small{display:block}
  .adventure-map :is(.map-point,.map-party){left:var(--portrait-x);top:var(--portrait-y)}
 }
 @media screen and (max-width:1023px) and (orientation:landscape), screen and (pointer:coarse) and (hover:none) and (orientation:landscape){
@@ -1599,6 +1604,12 @@ body[data-learning-view="map"] #result .result-actions button:only-child{
   body[data-learning-view="map"] .adventure-map .map-point.passed{
     background:radial-gradient(circle at 35% 20%,#606973,#424952 76%);
   }
+  body[data-learning-view="map"] .adventure-map .stage-tag{
+    background:var(--mobile-tone);
+    padding:8px;
+    font-size:clamp(.75rem,3.1vw,1rem);
+    line-height:1.5;
+  }
 }
 @media screen and (max-width:360px){
   body[data-learning-view="list"]:not(.testing) .head-inner{grid-template-columns:1fr}
@@ -1849,11 +1860,6 @@ body[data-learning-view=list] .learning-stage>.stage-head:has(.stage-label){grid
 body[data-learning-view=list] .learning-stage .stage-head h2{word-break:keep-all;overflow-wrap:break-word}
 body[data-learning-view=list] .learning-stage .stage-meta{margin:0}
 body[data-learning-view=list] .learning-stage .day-tile>.day-card-main:first-child{padding:0 8px 8px}
-/* Keep mobile day cards inside their grid tracks; long labels must not create a page overflow rail. */
-body[data-learning-view=list] .learning-stage .days{width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
-body[data-learning-view=list] .learning-stage .day-tile{min-width:0}
-body[data-learning-view=list] .learning-stage .day-tile>.day-card-main:first-child{min-width:0}
-
 body[data-learning-view=list] .day-card-main>span:first-child{max-width:calc(100% - 40px);min-height:calc(var(--control-height) - 16px);display:flex;align-items:center;word-break:keep-all}
 body[data-learning-view=list] .day-card-main .day-dan{word-break:keep-all;overflow-wrap:break-word}
 @media screen and (max-width:520px){
@@ -2028,6 +2034,9 @@ body.testing .connection-notice{display:none}
  body[data-learning-view=map]:not(.testing) .adventure-map-viewport{
   width:100%;height:100%;min-height:0;min-width:0;overflow:hidden
  }
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  font-size:clamp(9px,calc(var(--point-size)*.34),15px);padding:3px 5px;line-height:1.1
+ }
 }
 
 /* Use the existing desktop adventure artwork in the mobile game chrome. */
@@ -2083,6 +2092,16 @@ body.testing .connection-notice{display:none}
   display:flex!important;right:4px;bottom:4px;gap:2px;padding:3px
  }
  body[data-learning-view=map] .map-rewards img{width:18px;height:18px}
+ body[data-learning-view=map] .adventure-map :is(.stage-tag,.route-sign){
+  display:block;position:absolute;transform:translate(-50%,-50%);z-index:1;
+  aspect-ratio:var(--sign-aspect);height:auto;padding:0;border:0;border-radius:0;
+  box-shadow:none;backface-visibility:hidden;background-repeat:no-repeat;
+  image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none
+ }
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  width:min(29%,126px);background-color:transparent;
+  clip-path:polygon(0 22%,9% 22%,9% 0,91% 0,91% 22%,100% 22%,95% 49%,100% 89%,89% 89%,89% 100%,11% 100%,11% 89%,0 89%,5% 49%)
+ }
  body[data-learning-view=map] .adventure-map .route-sign{
   width:min(17%,74px);background-color:transparent;
   clip-path:polygon(0 0,100% 0,100% 79%,57% 79%,57% 100%,42% 100%,42% 79%,0 79%)
@@ -2407,8 +2426,89 @@ body[data-learning-view="map"] .game-student-options > button{
  box-shadow:none;
  text-shadow:none;
 }
+
+/* 2. 맵 팻말(1단계 순서대로 외우기 / 2단계 랜덤 외우기 / 3단계 랜덤 외우기) 픽셀 리본 */
+.adventure-map .stage-tag,
+body[data-learning-view=map] .adventure-map .stage-tag{
+ --sign-top:#34b54a;
+ --sign-bottom:#1c8532;
+ --sign-hi:#7ce878;
+ --sign-outline:#12441c;
+ display:inline-flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:1px;
+ position:absolute;
+ left:var(--stage-map-x);
+ top:var(--stage-map-y);
+ transform:translate(-50%,-50%);
+ z-index:1;
+ width:auto;
+ min-width:var(--stage-map-w,11.5%);
+ min-height:var(--stage-map-h,5%);
+ max-width:none;
+ aspect-ratio:auto;
+ padding:3px 9px 4px;
+ border:2px solid #ffffff;
+ border-radius:5px;
+ background:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
+ background-image:linear-gradient(180deg,var(--sign-top) 0%,var(--sign-bottom) 100%);
+ clip-path:none;
+ box-shadow:0 0 0 2px var(--sign-outline),0 3px 0 rgba(23,36,55,.45),inset 0 2px 0 var(--sign-hi);
+ color:#ffffff;
+ font-family:var(--game-font,inherit);
+ font-size:clamp(8.5px,calc(var(--point-size,38px) * .27),13px);
+ font-weight:900;
+ line-height:1.12;
+ text-align:center;
+ white-space:nowrap;
+ pointer-events:none;
+}
+.adventure-map .stage-tag[data-stage="2"],
+body[data-learning-view=map] .adventure-map .stage-tag[data-stage="2"]{
+ --sign-top:#2d88e8;
+ --sign-bottom:#1659b5;
+ --sign-hi:#78c7ff;
+ --sign-outline:#0d3066;
+}
+.adventure-map .stage-tag[data-stage="3"],
+body[data-learning-view=map] .adventure-map .stage-tag[data-stage="3"]{
+ --sign-top:#e09226;
+ --sign-bottom:#b36210;
+ --sign-hi:#ffd373;
+ --sign-outline:#4f2704;
+}
+.adventure-map .stage-tag strong,
+body[data-learning-view=map] .adventure-map .stage-tag strong{
+ display:block;
+ color:#ffffff;
+ font-size:1em;
+ font-weight:900;
+ line-height:1.1;
+ text-shadow:0 1px 0 var(--sign-outline),1px 0 0 var(--sign-outline),-1px 0 0 var(--sign-outline);
+}
+.adventure-map .stage-tag small,
+body[data-learning-view=map] .adventure-map .stage-tag small{
+ display:block;
+ color:#fff8d6;
+ font-size:.86em;
+ font-weight:800;
+ line-height:1.1;
+ text-shadow:0 1px 0 var(--sign-outline);
+}
 @media screen and (max-width:1023px) and (orientation:portrait),
        screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+ body[data-learning-view=map] .adventure-map .stage-tag{
+  left:var(--stage-portrait-x);
+  top:var(--stage-portrait-y);
+  min-width:0;
+  min-height:0;
+  width:auto;
+  max-width:min(36%,148px);
+  padding:3px 8px 4px;
+  font-size:clamp(9.5px,2.75vw,13px);
+ }
 }
 
 
@@ -2514,629 +2614,4 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
   color:#ffffff;
   border-color:var(--sign-outline,#12441c);
  }
-}
-
-/* App-styled student and exam-mode selection controls. */
-.student-panel .select-field{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--muted);font-size:.8125rem;font-weight:650}
-.student-exam-row .select-field.exam-mode{flex-direction:row;align-items:center}
-.student-selection .student-choice{flex:1}
-.select-popover{position:relative;min-width:0;width:100%}
-.exam-mode .select-popover{flex:1;width:auto}
-.select-popover-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:48px;min-block-size:var(--control-height,48px);padding:8px 16px;background:var(--subtle);font-size:1rem;text-align:left;white-space:nowrap}
-.select-popover-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.select-popover-trigger .menu-chevron{flex:none}
-.select-popover-trigger[aria-expanded=true] .menu-chevron{transform:rotate(180deg)}
-.select-popover-list{position:fixed;z-index:60;overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-md);white-space:normal;animation:teacher-menu-appear 120ms ease-out}
-.select-popover-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 16px;border-radius:8px;color:var(--ink);font-size:1rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation}
-.select-popover-option::after{content:'';flex:0 0 16px}
-.select-popover-option[aria-selected=true]::after{content:'✓';color:var(--accent);font-weight:800}
-.select-popover-option[aria-selected=true]{font-weight:750}
-.select-popover-option.is-active,.select-popover-option:hover,.select-popover-option:active{background:var(--panel)}
-.select-popover-option[aria-disabled=true]{color:var(--muted);cursor:default}
-@media(max-width:600px){.exam-mode .select-popover-trigger{padding-inline:8px}}
-
-/* Translucent floating answer bubbles share the same grid in both modes. */
-body.practice #test .bubble-field{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;max-width:480px;padding:8px 0;justify-items:center;align-items:center}
-body.practice #test .bubble-field .bubble{
-  display:grid;place-items:center;aspect-ratio:1;width:min(100%,104px);height:auto;min-width:44px;min-height:44px;max-width:104px;padding:8px;
-  border:2px solid #6799bd;border-image:none;border-radius:50%;
-  background:radial-gradient(ellipse at 29% 23%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.46) 9%,transparent 25%),radial-gradient(circle at 74% 78%,rgba(119,213,194,.45),transparent 46%),radial-gradient(circle at 30% 30%,#f8fcffdf,#a6d6f0d4 72%,#90addcde);
-  color:#172b49;font-size:clamp(1.5rem,6vw,2.125rem);font-weight:750;box-shadow:inset 0 0 8px #fff8,0 4px 8px #17243724;
-  animation:bubble-float 3s ease-in-out infinite alternate;touch-action:manipulation;image-rendering:auto;
-}
-body.practice #test .bubble-field .bubble:nth-child(2n){animation-delay:-1.5s}
-body.practice #test .bubble-field .bubble:nth-child(3n){animation-delay:-.8s}
-body.practice #test .bubble-field .bubble:not(:disabled):active{filter:brightness(.91);border-color:#21558f}
-body.practice #test .bubble-field .bubble:disabled{animation-play-state:paused}
-body.practice #test .bubble-field .bubble.hit,body.practice #test .bubble-field .bubble.reveal{background:radial-gradient(circle at 28% 25%,#e9fce7,#a0df9e 72%,#6ab67f);border:2px solid #438452;border-image:none;color:#153f25}
-body.practice #test .bubble-field .bubble.hit{animation:bubble-pop .32s ease-out forwards}
-body.practice #test .bubble-field .bubble.miss{background:radial-gradient(circle at 28% 25%,#fff5f1,#ffb7af 72%,#e98c85);border:2px solid #a53535;border-image:none;color:#701f23;animation:bubble-pop .32s ease-out forwards}
-@keyframes bubble-float{from{transform:translate(-2px,-4px)}to{transform:translate(2px,4px)}}
-@keyframes bubble-pop{0%{transform:scale(1)}40%{transform:scale(1.1)}100%{transform:scale(.82);opacity:.3}}
-:root:is([data-text-scale="150"],[data-text-scale="200"]) body.practice #test .bubble-field{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-/* Brief success badge and droplets for self-directed answer bubbles. */
-body.practice #test .bubble-correct-badge{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:999px;background:#fff;color:#17643a;font-size:1.25rem;font-weight:800;box-shadow:0 4px 20px #1234;pointer-events:none;animation:bubble-badge-in .55s ease-out both}
-body.practice #test .bubble-particle{position:fixed;z-index:10;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff, #8de5ff 65%,#56a5df);pointer-events:none;animation:bubble-droplet .5s ease-out forwards}
-body.practice #test .bubble-particle{transform:rotate(var(--angle)) translateY(-38px)}
-@keyframes bubble-badge-in{0%{opacity:0;scale:.5}25%{opacity:1;scale:1.15}100%{opacity:0;scale:1}}
-@keyframes bubble-droplet{to{opacity:0;translate:0 -28px;scale:.35}}
-@media(prefers-reduced-motion:reduce){body.practice #test .bubble-correct-badge,body.practice #test .bubble-particle{animation-duration:.01ms}}
-
-/* Time limit selectors use the same viewport anchored app popover as student and mode. */
-#examTimeMenu .select-popover{width:100%;min-width:0}
-#examTimeMenu .select-popover-trigger{min-height:48px;min-block-size:48px;background:var(--paper)}
-#examTimeMenu .teacher-popover-items>label{display:block;min-width:0}
-#examTimeMenu .teacher-popover-items>label .select-popover{margin-top:8px}
-body.practice #test .bubble-field{display:block;width:min(100%,480px);max-width:480px;margin:0 auto;padding:0;position:relative}
-body.practice #test .bubble-canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer}
-body.practice #test .bubble-canvas.bubble-shake{animation:bubble-canvas-shake .18s linear}
-@keyframes bubble-canvas-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media(prefers-reduced-motion:reduce){body.practice #test .bubble-canvas.bubble-shake{animation:none}}
-body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:saturate(.92)}
-body.practice #test .bubble-canvas-retro{image-rendering:pixelated;filter:none;}
-/* The answer stage owns pointer input; decorative feedback cannot intercept taps. */
-body.practice #test .bubble-canvas{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
-body.practice #test .bubble-field::before,body.practice #test .bubble-field::after,body.practice #test .bubble-correct-badge,body.practice #test .bubble-particle{pointer-events:none}
-/* Isolate adventure answers from legacy card styles. */
-body[data-learning-view=map].practice #test #controls .bubble-field{display:block;border:0;border-image:none;background:transparent;box-shadow:none;width:100%;max-width:480px;height:auto;min-height:0;padding:0}
-body[data-learning-view=map].practice #test #controls .bubble-field>button,
-body[data-learning-view=map].practice #test #controls>button{display:none!important}
-body[data-learning-view=map].practice #test #controls canvas{border:0;border-image:none;background:transparent;box-shadow:none;border-radius:0;max-width:100%}
-.map-exam-settings{display:none}
-body[data-learning-view=map] .map-exam-settings{display:block}
-body[data-learning-view=map] #settingsPanel[open]{font-family:Galmuri11,monospace;background:#fff3d5;color:#302717;border:8px solid #675033;border-radius:0;box-shadow:inset 0 0 0 4px #e6ba70,8px 8px 0 #17243780}
-body[data-learning-view=map] #settingsPanel :is(h2,h3,p,label,button,select){font-family:inherit;color:inherit}
-body[data-learning-view=map] #settingsPanel :is(button,select,.select-popover-trigger){border:3px solid #705536;border-radius:0;background:#fff8e6;box-shadow:3px 3px 0 #b58e57;min-height:48px}
-body[data-learning-view=map] #settingsPanel :is(.settings-heading,.settings-group){border-color:#b58e57}
-body[data-learning-view=map] #settingsPanel .settings-heading{background:#f1d49c}
-body[data-learning-view=map] #settingsPanel .select-popover-list{background:#fff3d5;color:#302717;border:4px solid #705536;border-radius:0;z-index:100}
-body[data-learning-view=map] #settingsPanel .select-popover-option{color:#302717;border-radius:0;font-family:Galmuri11,monospace}
-/* A filtered header establishes a containing block for fixed descendants. */
-body[data-learning-view=list]:has(#teacherAdminMenu[open]) .app-head{backdrop-filter:none;-webkit-backdrop-filter:none}
-body[data-learning-view=list] .teacher-popover .viewport-popover{box-sizing:border-box;left:var(--popover-left);right:auto;top:var(--popover-top);bottom:auto;inline-size:var(--popover-width);max-inline-size:calc(100vw - 32px);min-inline-size:0;transform:none}
-/* End-of-exam messages fit on one line inside the adventure frame. */
-body[data-learning-view=map].testing #test{container-type:inline-size}
-body[data-learning-view=map].testing #test:has(#cancel.primary) #question{
- white-space:nowrap;
- overflow-wrap:normal;
- word-break:keep-all;
- font-size:min(2.5rem,3.4vw);
- font-size:min(2.5rem,4cqw);
- letter-spacing:-.04em;
-}
-/* Two views of the same learning progress, directly above the day list. */
-body[data-learning-view=list]:not(.testing) #learningViewSwitch{
- width:min(100%,224px);grid-template-columns:repeat(2,minmax(0,1fr));
- gap:0;padding:4px;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;
-}
-body[data-learning-view=list]:not(.testing) #learningViewSwitch button{
- min-width:0;min-height:48px;padding:8px 16px;border-radius:8px;font-size:.875rem;
- color:var(--ink);white-space:nowrap;
-}
-body[data-learning-view=list]:not(.testing) #learningViewSwitch button[aria-pressed=true]{color:var(--accent);background:var(--paper);font-weight:750}
-
-/* View controls belong to the page heading; cards respond to available content width. */
-body[data-learning-view=list]:not(.testing) .page-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-body[data-learning-view=list]:not(.testing) .page-intro h2{margin:0}
-body[data-learning-view=list]:not(.testing) .page-intro #learningViewSwitch{flex:0 1 224px;margin-left:auto}
-body[data-learning-view=list] .stage-panel{container-type:inline-size}
-@container (min-width:600px){
- body[data-learning-view=list] .learning-stage .days{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@container (min-width:840px){
- body[data-learning-view=list] .learning-stage .days{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-:root[data-text-scale="200"] body[data-learning-view=list] .learning-stage .days{grid-template-columns:minmax(0,1fr)}
-/* The settings menu contains actions only; no duplicate header or empty close row. */
-#teacherAdminMenu>.teacher-popover-items{gap:4px;padding:8px}
-#teacherAdminMenu>.teacher-popover-items>button{min-height:48px;padding:8px 16px}
-
-/* Anchor the header settings actions to their button, without viewport coordinates. */
-body[data-learning-view=list] #teacherAdminMenu{position:relative;z-index:50}
-body[data-learning-view=list] #teacherAdminMenu>.teacher-popover-items,
-body[data-learning-view=list] #teacherAdminMenu>.teacher-popover-items.viewport-popover{
- position:absolute;inset:calc(100% + 8px) 0 auto auto;
- display:grid;box-sizing:border-box;width:min(240px,calc(100vw - 32px));
- min-width:0;max-width:calc(100vw - 32px);
- max-height:calc(100dvh - var(--teacher-head-height,81px) - 16px);
- overflow-y:auto;transform:none;z-index:50;
-}
-body[data-learning-view=list] #teacherAdminMenu:not([open])>.teacher-popover-items{display:none}
-/* Keep the header trigger visible at both desktop and mobile sizes. */
-body[data-learning-view=list] .head-actions{flex:0 0 auto;min-width:max-content;overflow:visible}
-body[data-learning-view=list] #teacherAdminMenu>summary{display:flex;visibility:visible;min-width:88px;white-space:nowrap}
-#teacherAdminMenu::details-content{transition:none!important}
-body.practice #test #controls .bubble-stage{display:block;position:relative;width:min(100%,480px);max-width:480px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-body.practice #test #controls .bubble-stage>.bubble-canvas{display:block;width:100%;height:224px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:manipulation;pointer-events:auto}
-body.practice #test #controls .bubble-field,body.practice #test #controls>button{display:none!important}
-
-/* Match the number of settings columns to the dialog's usable width. */
-@container settings-layout (min-width:440px){
- #settingsPanel .settings-group .row{grid-template-columns:repeat(2,minmax(0,1fr))}
- #settingsPanel #manualSave,#settingsPanel #settingsConnectButton{grid-column:1/-1}
-}
-:root:is([data-text-scale="150"],[data-text-scale="200"]) #settingsPanel .settings-group .row{grid-template-columns:minmax(0,1fr)}
-/* Keep the ordinary self-directed stage above incidental feedback layers. */
-body[data-learning-view=list].practice #test #controls{position:relative;isolation:isolate}
-body[data-learning-view=list].practice #test #controls .bubble-stage{z-index:2;pointer-events:auto}
-body[data-learning-view=list].practice #test #controls .bubble-stage canvas{position:relative;z-index:1;pointer-events:auto}
-body[data-learning-view=list].practice #test #controls .bubble-stage::before,
-body[data-learning-view=list].practice #test #controls .bubble-stage::after{pointer-events:none}
-
-/* Pixel volume control in adventure settings. */
-body[data-learning-view=map] #soundVolume{
- appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:120px;
- height:48px;padding:0;margin:0;background:transparent;cursor:pointer;accent-color:#eab543
-}
-body[data-learning-view=map] #soundVolume::-webkit-slider-runnable-track{
- height:16px;border:3px solid #513c25;border-radius:0;
- background:repeating-linear-gradient(to right,transparent 0,transparent 9px,#513c2540 9px,#513c2540 12px),linear-gradient(to right,#eab543 var(--volume-fill),#6d563b var(--volume-fill));
- box-shadow:0 3px 0 #bd9459
-}
-body[data-learning-view=map] #soundVolume::-webkit-slider-thumb{
- appearance:none;-webkit-appearance:none;width:24px;height:32px;margin-top:-11px;
- border:3px solid #513c25;border-radius:0;background:#fff3ce;
- box-shadow:inset 3px 3px #fffbed,inset -3px -3px #d5a451,3px 3px 0 #513c25
-}
-body[data-learning-view=map] #soundVolume::-moz-range-track{
- height:10px;border:3px solid #513c25;border-radius:0;
- background:repeating-linear-gradient(to right,transparent 0,transparent 9px,#513c2540 9px,#513c2540 12px),linear-gradient(to right,#eab543 var(--volume-fill),#6d563b var(--volume-fill));
- box-shadow:0 3px 0 #bd9459
-}
-body[data-learning-view=map] #soundVolume::-moz-range-thumb{
- width:18px;height:26px;border:3px solid #513c25;border-radius:0;background:#fff3ce;
- box-shadow:inset 3px 3px #fffbed,inset -3px -3px #d5a451,3px 3px 0 #513c25
-}
-body[data-learning-view=map] #soundVolume:focus-visible{outline:3px dashed #245f9c;outline-offset:4px}
-
-.bulk-pass-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
-#bulkPassDialog{width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 48px);box-sizing:border-box;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--paper);color:var(--ink)}
-#bulkPassDialog::backdrop{background:#17243780}
-#bulkPassDialog .bulk-pass-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0}
-#bulkPassDialog .bulk-pass-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:24px}
-#bulkPassDialog .bulk-pass-days label{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;cursor:pointer}
-#bulkPassDialog .bulk-pass-days label:has(input:checked){background:var(--panel);outline:2px solid var(--accent)}
-#bulkPassDialog .bulk-pass-days label:has(input:disabled){opacity:.55;cursor:default}
-#bulkPassDialog input{flex:none;width:20px;height:20px;margin:0}
-@media(max-width:480px){#bulkPassDialog .bulk-pass-days{grid-template-columns:minmax(0,1fr)}#bulkPassDialog{padding:16px}}
-@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
-}
-
-/* Individual prerequisites retain a numbered checkpoint and a small padlock. */
-.adventure-map .map-point.locked[data-lock-kind=sequence],
-body[data-learning-view=map] .adventure-map .map-point.locked[data-lock-kind=sequence]{
- background:transparent var(--checkpoint-image) center/contain no-repeat;
- color:#66543a;text-shadow:0 1px #fff8dc;filter:none
-}
-.checkpoint-sequence-lock{position:absolute;right:0;top:0;width:28%;height:26%;box-sizing:border-box;border:2px solid #664a20;border-radius:2px;background:#f6cc66;pointer-events:none}
-.checkpoint-sequence-lock::before{content:"";position:absolute;width:65%;height:80%;left:17.5%;bottom:100%;border:2px solid #664a20;border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box;background:#fff4cf}
-@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
-}
-
-body[data-view=wrong] .student-exam-row{display:none}
-
-#diskStatus[data-state=saving]{color:var(--muted)}
-#learningUIHealth[data-state=error]{color:var(--danger)}
-.app-update-notice{position:fixed;z-index:100;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #17243740}
-.app-update-notice[hidden]{display:none}
-
-/* 일차 카드 단수 텍스트(2·5·3·6·4·8·7·9단) 영역 이탈 방지 */
-body[data-learning-view=list] .learning-stage .day-tile {
-  overflow: hidden;
-}
-body[data-learning-view=list] .day-card-main .day-dan {
-  font-size: clamp(0.95rem, 3.6vw, 1.25rem);
-  line-height: 1.35;
-  letter-spacing: -0.03em;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-@media screen and (max-width: 520px) {
-  body[data-learning-view=list] .day-card-main .day-dan {
-    font-size: clamp(0.875rem, 3.8vw, 1.05rem);
-  }
-}
-
-/* 모바일 하단 내비게이션 바 위치 하단 조정 및 스크롤 자동 숨김 */
-@media screen and (max-width: 760px) {
-  .view-tabs {
-    bottom: calc(2px + env(safe-area-inset-bottom, 0px));
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    will-change: transform, opacity;
-  }
-  .view-tabs.is-scroll-hidden {
-    transform: translateY(calc(100% + env(safe-area-inset-bottom, 0px) + 16px));
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .view-tabs {
-    transition: none;
-  }
-}
-
-/* 반응형 오답 체크리스트(모바일·웹 공통): 창/패널 너비에 맞춰 단별 카드 열 수 자동 조절 */
-.wrong-panel {
-  container-type: inline-size;
-}
-.matrix-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: var(--space-2);
-  align-items: start;
-}
-/* @media 폴백 (컨테이너 쿼리 미지원/평가 지연 환경 대응) */
-@media screen and (max-width: 360px) {
-  .matrix-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-@media screen and (min-width: 361px) and (max-width: 760px) {
-  .matrix-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-}
-@media screen and (min-width: 761px) and (max-width: 1120px) {
-  .matrix-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-@media screen and (min-width: 1121px) {
-  .matrix-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-/* @container 지원 시 실제 패널 너비 기준으로 더 정확하게 전환 */
-@container (max-width: 340px) {
-  .matrix-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-@container (min-width: 341px) and (max-width: 699px) {
-  .matrix-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-}
-@container (min-width: 700px) and (max-width: 999px) {
-  .matrix-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-@container (min-width: 1000px) {
-  .matrix-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-.matrix-dan-card {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--paper);
-}
-.matrix-dan-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 6px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
-  font-weight: 750;
-  color: var(--ink);
-}
-.matrix-dan-head button {
-  width: 100%;
-  min-height: 30px;
-  min-block-size: 30px;
-  padding: 2px 6px;
-  font-size: 0.72rem;
-  color: var(--danger);
-  background: var(--paper);
-  border: 1px solid var(--control-line);
-  border-radius: 6px;
-}
-.matrix-dan-items {
-  display: grid;
-}
-.matrix-cell-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  min-width: 0;
-  min-height: 40px;
-  min-block-size: 40px;
-  padding: 4px 6px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-.matrix-cell-btn:first-child {
-  border-top: 0;
-}
-.matrix-cell-btn.has-error {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-.matrix-cell-btn.frequent {
-  background: var(--danger-strong);
-  color: var(--danger);
-}
-.matrix-cell-btn svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-}
-.matrix-cell-btn small {
-  font-size: 0.6875rem;
-}
-
-/* ===== V8: 모바일 세로 맵 0px 붕괴 방지(좌우 꽉 채움) + 오답 팝업 화면 중앙 배치 ===== */
-@media screen and (max-width: 1023px) and (orientation: portrait),
-       screen and (pointer: coarse) and (hover: none) and (orientation: portrait) {
-  body[data-learning-view="map"]:not(.testing) .adventure-panel {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-  body[data-learning-view="map"]:not(.testing) .adventure-map-viewport {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-  }
-  body[data-learning-view="map"]:not(.testing) .adventure-map {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    margin: 0 !important;
-    background-image: var(--portrait-background-image, var(--map-background-image)) !important;
-    background-position: center !important;
-    background-size: 100% 100% !important;
-    background-repeat: no-repeat !important;
-  }
-}
-
-/* 오답 체크리스트 작은 팝업: 화면 정중앙 표시 */
-.matrix-cell-popup {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
-  z-index: 90;
-  width: min(340px, calc(100vw - 32px));
-  padding: 16px;
-  border: 1px solid var(--control-line);
-  border-radius: 16px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 0 0 100vmax rgba(16, 26, 49, 0.42), 0 16px 40px rgba(23, 36, 55, 0.32);
-  display: grid;
-  gap: 10px;
-}
-.matrix-cell-popup-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.matrix-cell-popup-close {
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-.matrix-cell-popup-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.matrix-cell-popup .warning-action {
-  background: var(--warning-bg);
-  color: var(--warning);
-  border-color: var(--control-line);
-}
-
-/* ===== V9: 오답 체크리스트 헤더 버튼(오답만 복습 / 전체 오답 삭제) 줄바꿈 정리 ===== */
-.wrong-panel .matrix-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 12px;
-  flex-wrap: wrap;
-}
-.wrong-panel .matrix-head h2 {
-  flex: 1 1 auto;
-  min-width: 0;
-  word-break: keep-all;
-}
-.wrong-panel .matrix-head-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-.wrong-panel .matrix-head-actions button {
-  min-height: 42px;
-  min-block-size: 42px;
-  padding: 6px 14px;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-@media screen and (max-width: 600px) {
-  .wrong-panel .matrix-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .wrong-panel .matrix-head-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 8px;
-  }
-  .wrong-panel .matrix-head-actions button {
-    width: 100%;
-    min-width: 0;
-    padding: 8px 10px;
-  }
-}
-@container (max-width: 540px) {
-  .wrong-panel .matrix-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .wrong-panel .matrix-head-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 8px;
-  }
-  .wrong-panel .matrix-head-actions button {
-    width: 100%;
-    min-width: 0;
-    padding: 8px 10px;
-  }
-}
-
-/* ===== V10: 오답 요약 카드(.stats) 가운데 정렬 + 모바일 하단 내비게이션 바 하단 밀착 ===== */
-.wrong-panel .stats span {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-@media screen and (max-width: 760px) {
-  .view-tabs {
-    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.25));
-  }
-}
-
-/* ===== V11: 모바일 세로 맵 21~23번 숫자 배지를 체크포인트 원 상단에 겹쳐 배치 (3단계 팻말 가림 방지) ===== */
-@media screen and (max-width: 1023px) and (orientation: portrait),
-       screen and (pointer: coarse) and (hover: none) and (orientation: portrait) {
-  body[data-learning-view="map"] .adventure-map .map-point:is([data-day="21"], [data-day="22"], [data-day="23"]):is(.locked, .passed, .active)::after {
-    top: -5px;
-    bottom: auto;
-  }
-}
-
-/* ===== V14: 랜덤 외우기 시작 전 3초 대형 카운트다운 ===== */
-#question.is-countdown {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: clamp(160px, 32vh, 260px);
-  margin: var(--space-3) 0;
-}
-#question.is-countdown .countdown-number {
-  display: inline-block;
-  font-size: clamp(5.5rem, 24vw, 9.5rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--accent, #2563eb);
-  animation: countdownPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-#question.is-countdown .countdown-caption {
-  font-size: clamp(0.95rem, 3.6vw, 1.15rem);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--muted, #64748b);
-}
-body[data-learning-view="map"].testing #question.is-countdown .countdown-number {
-  color: #d97706;
-  text-shadow: 4px 4px 0 #4a2e12;
-}
-body[data-learning-view="map"].testing #question.is-countdown .countdown-caption {
-  color: #5c4324;
-}
-@keyframes countdownPop {
-  0% { transform: scale(1.38); opacity: 0.25; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-/* ===== V15: '여러 일차 통과 처리' 버튼을 1단계 카드 밖 상단 빈 공간으로 이동 ===== */
-#home > .bulk-pass-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin: 0 0 12px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-#home > .bulk-pass-toolbar button {
-  background: var(--paper, #ffffff);
-}
-body:not([data-view="days"]) #home > .bulk-pass-toolbar,
-body[data-learning-view="map"] #home > .bulk-pass-toolbar {
-  display: none;
-}
-
-/* ===== V16: 모험 맵 레트로 8비트 손가락 카운트다운 ===== */
-#question.is-countdown.is-countdown-retro {
-  gap: 8px;
-  min-height: clamp(190px, 36vh, 290px);
-}
-#question.is-countdown.is-countdown-retro .countdown-sprite {
-  display: block;
-  height: clamp(135px, 28vh, 220px);
-  width: auto;
-  max-width: min(260px, 72vw);
-  object-fit: contain;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  filter: none;
-  animation: countdownRetroBounce 0.36s cubic-bezier(0.22, 1.3, 0.36, 1) both;
-}
-#question.is-countdown.is-countdown-retro .countdown-sprite.is-start {
-  height: clamp(145px, 30vh, 235px);
-  animation: countdownRetroStart 0.42s cubic-bezier(0.22, 1.4, 0.36, 1) both;
-}
-@keyframes countdownRetroBounce {
-  0% { transform: scale(0.55) translateY(16px); opacity: 0.2; }
-  65% { transform: scale(1.08) translateY(-6px); opacity: 1; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-@keyframes countdownRetroStart {
-  0% { transform: scale(0.5) rotate(-6deg); opacity: 0.2; }
-  60% { transform: scale(1.14) rotate(3deg); opacity: 1; }
-  100% { transform: scale(1.02) rotate(0deg); opacity: 1; }
 }

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 SCHEMA = 1
 STATE_FILE = 'web-deployment.json'
-RUNTIME_DIRS = {'maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds', 'signs'}
+RUNTIME_DIRS = {'maps', 'checkpoints', 'characters', 'rewards', 'ui', 'sounds', 'signs', 'countdown'}
 ASSET_TYPES = {'.png', '.webp', '.wav', '.mp3', '.ogg'}
 ASSET_JSON = {'checkpoint_coordinates.json', 'outfits.json', 'sprite_manifest.json',
               'idle_manifest.json', 'uniform_frame_coordinates.json'}

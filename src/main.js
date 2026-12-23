@@ -1,8 +1,6 @@
 import './styles.css';
-import { enhanceSelect } from './select-popover.js';
-import { createBubbleStage } from './bubble-canvas.js';
 import outfitCatalog from '../assets/characters/outfits.json';
-import { apiFetch, journalScope, cloudMode } from './session.js';
+import { apiFetch, authorizeRequest, journalScope, cloudMode } from './session.js';
 
 function syncAppHeight(){
  const root=document.documentElement;
@@ -44,15 +42,13 @@ function confirmAction(message,{title='확인',confirmLabel='확인'}={}){
 }
 function validData(v){return v&&typeof v==='object'&&v.students&&typeof v.students==='object'&&!Array.isArray(v.students)&&Object.keys(v.students).length>0&&Object.hasOwn(v.students,v.active)&&Object.values(v.students).every(s=>s&&Array.isArray(s.passed)&&s.passed.every(d=>Number.isInteger(d)&&d>=1&&d<=23)&&new Set(s.passed).size===s.passed.length&&validCounts(s.wrong)&&(!s.finalWrong||validCounts(s.finalWrong))&&typeof s.crown==='boolean'&&(s.character===undefined||s.character==='boy'||s.character==='girl')&&(s.outfitId===undefined||outfitCatalog.some(outfit=>outfit.id===s.outfitId))&&validPractice(s.practice))}
 function validPractice(p){if(p===undefined)return true;const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),n=v=>Number.isSafeInteger(v)&&v>=0;return obj(p)&&obj(p.days)&&obj(p.items)&&Object.entries(p.days).every(([k,v])=>/^(9|1[0-9]|2[0-5])$/.test(k)&&obj(v)&&n(v.attempts)&&n(v.best)&&v.best<=100)&&Object.entries(p.items).every(([k,v])=>/^[2-9],[1-9]$/.test(k)&&obj(v)&&n(v.wrong)&&n(v.streak)&&n(v.correct))}function validCounts(v){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([k,n])=>/^[2-9],[1-9]$/.test(k)&&Number.isSafeInteger(n)&&n>0)}
-const recordSnapshotKey='gugudan-v37-snapshot:'+journalScope();
-function readSnapshot(){try{const raw=localStorage.getItem(recordSnapshotKey);if(!raw)return null;const parsed=JSON.parse(raw);return parsed&&validData(parsed.data)?parsed:null}catch{return null}}
-function writeSnapshot(v,rev){try{localStorage.setItem(recordSnapshotKey,JSON.stringify({revision:rev||'',data:v}))}catch{}}
 const pendingPrefix='gugudan-v27-pending:'+journalScope(), copy=v=>JSON.parse(JSON.stringify(v));
 let queue=[],lastQueued='',localOK=true,pendingPassResult=null,lastSaveTime='';
+function disk(method,body){const x=new XMLHttpRequest();x.open(method,method==='POST'?'/api/changes':'/api/data',false);if(body)x.setRequestHeader('Content-Type','application/json');authorizeRequest(x);x.send(body||null);if(x.status!==200){const e=Error('저장 서버 오류 '+x.status);e.status=x.status;throw e;}return JSON.parse(x.responseText)}
 let saveNoticeTimer;
 function status(message,error=false,showSaveNotice=false){
  const headerStatus=$('diskStatus');
- let label=message.startsWith('저장 중')?'저장 중':message.startsWith('재시도 중')?'재시도 중':message.startsWith('✓')?'서버 저장 완료':'연결 완료';
+ let label=message.startsWith('✓')?'저장 완료':'연결 완료';
  if(error){
   if(message.startsWith('연결 끊김'))label='연결 끊김';
   else if(message.startsWith('저장 대기'))label='저장 대기';
@@ -62,7 +58,7 @@ function status(message,error=false,showSaveNotice=false){
  }
  headerStatus.textContent=error?label:message.startsWith('✓')?'✓ '+label:'● '+label;
  headerStatus.dataset.shortLabel=label;headerStatus.title=message;headerStatus.setAttribute('aria-label',message);
- headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':message.startsWith('저장 중')||message.startsWith('재시도 중')?'saving':'connected';
+ headerStatus.dataset.error=String(error);headerStatus.dataset.state=error?'error':'connected';
  if(error||showSaveNotice){
   clearTimeout(saveNoticeTimer);delete headerStatus.dataset.recentSave;
   if(!error){headerStatus.dataset.recentSave='true';saveNoticeTimer=setTimeout(()=>delete headerStatus.dataset.recentSave,2500)}
@@ -85,53 +81,45 @@ function applyRemote(v){
   const previous=data?.students[name];
   if(previous&&JSON.stringify(previous)===JSON.stringify(record))v.students[name]=previous;
  }
- data=v;lastSaved=lastQueued=JSON.stringify(data);writeSnapshot(data,revision);
+ data=v;lastSaved=lastQueued=JSON.stringify(data);
 }
-let flushingQueue=null;
-function enqueueLocalChanges(){
- const body=JSON.stringify(data);
- if(body===lastQueued)return;
- const entry={id:newID(),time:Date.now(),base:JSON.parse(lastQueued),data:JSON.parse(body)};
- journal(entry);queue.push(entry);lastQueued=body;
+let flushingQueue=false;
+function flushQueue(){
+ if(flushingQueue)return diskReady;
+ if(!queue.length){diskReady=true;conflict=false;status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료');return true}
+ flushingQueue=true;
+ (async()=>{
+  let latest=null;
+  try{
+   while(queue.length){
+    const entry=queue[0];
+    const response=await apiFetch('/api/changes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry),cache:'no-store'});
+    if(!response.ok){const e=Error('저장 서버 오류 '+response.status);e.status=response.status;throw e}
+    const remote=await response.json();
+    if(!validData(remote.data)||!remote.ok)throw Error('저장 확인 오류');
+    revision=remote.revision;latest=remote.data;queue.shift();forget(entry);lastSaveTime=new Date().toLocaleTimeString('ko-KR');
+   }
+   if(latest){const before=JSON.stringify(data);applyRemote(latest);if(!run&&before!==JSON.stringify(data))setTimeout(()=>{if(!run&&diskReady)render()},0)}
+   diskReady=true;conflict=false;status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료',false,Boolean(latest));
+   if(pendingPassResult){if(pendingPassResult.element.isConnected)pendingPassResult.element.textContent=pendingPassResult.connectedText;pendingPassResult=null}
+  }catch(e){
+   diskReady=false;conflict=e.status===409;
+   status(conflict?'기록 충돌 — 미저장 기록을 백업하고 관리자에게 확인하세요.':e.status===401&&!cloudMode?'저장 대기 · 맥에서 QR코드를 다시 스캔하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);
+  }finally{flushingQueue=false}
+ })();
+ return diskReady;
 }
-async function requestRecord(path,options={}){
+async function fetchRemoteRecord(){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),5000);
  try{
-  const response=await apiFetch(path,{...options,cache:'no-store',signal:controller.signal});
-  if(!response.ok){const error=Error('저장 서버 오류 '+response.status);error.status=response.status;throw error}
+  const response=await apiFetch('/api/data',{cache:'no-store',signal:controller.signal});
+  if(!response.ok){const error=Error('서버 연결 오류');error.status=response.status;throw error}
   const remote=await response.json();
   if(!validData(remote.data))throw Error('저장파일 형식 오류');
   return remote;
  }finally{clearTimeout(timeout)}
 }
-function flushQueue(){
- if(flushingQueue)return flushingQueue;
- if(!queue.length)return Promise.resolve(diskReady);
- flushingQueue=(async()=>{
-  let latest=null;
-  status(`저장 중 · ${queue.length}건 서버 확인 대기`);
-  try{
-   while(queue.length){
-    const entry=queue[0];
-    const remote=await requestRecord('/api/changes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
-    if(!remote.ok)throw Error('저장 확인 오류');
-    revision=remote.revision;latest=remote.data;queue.shift();forget(entry);lastSaveTime=new Date().toLocaleTimeString('ko-KR');
-    enqueueLocalChanges();
-   }
-   if(latest){const before=JSON.stringify(data);applyRemote(latest);if(!run&&before!==JSON.stringify(data))setTimeout(()=>{if(!run&&diskReady)render()},0)}
-   diskReady=true;conflict=false;status('✓ 파일 저장 완료 · '+lastSaveTime,false,true);
-   if(pendingPassResult){if(pendingPassResult.element.isConnected)pendingPassResult.element.textContent=pendingPassResult.connectedText;pendingPassResult=null}
-   return true;
-  }catch(e){
-   diskReady=false;conflict=e.status===409;
-   status(conflict?'기록 충돌 — 미저장 기록을 백업하고 관리자에게 확인하세요.':e.status===401&&!cloudMode?'저장 대기 · 맥에서 QR코드를 다시 스캔하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);
-   return false;
-  }finally{flushingQueue=null}
- })();
- return flushingQueue;
-}
-function fetchRemoteRecord(){return requestRecord('/api/data')}
 function connectionError(error){
  return error.status===401&&!cloudMode?'기기 등록 필요 · 맥에서 새 QR코드를 스캔하세요.':'연결 끊김 — 맥 서버와 Wi-Fi를 확인하세요.';
 }
@@ -149,46 +137,14 @@ async function initializeRecords(){
   while(true){
    $('startupStatus').textContent='맥 서버 연결 중…';$('startupRetry').hidden=true;
    try{
-    const snap=readSnapshot();
-    const pendingOnBoot=readJournal();
-    const remotePromise=fetchRemoteRecord();
-    let remote;
-    if(snap&&!pendingOnBoot.length){
-     const fast=await Promise.race([
-      remotePromise.then(value=>({ok:true,value}),error=>({ok:false,error})),
-      new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),700))
-     ]);
-     if(fast.timeout){
-      data=snap.data;revision=snap.revision||'';lastSaved=lastQueued=JSON.stringify(data);diskReady=false;queue=[];
-      status('서버 동기화 중…');
-      remotePromise.then(r=>{
-       if(run||queue.length||JSON.stringify(data)!==lastQueued)return;
-       const base=JSON.stringify(data);
-       revision=r.revision;diskReady=true;conflict=false;
-       writeSnapshot(r.data,r.revision);
-       if(r.revision!==snap.revision){applyRemote(r.data);if(base!==JSON.stringify(data))render()}
-       status('● 파일 저장 연결 완료');
-      }).catch(err=>{
-       if(!diskReady)status(connectionError(err),true);
-      });
-      return;
-     }
-     if(!fast.ok)throw fast.error;
-     remote=fast.value;
-    }else{
-     remote=await remotePromise;
-    }
-    data=remote.data;revision=remote.revision;
-    writeSnapshot(data,revision);
-    lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=pendingOnBoot;
+    const remote=await fetchRemoteRecord();data=remote.data;revision=remote.revision;
+    lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();
     if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}
     else status('● 파일 저장 연결 완료');
     return;
    }catch(error){
     queue=readJournal();
     if(queue.length){data=copy(queue[queue.length-1].data);lastSaved=JSON.stringify(queue[0].base);lastQueued=JSON.stringify(data);status('저장 대기 · 서버 연결 후 재시도',true);return}
-    const snap=readSnapshot();
-    if(snap){data=snap.data;revision=snap.revision||'';lastSaved=lastQueued=JSON.stringify(data);diskReady=false;status('캐시 표시 중 · 서버 연결 확인 필요',true);void refreshRemote();return}
     if(cloudMode)throw error;
     $('startupStatus').textContent=connectionError(error);
     await waitForStartupRetry();
@@ -197,37 +153,44 @@ async function initializeRecords(){
  }finally{startup.hidden=true;document.body.classList.remove('connection-starting')}
 }
 await initializeRecords();
-const save=()=>{enqueueLocalChanges();if(queue.length){void flushQueue();return false}return diskReady};
-let refreshingRemote=false;
-async function refreshRemote(){
- if(run||refreshingRemote||flushingQueue||queue.length||JSON.stringify(data)!==lastQueued)return false;
+const save=()=>{const body=JSON.stringify(data);if(body!==lastQueued){const entry={id:newID(),time:Date.now(),base:JSON.parse(lastQueued),data:JSON.parse(body)};journal(entry);queue.push(entry);lastQueued=body}if(queue.length)return flushQueue();return diskReady};
+let refreshingRemote=false;function refreshRemote(){if(run||refreshingRemote||flushingQueue||queue.length||JSON.stringify(data)!==lastQueued)return;refreshingRemote=true;fetchRemoteRecord().then(r=>{if(run||queue.length||JSON.stringify(data)!==lastQueued)return;const before=JSON.stringify(data);revision=r.revision;applyRemote(r.data);diskReady=true;conflict=false;if(before!==JSON.stringify(data))render();status(lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료')}).catch(e=>{diskReady=false;status(connectionError(e),true)}).finally(()=>{refreshingRemote=false})}
+let pollingRemote=false;
+async function pollRemote(){
+ if(pollingRemote||run||document.hidden||confirmationDialog.open)return;
+ if(queue.length||JSON.stringify(data)!==lastQueued){
+  if(diskReady){save();return}
+  pollingRemote=true;
+  try{
+   await fetchRemoteRecord();
+   if(!run&&!document.hidden&&!confirmationDialog.open)save();
+  }catch(error){
+   if(!run)status(error.status===401&&!cloudMode?'저장 대기 · 맥에서 QR코드를 다시 스캔하세요.':localOK?'저장 대기 · 기기에 보관됨, 연결 후 재시도':'저장 실패 · 이 창을 닫지 마세요.',true);
+  }finally{pollingRemote=false}
+  return;
+ }
  const base=lastQueued,baseRevision=revision;
- const stillCurrent=()=>!run&&!flushingQueue&&!queue.length&&lastQueued===base&&revision===baseRevision&&JSON.stringify(data)===base;
- refreshingRemote=true;
+ pollingRemote=true;
+ const stillCurrent=()=>!run&&!confirmationDialog.open&&!queue.length&&lastQueued===base&&revision===baseRevision&&JSON.stringify(data)===base;
  try{
   const remote=await fetchRemoteRecord();
-  if(!stillCurrent()||confirmationDialog.open)return false;
+  if(!stillCurrent())return;
   revision=remote.revision;diskReady=true;conflict=false;
-  if(remote.revision!==baseRevision){applyRemote(remote.data);if(base!==JSON.stringify(data))render()}
+  if(remote.revision!==baseRevision){
+   applyRemote(remote.data);
+   if(base!==JSON.stringify(data))render();
+  }
   const message=lastSaveTime?'✓ 파일 저장 완료 · '+lastSaveTime:'● 파일 저장 연결 완료';
   if($('settingsSaveStatus').textContent!==message)status(message);
-  return true;
  }catch(error){
   if(stillCurrent()){diskReady=false;status(connectionError(error),true)}
-  return false;
- }finally{refreshingRemote=false}
-}
-async function pollRemote(){
- if(run||document.hidden||confirmationDialog.open)return;
- if(queue.length||JSON.stringify(data)!==lastQueued){enqueueLocalChanges();await flushQueue();return}
- await refreshRemote();
+ }finally{pollingRemote=false}
 }
 setInterval(pollRemote,4500);
-$('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';status('재시도 중 · 서버 연결 확인');try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
-$('manualSave').onclick=async()=>{enqueueLocalChanges();const confirmed=queue.length?await flushQueue():await refreshRemote();if(confirmed&&!queue.length&&JSON.stringify(data)===lastQueued)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
+$('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
+$('manualSave').onclick=()=>{if(queue.length||JSON.stringify(data)!==lastQueued)save();else refreshRemote();if(diskReady)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
 let pairingUrl='',pairingTimer,devicePoll,connectionInfo=null,pairAddressUsed='',pairGeneration=0;
 const pairAddressMode=$('pairAddressMode');
-pairAddressMode.value='ip';
 const pairRequest=(path,body={})=>apiFetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function clearPairQR(){
  pairGeneration++;clearTimeout(pairingTimer);
@@ -236,7 +199,7 @@ function clearPairQR(){
 }
 function selectedPairAddress(){
  if(!connectionInfo)return '';
- return (pairAddressMode.value==='hostname'?connectionInfo.hostnameUrl:connectionInfo.ipUrl)||connectionInfo.ipUrl||connectionInfo.hostnameUrl||connectionInfo.url;
+ return pairAddressMode.value==='ip'?(connectionInfo.ipUrl||connectionInfo.url):(connectionInfo.hostnameUrl||connectionInfo.url);
 }
 function showPairAddress(url=selectedPairAddress()){
  $('lanAddress').textContent=url;$('lanAddress').href=url;
@@ -245,7 +208,7 @@ function applyConnectionInfo(info){
  connectionInfo=info;
  $('pairAddressLabel').hidden=!info.canPair||!info.hostnameUrl;
  if(info.canPair){
-  pairAddressMode.value=info.hostnameUrl?(info.ipUrl?readPreference('gugudan-pair-address',['hostname','ip'],'ip'):'hostname'):'ip';
+  pairAddressMode.value=info.hostnameUrl?readPreference('gugudan-pair-address',['hostname','ip'],'hostname'):'ip';
   showPairAddress();
  }else showPairAddress(cloudMode?info.url:location.origin+'/');
  $('deviceCount').textContent=`등록된 기기 ${info.registeredDevices}대`;
@@ -260,11 +223,11 @@ async function refreshDeviceCount(regenerate=true){
  if(regenerate&&pairingUrl&&pairAddressUsed!==selectedPairAddress()&&!$('refreshPair').disabled)void issuePairQR();
  return info;
 }
-async function issuePairQR(skipRefresh=false){
+async function issuePairQR(){
  clearPairQR();const generation=pairGeneration;
  $('refreshPair').disabled=true;pairAddressMode.disabled=true;$('pairStatus').textContent='QR코드 발급 중…';
  try{
-  if(!skipRefresh)await refreshDeviceCount(false);
+  await refreshDeviceCount(false);
   if(generation!==pairGeneration||!$('connectPanel').open)return;
   const response=await pairRequest('/api/pairing',{address:pairAddressMode.value});
   if(!response.ok)throw Error();
@@ -285,11 +248,11 @@ async function openDeviceConnection(){
   $('passwordForm').hidden=!info.canChangePassword;$('legacyConnect').hidden=!info.canChangePassword;
   $('pairControls').hidden=!info.canPair;
   $('installHelp').hidden=cloudMode||info.canPair||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  $('connectHelp').textContent=info.canPair?'같은 Wi-Fi에서 내부 IP 주소로 연결하세요. 필요한 경우 맥 이름으로 연결할 수 있습니다.':'새 기기 등록은 맥의 기기 연결 메뉴에서 할 수 있습니다.';
+  $('connectHelp').textContent=info.canPair?'같은 Wi-Fi에서 맥 이름으로 연결하세요. 연결되지 않으면 내부 IP 주소를 사용하세요.':'새 기기 등록은 맥의 기기 연결 메뉴에서 할 수 있습니다.';
   if(info.canPair){
    if(!info.hostnameUrl)$('connectHelp').textContent='컴퓨터와 아이폰을 같은 Wi-Fi에 연결하세요.';
    $('lanQR').hidden=true;
-   await issuePairQR(true);
+   await issuePairQR();
    if($('connectPanel').open)devicePoll=setInterval(()=>refreshDeviceCount().catch(()=>{}),3000);
   }else if(cloudMode){
    const qr=await apiFetch('/connect.svg');
@@ -297,8 +260,8 @@ async function openDeviceConnection(){
   }
  }catch{$('connectHelp').textContent='기기 연결 정보를 불러오지 못했습니다.'}
 }
-$('refreshPair').onclick=()=>issuePairQR(false);
-pairAddressMode.onchange=()=>{writePreference('gugudan-pair-address',pairAddressMode.value);showPairAddress();void issuePairQR(true)};
+$('refreshPair').onclick=issuePairQR;
+pairAddressMode.onchange=()=>{writePreference('gugudan-pair-address',pairAddressMode.value);showPairAddress();void issuePairQR()};
 $('revokeDevices').onclick=async()=>{
  if(!await confirmAction('등록된 모든 기기의 자동 로그인을 해제할까요?'))return;
  try{
@@ -322,10 +285,7 @@ const randomLimitPreference='gugudan-v29-display-randomLimit';
 const practiceLimitPreference='gugudan-v29-display-practiceLimit';
 const activeStudentPreference='gugudan-v29-display-activeStudent';
 try{const savedStudent=localStorage.getItem(activeStudentPreference);if(savedStudent&&Object.hasOwn(data.students,savedStudent))data.active=savedStudent}catch{}
-$('mode').value=readPreference(modePreference,['oral','bubble'],'oral');
-writePreference(modePreference,$('mode').value);
-const mapModeGroup=document.createElement('div');mapModeGroup.className='settings-group map-exam-settings';mapModeGroup.innerHTML='<h3 id="mapExamTitle">검사 방식</h3><select id="mapExamMode" aria-labelledby="mapExamTitle"><option value="oral">말하기 · 교사 채점</option><option value="bubble">학생 자기주도 · 둥둥 선택지</option></select>';$('settingsPanel').querySelector('.settings-body').prepend(mapModeGroup);const mapMode=mapModeGroup.querySelector('select');mapMode.value=$('mode').value;mapMode.addEventListener('change',()=>{$('mode').value=mapMode.value;$('mode').dispatchEvent(new Event('change',{bubbles:true}))});function syncMapExamMode(){mapMode.value=$('mode').value;mapMode.disabled=$('mode').disabled;mapMode.dispatchEvent(new Event('input',{bubbles:true}))}$('mode').addEventListener('change',syncMapExamMode);$('settingsPanel').addEventListener('toggle',syncMapExamMode);new MutationObserver(syncMapExamMode).observe($('mode'),{attributes:true,attributeFilter:['disabled']});enhanceSelect(mapMode);
-enhanceSelect($('student'));enhanceSelect($('mode'));enhanceSelect($('randomLimit'));enhanceSelect($('practiceLimit'));
+$('mode').value=readPreference(modePreference,['oral','type','bubble'],'oral');
 const saveModePreference=()=>{writePreference(modePreference,$('mode').value);updateLearningControls()};
 $('mode').addEventListener('change',saveModePreference);
 $('mode').addEventListener('input',saveModePreference);
@@ -375,7 +335,7 @@ function showManualPassResult(name,day,dans,recorded,fromDashboard){
  manualPassDialog.dataset.game=String(fullAdventureView());
  const heading=$('manualPassTitle');heading.textContent=recorded?'통과 처리 및 저장 완료':'통과 처리됨 · 저장 대기';
  $('manualPassMessage').textContent=`${name} 학생 · ${day}일차 · ${dans}단`;
- if(!recorded)pendingPassResult={element:heading,connectedText:'통과 처리 및 저장 완료'};
+ if(!recorded&&!diskReady)pendingPassResult={element:heading,connectedText:'통과 처리 및 저장 완료'};
  manualPassDialog.addEventListener('close',()=>{
   if(fromDashboard||document.body.dataset.learningView==='map'){
    focusGameCheckpoint(day,fromDashboard);
@@ -402,48 +362,6 @@ async function manualPass(s,d,name=data.active,fromDashboard=false){
  showManualPassResult(name,d,dans,diskReady&&!queue.length,fromDashboard);
 }
 
-const bulkPassDialog=document.createElement('dialog');
-bulkPassDialog.id='bulkPassDialog';
-bulkPassDialog.setAttribute('aria-labelledby','bulkPassTitle');
-bulkPassDialog.innerHTML='<form method="dialog"><div class="confirmation-heading"><h2 id="bulkPassTitle">여러 일차 통과 처리</h2><button type="button" class="window-close" aria-label="닫기">×</button></div><p class="bulk-pass-student"></p><div class="bulk-pass-tools"><button type="button" data-select-all>미통과 전체 선택</button><button type="button" data-clear>선택 해제</button><span role="status" data-count></span></div><div class="bulk-pass-days"></div><div class="confirmation-actions"><button type="button" data-cancel>취소</button><button type="submit" class="primary" disabled>선택 항목 통과 처리</button></div></form>';
-document.body.append(bulkPassDialog);
-bulkPassDialog.querySelector('.window-close').onclick=bulkPassDialog.querySelector('[data-cancel]').onclick=()=>bulkPassDialog.close();
-function openBulkPass(){
- if(run||bulkPassDialog.open)return;
- const name=data.active,record=data.students[name];
- if(!record)return;
- bulkPassDialog.dataset.game='false';
- bulkPassDialog.querySelector('.bulk-pass-student').textContent=`${name} 학생 · 통과 처리할 일차를 선택하세요.`;
- const grid=bulkPassDialog.querySelector('.bulk-pass-days');grid.replaceChildren();
- const submit=bulkPassDialog.querySelector('[type=submit]');
- const update=()=>{const count=grid.querySelectorAll('input:checked').length;bulkPassDialog.querySelector('[data-count]').textContent=`${count}개 선택`;submit.disabled=!count};
- for(let day=1;day<=23;day++){
-  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
-  input.type='checkbox';input.value=String(day);input.disabled=record.passed.includes(day);
-  text.textContent=`${day}일차 · ${scope(day).join('·')}단${input.disabled?' · 통과 완료':''}`;
-  input.onchange=update;label.append(input,text);grid.append(label);
- }
- bulkPassDialog.querySelector('[data-select-all]').onclick=()=>{grid.querySelectorAll('input:not(:disabled)').forEach(input=>input.checked=true);update()};
- bulkPassDialog.querySelector('[data-clear]').onclick=()=>{grid.querySelectorAll('input').forEach(input=>input.checked=false);update()};
- bulkPassDialog.querySelector('form').onsubmit=async event=>{
-  event.preventDefault();
-  const selected=[...grid.querySelectorAll('input:checked:not(:disabled)')].map(input=>Number(input.value));
-  if(!selected.length)return;
-  bulkPassDialog.close();
-  if(run||data.active!==name||!data.students[name])return;
-  const description=selected.map(day=>`${day}일차 (${scope(day).join('·')}단)`).join(', ');
-  if(!await confirmAction(`${name} 학생의 다음 ${selected.length}개 일차를 검사 없이 통과 처리할까요?\n${description}`,{title:'여러 일차 통과 처리',confirmLabel:'선택 항목 통과 처리'}))return;
-  if(run||data.active!==name||!data.students[name])return;
-  const student=data.students[name],days=selected.filter(day=>!student.passed.includes(day));
-  if(!days.length)return;
-  student.passed.push(...days);student.passed.sort((a,b)=>a-b);
-  save();$('result').hidden=true;render();
-  showManualPassResult(name,days[days.length-1],scope(days[days.length-1]).join('·'),diskReady&&!queue.length,false);
-  $('manualPassMessage').textContent=`${name} 학생 · ${days.length}개 일차 통과 완료 · ${days.map(day=>day+'일차').join(', ')}`;
- };
- update();bulkPassDialog.showModal();
-}
-
 async function deleteDayPass(s,d,name=data.active){
  if(run||data.active!==name||!data.students[name]?.passed.includes(d))return;
  if(!await confirmAction(`${name} 학생의 ${d}일차 (${scope(d).join('·')}단) 통과 기록만 삭제할까요? 다른 일차와 오답 기록은 유지됩니다. 왕관 획득 상태는 해제됩니다.`,{title:"통과 기록 삭제",confirmLabel:"삭제"}))return;
@@ -453,7 +371,7 @@ async function deleteDayPass(s,d,name=data.active){
  s.passed=s.passed.filter(x=>x!==d);s.crown=false;refreshRecords();
 }
 // Final artwork can replace these URLs without changing progress or checkpoint behavior.
-const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map_planted_signs_3172x1984.png',portraitMap:'/assets/maps/school_map_portrait_planted_signs.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
+const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map.png',portraitMap:'/assets/maps/school_map_portrait_1080x1920.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
 function buildAdventureMap(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div');const h=document.createElement('h2');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';const intro=document.createElement('p');intro.textContent='체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet=adventureMapAssets.backgroundImage||adventureMapAssets.checkpointImage?'custom':'temporary';map.setAttribute('aria-label','23개 학습 체크포인트 경로');if(adventureMapAssets.backgroundImage)map.style.setProperty('--map-background-image',`url("${adventureMapAssets.backgroundImage}")`);if(adventureMapAssets.checkpointImage)map.style.setProperty('--checkpoint-image',`url("${adventureMapAssets.checkpointImage}")`);const coords=[];for(let row=0;row<6;row++){const count=row===5?3:4,xs=count===3?[25,50,75]:[12,37,63,88],ordered=row%2?xs.slice().reverse():xs;for(const x of ordered)coords.push([x,90-row*16])}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','map-route');svg.setAttribute('viewBox','0 0 1000 1400');svg.setAttribute('aria-hidden','true');const route=document.createElementNS('http://www.w3.org/2000/svg','path');route.setAttribute('d',coords.map(([x,y],i)=>`${i?'L':'M'} ${x*10} ${y*14}`).join(' '));svg.append(route);map.append(svg);const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});select(next);sec.append(head,map,detail);return sec}
 function characterSprite(kind){const asset=adventureMapAssets.characters[kind],scale=.28,visible=asset.visible,frame=document.createElement('span'),img=document.createElement('img');frame.className='map-character';frame.setAttribute('aria-hidden','true');img.src=asset.sheet;img.alt='';img.style.width=`calc(${(asset.image[0]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.height=`calc(${(asset.image[1]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.left=`calc(${(24-(visible.x+visible.width/2)*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.top=`calc(${(62-(visible.y+visible.height)*scale).toFixed(3)}px * var(--char-scale,2))`;frame.append(img);return frame}
 function buildAdventureMapV33(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div'),h=document.createElement('h2'),intro=document.createElement('p');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';intro.textContent='가로 맵의 체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const viewport=document.createElement('div');viewport.className='adventure-map-viewport';viewport.setAttribute('role','region');viewport.setAttribute('aria-label','학교 모험 맵');viewport.tabIndex=0;const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet='v33';map.style.setProperty('--map-background-image',`url("${adventureMapAssets.map}")`);const coords=[[9,88],[17,89],[25,89],[34,89],[43,89],[52,88],[60,86],[58,78],[52,73],[45,70],[38,69],[33,65],[39,61],[48,59],[58,60],[68,62],[75,56],[82,50],[84,42],[78,35],[74,27],[82,22],[90,18]];const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;function checkpointAsset(d){if(d===23)return adventureMapAssets.checkpoints.finalTrophy;if(s.passed.includes(d)&&(d===8||d===16))return adventureMapAssets.checkpoints.stageFlag;if(s.passed.includes(d))return adventureMapAssets.checkpoints.passed;if(d===next)return adventureMapAssets.checkpoints.active;return adventureMapAssets.checkpoints.unpassed}function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.style.setProperty('--checkpoint-image',`url("${checkpointAsset(d)}")`);point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});const [nextX,nextY]=coords[next-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',nextX+'%');party.style.setProperty('--map-y',nextY+'%');party.append(characterSprite('boy'),characterSprite('girl'));map.append(party);const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);viewport.append(map);select(next);sec.append(head,viewport,detail);return sec}
@@ -473,9 +391,38 @@ function revealMapCheckpoint(point,center=false){
  const top=center?y-viewport.clientHeight/2:Math.min(y-half-8,Math.max(viewport.scrollTop,y+half+8-viewport.clientHeight));
  viewport.scrollTo({left:Math.max(0,Math.min(left,map.clientWidth-viewport.clientWidth)),top:Math.max(0,Math.min(top,map.clientHeight-viewport.clientHeight)),behavior:'auto'});
 }
+function addMobileRoute(map){
+ // Reuse the illustrated start/goal signs from the landscape artwork,
+ // and render stage banners as crisp pixel HTML overlays with matching text.
+ const crops=[[357,674,141,40],[606,425,142,36],[874,134,146,40]];
+ const stageSignLabels=[['1단계','순서대로 외우기'],['2단계','랜덤 외우기'],['3단계','랜덤 외우기']];
+ function sign(className,label,position,crop){
+  const tag=document.createElement('div'),[x,y]=position,[left,top,width,height]=crop;
+  tag.className=className;tag.setAttribute('role','img');tag.setAttribute('aria-label',label);
+  tag.style.cssText=`left:${x}%;top:${y}%;--sign-aspect:${width}/${height};
+   background-image:url("${adventureMapAssets.map}");
+   background-size:${1280/width*100}% ${800/height*100}%;
+   background-position:${left/(1280-width)*100}% ${top/(800-height)*100}%`;
+  map.append(tag);
+  return tag
+ }
+ adventureStages.forEach(([,],i)=>{
+  const [px,py]=portraitStagePositions[i],[left,top,width,height]=crops[i];
+  const [stageTitle,stageDesc]=stageSignLabels[i];
+  const tag=document.createElement('div');
+  tag.className='stage-tag';
+  tag.dataset.stage=String(i+1);
+  tag.setAttribute('aria-label',`${stageTitle} ${stageDesc}`);
+  tag.style.cssText=`--stage-portrait-x:${px}%;--stage-portrait-y:${py}%;--stage-map-x:${((left+width/2)/1280*100).toFixed(2)}%;--stage-map-y:${((top+height/2)/800*100).toFixed(2)}%;--stage-map-w:${(width/1280*100).toFixed(2)}%;--stage-map-h:${(height/800*100).toFixed(2)}%`;
+  tag.innerHTML=`<strong>${stageTitle}</strong><small>${stageDesc}</small>`;
+  map.append(tag);
+ });
+ sign('route-sign start-sign','출발',[30,93],[78,738,70,60]);
+ sign('route-sign goal-sign','도착',[86,11.5],[1143,125,82,53]);
+}
 const stageColors=['#159138','#115bc5','#c85d00'];
 const adventureMapLayoutPath='/assets/maps/checkpoint_coordinates.json';
-let portraitMapRatio=1080/1920;
+let portraitMapRatio=1080/1920,portraitStagePositions=[[26,89.4],[20,37.5],[18,12.5]];
 function loadAdventureMapLayout(){
  try{
   const request=new XMLHttpRequest();request.open('GET',adventureMapLayoutPath,false);request.send();
@@ -488,11 +435,11 @@ function loadAdventureMapLayout(){
   if(!Array.isArray(layout.portrait)||layout.portrait.length!==23||!layout.portrait.every(validPair))throw Error('세로 맵 좌표 오류');
   if(Number.isFinite(layout.portraitMapWidth)&&layout.portraitMapWidth>0&&Number.isFinite(layout.portraitMapHeight)&&layout.portraitMapHeight>0)
    portraitMapRatio=layout.portraitMapWidth/layout.portraitMapHeight;
+  if(Array.isArray(layout.portraitStages)&&layout.portraitStages.length===3&&layout.portraitStages.every(validPair))portraitStagePositions=layout.portraitStages;
   return points.slice().sort((a,b)=>a.day-b.day).map((point,i)=>{
    const [x,y]=layout.portrait[i];
    const via=Array.isArray(layout.portraitLegs?.[i])?layout.portraitLegs[i].filter(validPair).map(([x,y])=>({x,y})):[];
-   const landscapeViaNext=(layout.landscapeLegs?.[point.day]||[]).filter(validPair).map(([x,y])=>({x,y}));
-   return {...point,portrait:{x,y},portraitViaNext:via,landscapeViaNext}
+   return {...point,portrait:{x,y},portraitViaNext:via}
   })
  }catch(error){console.error('모험 맵 좌표를 불러오지 못했습니다.',error);return []}
 }
@@ -504,16 +451,7 @@ function adventureCheckpointState(s,day){
  const stageIndex=adventureStages.findIndex(([from,to])=>day>=from&&day<=to);
  if(stageIndex>currentStage)return 'locked';
  const [from,to]=adventureStages[currentStage],active=Array.from({length:to-from+1},(_,i)=>from+i).find(value=>!s.passed.includes(value));
- return day===active?'active':'locked'
-}
-function adventureLockKind(s,day){
- const stageStart=adventureStages.find(([from,to])=>day>=from&&day<=to)?.[0]||1;
- return Array.from({length:stageStart-1},(_,i)=>i+1).some(previous=>!s.passed.includes(previous))?'stage':'sequence';
-}
-function adventureLockLabel(s,day){
- if(adventureLockKind(s,day)==='stage')return '이전 단계 전체 통과 필요';
- const previous=Array.from({length:day-1},(_,i)=>i+1).find(value=>!s.passed.includes(value));
- return `${previous||day-1}일차 통과 필요`;
+ return day===active?'active':'unpassed'
 }
 function adventureCheckpointAsset(day,status){
  if(status==='passed'&&day===23)return adventureMapAssets.checkpoints.finalTrophy;
@@ -537,24 +475,17 @@ function buildAdventureMapV34(s,includeParty=true){
   const status=adventureCheckpointState(s,day),statusLabel={passed:'통과 완료',active:'도전 가능',unpassed:'미통과',locked:'잠금'}[status];
   const text=document.createElement('div');text.className='map-detail-copy';
   const title=document.createElement('h3');title.textContent=`${day}일차 · ${scope(day).join('·')}단 ${day<=8?'순서대로 외우기':'랜덤 외우기'}`;
-  const stateText=document.createElement('p');stateText.textContent=status==='locked'?`${statusLabel} · ${adventureLockLabel(s,day)}`:`${statusLabel} · ${status==='passed'?'다시 검사하거나 기록을 삭제할 수 있습니다.':'체크포인트 검사를 시작할 수 있습니다.'}`;text.append(title,stateText);
+  const stateText=document.createElement('p');stateText.textContent=status==='locked'?`${statusLabel} · 이전 단계를 모두 통과하면 검사를 시작할 수 있습니다.`:`${statusLabel} · ${status==='passed'?'다시 검사하거나 기록을 삭제할 수 있습니다.':'체크포인트 검사를 시작할 수 있습니다.'}`;text.append(title,stateText);
   const actions=document.createElement('div');actions.className='map-detail-actions';
-  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.disabled=status==='locked';startButton.onclick=()=>start(day);actions.append(startButton);
+  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=status==='locked'?'이전 단계 완료 필요':day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.disabled=status==='locked';startButton.onclick=()=>start(day);actions.append(startButton);
   if(day>8&&status!=='locked'){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(day,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}
   const recordButton=document.createElement('button');recordButton.type='button';
   if(s.passed.includes(day)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,day)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,day)}
   actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})
  }
+ addMobileRoute(map);
  for(const pointData of adventureMapLayout){
-  const day=pointData.day,status=adventureCheckpointState(s,day),point=document.createElement('button');point.type='button';point.className=`map-point ${status}${status==='active'?' next':''}`;point.dataset.day=String(day);point.dataset.state=status;setMapPosition(point,pointData);const stage=adventureStages.findIndex(([,end])=>day<=end);point.dataset.stage=String(stage+1);point.style.setProperty('--tone',stageColors[stage]);point.style.setProperty('--light',['#8ee63c','#52caff','#ffcf39'][stage]);point.style.setProperty('--checkpoint-image',`url("${adventureCheckpointAsset(day,status)}")`);point.textContent=String(day);point.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 · ${{passed:'통과 완료',active:'도전 가능',unpassed:'미통과',locked:'잠금'}[status]}`);point.setAttribute('aria-disabled',String(status==='locked'));if(status==='locked')point.tabIndex=-1;if(status==='locked'){
-   const kind=adventureLockKind(s,day),label=adventureLockLabel(s,day);point.dataset.lockKind=kind;
-   point.title=label;point.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 · ${label}`);
-   if(kind==='sequence'){
-    point.style.setProperty('--checkpoint-image',`url("${adventureMapAssets.checkpoints.unpassed}")`);
-    const lock=document.createElement('span');lock.className='checkpoint-sequence-lock';lock.setAttribute('aria-hidden','true');point.append(lock);
-   }
-  }
-  point.onclick=(move=true)=>select(day,move);map.append(point)
+  const day=pointData.day,status=adventureCheckpointState(s,day),point=document.createElement('button');point.type='button';point.className=`map-point ${status}${status==='active'?' next':''}`;point.dataset.day=String(day);point.dataset.state=status;setMapPosition(point,pointData);const stage=adventureStages.findIndex(([,end])=>day<=end);point.dataset.stage=String(stage+1);point.style.setProperty('--tone',stageColors[stage]);point.style.setProperty('--light',['#8ee63c','#52caff','#ffcf39'][stage]);point.style.setProperty('--checkpoint-image',`url("${adventureCheckpointAsset(day,status)}")`);point.textContent=String(day);point.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 · ${{passed:'통과 완료',active:'도전 가능',unpassed:'미통과',locked:'잠금'}[status]}`);point.setAttribute('aria-disabled',String(status==='locked'));if(status==='locked')point.tabIndex=-1;point.onclick=(move=true)=>select(day,move);map.append(point)
  }
  const activeDay=adventureMapLayout.find(point=>adventureCheckpointState(s,point.day)==='active')?.day||23,activePoint=adventureMapLayout[activeDay-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',activePoint.x+'%');party.style.setProperty('--map-y',activePoint.y+'%');if(includeParty){party.append(characterSprite('boy'),characterSprite('girl'));map.append(party)}
  const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);
@@ -923,11 +854,8 @@ function buildAdventureMapV35(s){
    currentPosition={...to};currentDay=to.day;place(currentPosition);revealMapCheckpoint(points[currentDay-1]);return true;
   }
   const portrait=portraitMap.matches;
-  const forward=to.day>from.day;
-  const leg=forward?from:to;
-  const intermediate=portrait?leg.portraitViaNext:leg.landscapeViaNext;
-  const via=forward?intermediate:[...intermediate].reverse();
-  const route=portrait?[from.portrait,...via,to.portrait]:[from,...via,to];
+  const via=portrait?(to.day>from.day?from.portraitViaNext:[...to.portraitViaNext].reverse()):[];
+  const route=portrait?[from.portrait,...via,to.portrait]:[from,to];
   const startPoint=route[0],width=map.clientWidth,height=map.clientHeight;
   const locations=route.map(point=>({
    x:(point.x-startPoint.x)*width/100,y:(point.y-startPoint.y)*height/100
@@ -1095,20 +1023,18 @@ function playGameSounds(names,{after=false,interrupt=false}={}){
  soundBusyUntil=at;soundPriority=priority;
 }
 function playGameSound(name,options){playGameSounds([name],options)}
+prepareGameAudio();
 new MutationObserver(()=>{if(!gameSoundActive())stopGameSounds()}).observe(document.body,{attributes:true,attributeFilter:['data-learning-view']});
 document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
 const soundSetting=document.createElement('div');soundSetting.className='row';soundSetting.innerHTML='<label>효과음<select id="soundEnabled"><option value="on">켜기</option><option value="off">끄기</option></select></label><label>효과음 음량<input id="soundVolume" type="range" min="0" max="100" step="5"></label>';$('displayTools').append(soundSetting);$('soundEnabled').value=soundPrefs.enabled?'on':'off';$('soundVolume').value=String(Math.round(soundPrefs.volume*100));
-const paintSoundVolume=()=>{const input=$('soundVolume');input.style.setProperty('--volume-fill',input.value+'%');input.setAttribute('aria-valuetext',input.value+'%')};
-paintSoundVolume();
 $('soundEnabled').onchange=()=>{
  soundPrefs.enabled=$('soundEnabled').value==='on';writePreference('gugudan-v36-sound',$('soundEnabled').value);
  if(!soundPrefs.enabled){stopGameSounds();return}
  unlockGameAudio();playGameSound('select');
 };
 const updateSoundVolume=()=>{
- paintSoundVolume();
  soundPrefs.volume=Number($('soundVolume').value)/100;writePreference('gugudan-v36-volume',String(soundPrefs.volume));
  if(gameGain)gameGain.gain.value=soundPrefs.volume;
  if(!soundPrefs.volume)stopGameSounds();
@@ -1192,7 +1118,7 @@ const learningStageSpecs=[
 const compactExamDisplay=matchMedia('(max-width:600px)');
 const examModeLabels=[...$('mode').options].map(option=>[option,option.textContent]);
 function updateExamModeLabels(){
- const compactLabels={oral:'교사 채점',bubble:'자기주도'};
+ const compactLabels={oral:'교사 채점',type:'직접 입력',bubble:'자기주도'};
  for(const [option,fullLabel] of examModeLabels)option.label=compactExamDisplay.matches?compactLabels[option.value]:fullLabel;
 }
 compactExamDisplay.addEventListener('change',updateExamModeLabels);
@@ -1236,9 +1162,6 @@ function buildLearningStages(s){
  const activeStage=learningStageSpecs.find(stage=>next>=stage.from&&next<=stage.to)?.from||17;
  let expanded=learningStageState.get(data.active);
  if(!expanded||expanded.active!==activeStage){expanded={active:activeStage,open:new Set([activeStage])};learningStageState.set(data.active,expanded)}
- const bulkTools=document.createElement('div');bulkTools.className='bulk-pass-toolbar';
- const bulkButton=document.createElement('button');bulkButton.type='button';bulkButton.textContent='여러 일차 통과 처리';
- bulkButton.disabled=s.passed.length===23;bulkButton.onclick=openBulkPass;bulkTools.append(bulkButton);$('home').append(bulkTools);
  for(const {from,to,title,tag} of learningStageSpecs){
   const section=document.createElement('section');section.className='stage-panel';
   const stage=document.createElement('details');stage.className='learning-stage';stage.open=expanded.open.has(from);
@@ -1253,10 +1176,7 @@ function buildLearningStages(s){
    const passed=s.passed.includes(day),tile=document.createElement('article');tile.className='day-tile';tile.dataset.day=String(day);tile.dataset.passed=String(passed);tile.dataset.next=String(day===next);
    const card=document.createElement('button');card.type='button';card.className='day-card-main';card.setAttribute('aria-expanded','false');card.setAttribute('aria-label',`${day}일차 ${scope(day).join('·')}단 ${passed?'통과':'미통과'}`);
    const label=document.createElement('span');label.textContent=`${day}일차`;
-   const dan=document.createElement('strong');dan.className='day-dan';
-   const danParts=scope(day);
-   danParts.forEach((n,idx)=>{if(idx>0){dan.append('·');dan.append(document.createElement('wbr'))}dan.append(String(n))});
-   dan.append('단');
+   const dan=document.createElement('strong');dan.className='day-dan';dan.textContent=scope(day).join('·')+'단';
    const status=document.createElement('span');status.className='day-status';status.textContent=passed?'✓ 통과':'○ 미통과';
    card.append(label,dan,status);card.onclick=()=>prepare(day);tile.append(card);
    const menu=document.createElement('details');menu.className='teacher-popover day-menu';menu.innerHTML=`<summary aria-label="${day}일차 기록 및 검사 메뉴">···</summary><div class="teacher-popover-items"></div>`;
@@ -1281,45 +1201,19 @@ function render(){
  $('summary').textContent=`${s.passed.length} / 23일 완료 · ${percent}%${s.crown?' · 곱셈구구의 왕':''}`;
  $('learningWrong').textContent=`오답 ${Object.keys(s.wrong).length}개`;$('overall').style.width=percent+'%';
  $('home').replaceChildren();buildLearningStages(s);
- $('home').append(buildFullscreenAdventureMap(s),buildMatrix(s),buildWorksheet(s),buildPractice(s));save();
+ $('home').append(buildFullscreenAdventureMap(s),buildWorksheet(s),buildPractice(s));save();
 }
 
 function finalIcon(n){if(n>=3)return '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" fill="currentColor"/></svg>';return checkIcon(n)}
 function buildWorksheet(s){const sec=document.createElement('section');sec.id='worksheet';const items=pairs(order).filter(([a,b])=>(s.wrong[[a,b].join(',')]||0)>0);const pages=[];for(let i=0;i<items.length;i+=30)pages.push(items.slice(i,i+30));if(!pages.length)pages.push([]);const actions=document.createElement('div');actions.className='sheet-actions';for(const [label,fn,disabled,primary] of [['문제지 인쇄',()=>{document.body.classList.add('print-sheet');try{window.print()}finally{document.body.classList.remove('print-sheet')}},!items.length,false],['최종 랜덤 검사',()=>prepare(24),s.passed.length<23,true],['오답 자기주도 연습',()=>start(24,'bubble'),!practiceKeys(s).length,false]]){const btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;btn.disabled=disabled;if(primary)btn.className='primary';actions.append(btn)}const reset=document.createElement('button');reset.className='danger-action no-print';reset.textContent='최종 검사 기록 초기화';reset.disabled=!s.crown&&!Object.keys(s.finalWrong||{}).length;reset.onclick=async()=>{if(await confirmAction('최종 검사 오답과 왕관 기록만 초기화할까요? 기존 진도와 오답 문제는 유지됩니다.')&&!run&&state()===s){s.finalWrong={};s.crown=false;refreshRecords()}};actions.append(reset);sec.append(actions);const hint=document.createElement('p');hint.className='no-print muted';hint.textContent=`누적 오답 ${items.length}문제 · 최종 검사 오답은 아래 체크박스에 별도로 기록됩니다. ${s.passed.length<23?'23일차까지 통과하면 최종 검사를 시작할 수 있습니다.':''}`;sec.append(hint);for(const [idx,page] of pages.entries()){const paper=document.createElement('div');paper.className='sheet-page';const h=document.createElement('h2');h.className='sheet-title';h.textContent='내가 잘 틀리는 곱셈구구';const name=document.createElement('p');name.className='sheet-name';name.textContent='이름  '+data.active;const desc=document.createElement('p');desc.className='muted';desc.textContent='한 번이라도 틀린 문제를 모았습니다. 모두 맞힐 때까지 랜덤으로 검사합니다.';paper.append(h,name,desc);const grid=document.createElement('div');grid.className='sheet-grid';for(const [a,b] of page){const n=s.finalWrong?.[[a,b].join(',')]||0;const cell=document.createElement('div');cell.className='sheet-item';cell.innerHTML=`${finalIcon(n)}<span class="number-box">${a}</span> × <span class="number-box">${b}</span> = <span class="answer-box"></span>${n>=4?`<small class="sheet-count">${n}회</small>`:''}`;cell.title=`최종 검사 오답 ${n}회`;if(n){const del=document.createElement('button');del.className='danger-action no-print';del.textContent='초기화';del.title='최종 검사 오답만 초기화';del.onclick=async()=>{if(await confirmAction(`${a} × ${b}의 최종 검사 오답만 초기화할까요? 기존 오답 문제는 유지됩니다.`))clearWrong(s,[[a,b].join(',')],true)};cell.append(del)}grid.append(cell)}paper.append(grid);if(!page.length){const empty=document.createElement('p');empty.textContent='아직 기록된 오답이 없습니다.';paper.append(empty)}const legend=document.createElement('div');legend.className='sheet-legend';legend.innerHTML=`${[0,1,2,3].map(n=>`<span>${finalIcon(n)} ${n===0?'오답 없음':n===3?'3회 이상':n+'회'}</span>`).join('')} · ${idx+1}/${pages.length}쪽`;paper.append(legend);sec.append(paper)}return sec}
 function checkIcon(n){const paths=['M2 16 L16 2','M2 2 L16 16','M2 9 H16','M9 2 V16'];return `<svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="14" height="14"/>${paths.slice(0,Math.min(n,4)).map(d=>`<path d="${d}"/>`).join('')}</svg>`}
-function buildMatrix(s){const sec=document.createElement('section');sec.className='wrong-panel';const entries=Object.entries(s.wrong).filter(([,n])=>n>0);const total=entries.reduce((a,[,n])=>a+n,0);sec.innerHTML=`<div class="matrix-head"><h2>곱셈구구 오답 체크리스트</h2><div class="matrix-head-actions"><button type="button" id="wrongPractice" class="primary" ${entries.length?'':'disabled'}>오답만 복습</button></div></div><p class="muted">검사에서 틀릴 때마다 해당 문제에 자동으로 표시됩니다. 학생별 누적 기록입니다.</p><div class="stats"><span>오답 문제 <b>${entries.length}/72</b></span><span>누적 오답 <b>${total}회</b></span><span>3회 이상 <b>${entries.filter(([,n])=>n>=3).length}개</b></span></div><div class="matrix-grid" role="region" aria-label="단별 오답 체크리스트">${order.map(a=>`<article class="matrix-dan-card"><header class="matrix-dan-head"><span>${a}단</span><button type="button" data-reset-dan="${a}">초기화</button></header><div class="matrix-dan-items">${Array.from({length:9},(_,i)=>{const n=s.wrong[[a,i+1].join(',')]||0;return `<button type="button" class="matrix-cell-btn ${n>=3?'frequent':n?'has-error':''}" data-a="${a}" data-b="${i+1}" aria-label="${a} 곱하기 ${i+1}, 오답 ${n}회">${checkIcon(n)} ${a}×${i+1}${n>=5?`<small>(${n})</small>`:''}</button>`}).join('')}</div></article>`).join('')}</div><div class="legend">${[0,1,2,3,4].map(n=>`<span>${checkIcon(n)} ${n===0?'오답 없음':n===4?'4회 이상':n+'회'}</span>`).join('')}</div><div class="matrix-detail" aria-live="polite">문제를 누르면 기록 삭제나 오답 체크를 할 수 있어요.</div>`;const closePopup=()=>{sec.querySelector('.matrix-cell-popup')?.remove()};const openCellPopup=(btn,a,b)=>{closePopup();const k=[a,b].join(','),cnt=s.wrong[k]||0,finalCnt=s.finalWrong?.[k]||0;const pop=document.createElement('div');pop.className='matrix-cell-popup';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',`${a}×${b} 오답 관리`);pop.innerHTML=`<div class="matrix-cell-popup-head"><strong>${a} × ${b} = ${a*b}</strong><button type="button" class="matrix-cell-popup-close" aria-label="닫기">✕</button></div><p class="muted">누적 오답 ${cnt}회 · 최종 검사 오답 ${finalCnt}회</p><div class="matrix-cell-popup-actions"><button type="button" class="warning-action" data-mark-wrong>오답 체크</button><button type="button" class="danger-action" data-delete-wrong ${cnt||finalCnt?'':'disabled'}>이 문제 기록 삭제</button></div>`;pop.querySelector('.matrix-cell-popup-close').onclick=closePopup;pop.querySelector('[data-mark-wrong]').onclick=()=>{if(run||state()!==s)return;s.wrong[k]=(s.wrong[k]||0)+1;s.crown=false;refreshRecords()};pop.querySelector('[data-delete-wrong]').onclick=async()=>{if(await confirmAction(`${a} × ${b}의 누적 및 최종 오답 기록을 삭제할까요?`))clearWrong(s,[k])};sec.append(pop);const detail=sec.querySelector('.matrix-detail');detail.textContent=`${a} × ${b} = ${a*b} · 누적 오답 ${cnt}회 · 최종 검사 오답 ${finalCnt}회`};sec.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>openCellPopup(btn,Number(btn.dataset.a),Number(btn.dataset.b)));sec.querySelectorAll('[data-reset-dan]').forEach(btn=>btn.onclick=async()=>{const a=Number(btn.dataset.resetDan);if(await confirmAction(`${a}단의 모든 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.`))clearWrong(s,pairs([a]).map(q=>q.join(',')))});const all=document.createElement('button');all.className='danger-action';all.textContent='전체 오답 삭제';all.disabled=!entries.length;all.onclick=async()=>{if(await confirmAction('선택 학생의 모든 오답 및 최종 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.'))clearWrong(s,[...new Set([...Object.keys(s.wrong),...Object.keys(s.finalWrong||{})])])};sec.querySelector('.matrix-head-actions').append(all);sec.querySelector('#wrongPractice').onclick=()=>prepare(25);return sec}
+function buildMatrix(s){const sec=document.createElement('section');sec.className='wrong-panel';const entries=Object.entries(s.wrong).filter(([,n])=>n>0);const total=entries.reduce((a,[,n])=>a+n,0);sec.innerHTML=`<div class="matrix-head"><h2>곱셈구구 오답 체크리스트</h2><button id="wrongPractice" ${entries.length?'':'disabled'}>오답만 복습</button></div><p class="muted">검사에서 틀릴 때마다 해당 문제에 자동으로 표시됩니다. 학생별 누적 기록입니다.</p><div class="stats"><span>오답 문제 <b>${entries.length}/72</b></span><span>누적 오답 <b>${total}회</b></span><span>3회 이상 <b>${entries.filter(([,n])=>n>=3).length}개</b></span></div><div class="matrix-wrap"><table class="matrix"><thead><tr>${order.map(a=>`<th scope="col">${a}단<button type="button" data-reset-dan="${a}">초기화</button></th>`).join('')}</tr></thead><tbody>${Array.from({length:9},(_,i)=>`<tr>${order.map(a=>{const n=s.wrong[[a,i+1].join(',')]||0;return `<td><button type="button" class="${n>=3?'frequent':n?'has-error':''}" data-a="${a}" data-b="${i+1}" aria-label="${a} 곱하기 ${i+1}, 오답 ${n}회">${checkIcon(n)} ${a}×${i+1}${n>=5?`<small>(${n})</small>`:''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div><div class="legend">${[0,1,2,3,4].map(n=>`<span>${checkIcon(n)} ${n===0?'오답 없음':n===4?'4회 이상':n+'회'}</span>`).join('')}</div><div class="matrix-detail" aria-live="polite">문제를 누르면 정답과 누적 오답 횟수를 확인할 수 있어요.</div>`;sec.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=()=>{const a=Number(btn.dataset.a),b=Number(btn.dataset.b);const k=[a,b].join(','),detail=sec.querySelector('.matrix-detail');detail.textContent=`${a} × ${b} = ${a*b} · 누적 오답 ${s.wrong[k]||0}회 · 최종 검사 오답 ${s.finalWrong?.[k]||0}회`;const del=document.createElement('button');del.className='danger-action';del.textContent='이 문제 기록 삭제';del.disabled=!(s.wrong[k]||s.finalWrong?.[k]);del.onclick=async()=>{if(await confirmAction(`${a} × ${b}의 누적 및 최종 오답 기록을 삭제할까요?`))clearWrong(s,[k])};detail.append(del)});sec.querySelectorAll('[data-reset-dan]').forEach(btn=>btn.onclick=async()=>{const a=Number(btn.dataset.resetDan);if(await confirmAction(`${a}단의 모든 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.`))clearWrong(s,pairs([a]).map(q=>q.join(',')))});const all=document.createElement('button');all.className='danger-action';all.textContent='전체 오답 삭제';all.disabled=!entries.length;all.onclick=async()=>{if(await confirmAction('선택 학생의 모든 오답 및 최종 오답 기록을 삭제할까요? 통과 기록은 유지됩니다.'))clearWrong(s,[...new Set([...Object.keys(s.wrong),...Object.keys(s.finalWrong||{})])])};sec.querySelector('.matrix-head').append(all);sec.querySelector('#wrongPractice').onclick=()=>prepare(25);return sec}
 function prepare(d){if(run)return;if(d>=1&&d<=23){$('result').hidden=true;selectLearningDay(d,true);return}$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=d===25?'오답 집중 복습':d===24?'최종 미션':`${d}일차 · ${scope(d).join(', ')}단`;let p=document.createElement('p');p.textContent=d<=8?'9문제 전체를 10초 안에 말해요. 교사가 맞음/틀림을 눌러 주세요.': `문제를 중복 없이 섞어 검사해요. 한 문제당 ${randomSeconds()}초, 시간 초과는 자동 오답 처리됩니다.`;let b=document.createElement('button');b.className='primary';b.textContent='시작';b.onclick=()=>start(d);$('result').append(h,p,b);$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}
 function updateTimer(){if(!run||run.ended||run.transition)return;const r=run,random=r.d>8,limit=random?r.limit:10,elapsed=(performance.now()-(random?r.questionStart:r.start))/1000,left=Math.max(0,limit-elapsed);const panel=$('timerPanel');panel.classList.remove('elapsed');panel.classList.toggle('random',random);panel.classList.toggle('urgent',left<=(random?1:3));panel.classList.toggle('warning',random?left<=2&&left>1:left<=6&&left>3);$('timerLabel').textContent=left<=(random?1:3)?'시간이 얼마 남지 않았어요!':random?'문제별 남은 시간':'남은 시간';$('time').textContent=(Math.ceil(left*10)/10).toFixed(1)+'초';$('timerFill').style.width=(left/limit*100)+'%';if(elapsed>=limit){if(random)mark(false,true);else finish(true)}}
-function start(d,override,fromDashboard=false){if(d>=1&&d<=23&&(fullAdventureView()||fromDashboard)&&adventureCheckpointState(state(),d)==='locked')return;if(queue.length)save();else refreshRemote();if(conflict||!diskReady){alert('저장 연결을 확인하고 다시 시도하세요.');return}const mode=d<=8?'oral':(override||$('mode').value)==='bubble'?'bubble':'oral';document.body.classList.add('testing');document.body.classList.toggle('practice',mode==='bubble');if(d===24&&mode!=='bubble'&&state().passed.length<23){document.body.classList.remove('testing');return;}if(fromDashboard)beginDashboardGame();let q=d>=24?(mode==='bubble'?practiceKeys(state()):Object.keys(state().wrong)).map(k=>k.split(',').map(Number)):d>=17?(mode==='bubble'?adaptiveNine(scope(d),state()):mixedNine(scope(d))):pairs(scope(d));if(d>8)shuffle(q);const currentRun={d,q,i:0,bad:[],timeouts:0,limit:mode==='bubble'?practiceSeconds():randomSeconds(),questionStart:0,start:performance.now(),mode,transition:false,countdown:false,countdownTimer:null};run=currentRun;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=true;$('practiceLimit').disabled=true;characterSettings.disabled=true;settingsOutfitButton.disabled=true;$('recordTools').hidden=true;$('importData').disabled=true;$('home').hidden=$('result').hidden=true;$('test').hidden=false;if(!q.length){finish(false);return}const beginExam=()=>{if(run!==currentRun)return;currentRun.countdown=false;currentRun.transition=false;currentRun.countdownTimer=null;currentRun.start=performance.now();$('question').classList.remove('is-countdown','is-countdown-retro');playGameSound('exam_start',{interrupt:true});show();$('question').focus({preventScroll:true});updateTimer();if(!run)return;timer=setInterval(updateTimer,30);$('test').scrollIntoView({block:'center'})};if(d>8){currentRun.countdown=true;currentRun.transition=true;$('level').textContent=d===25?'오답 집중 복습':d===24?'최종 검사':d+'일차';$('count').textContent=`1 / ${q.length}`;$('progress').style.width='0%';$('controls').replaceChildren();$('feedback').textContent='';const panel=$('timerPanel');panel.classList.remove('elapsed','urgent','warning');panel.classList.add('random');$('timerLabel').textContent='곧 시작합니다';$('time').textContent='준비';$('timerFill').style.width='100%';$('test').scrollIntoView({block:'center'});const isRetroMap=document.body.dataset.learningView==='map';if(isRetroMap){const steps=[{img:'/assets/countdown/countdown_3.png',alt:'3',caption:'잠시 후 랜덤 외우기를 시작합니다',delay:1000,sound:'select',isStart:false},{img:'/assets/countdown/countdown_2.png',alt:'2',caption:'잠시 후 랜덤 외우기를 시작합니다',delay:1000,sound:'select',isStart:false},{img:'/assets/countdown/countdown_1.png',alt:'1',caption:'잠시 후 랜덤 외우기를 시작합니다',delay:1000,sound:'select',isStart:false},{img:'/assets/countdown/countdown_start.png',alt:'START!',caption:'출발!',delay:550,sound:'pass',isStart:true}];let idx=0;const tickRetro=()=>{if(run!==currentRun)return;if(idx>=steps.length){beginExam();return}const step=steps[idx++];const qEl=$('question');qEl.classList.add('is-countdown','is-countdown-retro');qEl.innerHTML=`<img class="countdown-sprite${step.isStart?' is-start':''}" src="${step.img}" alt="${step.alt}" decoding="sync"><span class="countdown-caption" aria-live="assertive">${step.caption}</span>`;if(step.isStart)$('time').textContent='시작!';playGameSound(step.sound,{interrupt:true});currentRun.countdownTimer=setTimeout(tickRetro,step.delay)};tickRetro();return}let left=3;const tick=()=>{if(run!==currentRun)return;if(left<=0){beginExam();return}const qEl=$('question');qEl.classList.add('is-countdown');qEl.classList.remove('is-countdown-retro');qEl.innerHTML=`<span class="countdown-number" aria-live="assertive">${left}</span><span class="countdown-caption">잠시 후 랜덤 외우기를 시작합니다</span>`;playGameSound('select',{interrupt:true});left--;currentRun.countdownTimer=setTimeout(tick,1000)};tick();return}beginExam()}
-function playBubblePop(retro,correct){
- if(!soundPrefs.enabled||!soundPrefs.volume)return;
- const audio=prepareGameAudio();if(!audio)return;
- audio.resume().catch(()=>{});const now=audio.currentTime;
- const note=(type,freq,at,duration,volume,endFreq)=>{
-  const osc=audio.createOscillator(),gain=audio.createGain();osc.type=type;
-  osc.frequency.setValueAtTime(freq,at);
-  if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,at+duration);
-  gain.gain.setValueAtTime(volume,at);gain.gain.exponentialRampToValueAtTime(.001,at+duration);
-  osc.connect(gain).connect(gameGain);registerSound(osc,gain);osc.start(at);osc.stop(at+duration+.01);
- };
- if(retro){
-  const notes=correct?[523.25,659.25,783.99,1046.5]:[200,145];
-  notes.forEach((freq,i)=>note(correct&&i?'triangle':'square',freq,now+i*(correct?.05:.07),correct?.085:.065,correct?.11:.08));
- }else if(correct){
-  const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';
-  osc.frequency.setValueAtTime(420,now);osc.frequency.exponentialRampToValueAtTime(1150,now+.032);osc.frequency.exponentialRampToValueAtTime(220,now+.09);
-  gain.gain.setValueAtTime(.2,now);gain.gain.exponentialRampToValueAtTime(.001,now+.095);
-  osc.connect(gain).connect(gameGain);registerSound(osc,gain);osc.start(now);osc.stop(now+.1);
-  const len=Math.floor(audio.sampleRate*.09),buffer=audio.createBuffer(1,len,audio.sampleRate),data=buffer.getChannelData(0);
-  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
-  const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),ng=audio.createGain();noise.buffer=buffer;filter.type='highpass';filter.frequency.value=2800;
-  ng.gain.setValueAtTime(.09,now);ng.gain.exponentialRampToValueAtTime(.001,now+.085);
-  noise.connect(filter).connect(ng).connect(gameGain);noise.start(now);
- }else note('triangle',185,now,.12,.11,110);
-}
-function show(){run?.stopBubbleCanvas?.();if(run)run.canvasAnswerAt=null; $('feedback').textContent='';let r=run,[a,b]=r.q[r.i];const index=r.i;$('level').textContent=r.d===25?'오답 집중 복습':r.d===24?'최종 검사':r.d+'일차';$('count').textContent=`${r.i+1} / ${r.q.length}`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=`${a} × ${b} = ?`;$('controls').replaceChildren();if(r.mode==='bubble'){const field=document.createElement('div');field.className='bubble-stage';const canvas=document.createElement('canvas');canvas.className='bubble-canvas';canvas.setAttribute('role','group');canvas.setAttribute('aria-label','정답 숫자 비눗방울 선택지');field.append(canvas);$('controls').append(field);const values=choices(a,b,4);r.chosen=null;r.bubbleCanvas=canvas;r.retro=document.body.dataset.learningView==='map';if(r.retro)canvas.classList.add('bubble-canvas-retro');r.stopBubbleCanvas=createBubbleStage({canvas,field,values,answer:a*b,mode:r.retro?'adventure':'normal',onHit:()=>{r.canvasAnswerAt=performance.now();r.transition=true},onChoice:ok=>{if(run!==r||r.ended)return;r.transition=false;mark(ok)},onSound:ok=>playBubblePop(r.retro,ok)})}else{for(let [label,ok] of [['틀림 ✕',false],['맞음 ✓',true]]){let b=document.createElement('button');b.textContent=label;if(ok)b.className='primary';b.onclick=()=>{if(run===r&&r.i===index)mark(ok)};$('controls').append(b)}}r.questionStart=performance.now();}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimer()});window.addEventListener('focus',updateTimer);function mark(ok,expired=false){if(!run||run.ended||run.transition)return;if(run.d<=8&&performance.now()-run.start>=10000){finish(true);return}if(run.d>8){const elapsed=(run.canvasAnswerAt??performance.now())-run.questionStart;run.remaining=Math.max(0,run.limit-elapsed/1000);if(expired||elapsed>=run.limit*1000){ok=false;expired=true;run.remaining=0;run.timeouts++}}if(!expired&&run.mode!=='bubble')playGameSound(ok?'correct':'wrong');let [a,b]=run.q[run.i];if(run.mode==='bubble'&&run.stopBubbleCanvas){run.stopBubbleCanvas();run.stopBubbleCanvas=null}if(run.mode==='bubble'){const r=run,k=[a,b].join(','),p=practiceRecord(state()),v=p.items[k]||={wrong:0,streak:0,correct:0};if(ok){v.correct++;v.streak++}else{v.wrong++;v.streak=0;r.bad.push([a,b])}r.transition=true;$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;r.i++;if(!ok){finish(expired,true);return}save();if(run!==r)return;r.transition=false;if(r.i===r.q.length)finish(false);else{show();updateTimer()}return}if(!ok){run.bad.push([a,b]);let k=[a,b].join(',');state().wrong[k]=(state().wrong[k]||0)+1;if(run.d===24){state().finalWrong ||= {};state().finalWrong[k]=(state().finalWrong[k]||0)+1}state().crown=false;if(run.d<=8)save()}run.i++;if(!ok&&run.d>8){finish(expired,true);return}$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;if(run.i===run.q.length)finish(false);else {show();updateTimer()}}
-function finish(timeout,failed=false){clearInterval(timer);let r=run;if(!r||r.ended)return;r.stopBubbleCanvas?.();if(timeout)playGameSound('timeout');else if(failed)playGameSound('fail',{after:true});if((timeout||failed)&&r.mode==='bubble'){r.ended=true;const p=practiceRecord(state()),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,Math.round((r.i-r.bad.length)/r.q.length*100));$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}if(timeout||failed){r.ended=true;$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}run=null;let pass=!timeout&&!r.bad.length&&r.i===r.q.length,s=state();const previousRewards=earnedRewards(s).length;if(r.mode==='bubble'){const p=practiceRecord(s),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,r.q.length?Math.round((r.i-r.bad.length)/r.q.length*100):100)}else if(pass){if(r.d===24)s.crown=true;else if(r.d<=23){if(!s.passed.includes(r.d)){s.passed.push(r.d);s.passed.sort((a,b)=>a-b)}queueAdventureAdvance(s,r.d)}}const newStageReward=earnedRewards(s).length>previousRewards;const recorded=save();unlock();render();if(pass&&!newStageReward)playGameSound(r.d===24&&r.mode!=='bubble'?'all_clear':'pass',{after:true});else if(!pass&&!timeout&&!failed)playGameSound('fail',{after:true});$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=r.mode==='bubble'?(!recorded?'연습 기록 저장 대기':pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):pass?(!recorded?'통과 기록 저장 대기':r.d===24?'곱셈구구의 왕!':'검사 통과'):'다시 도전해요!';if(!recorded&&(pass||r.mode==='bubble'))pendingPassResult={element:h,connectedText:r.mode==='bubble'?(pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):r.d===24?'곱셈구구의 왕!':'검사 통과'};let p=document.createElement('p');p.textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · ${( (performance.now()-r.start)/1000).toFixed(1)}초${timeout?' · 시간 종료':''}${r.d>8?` · 시간 초과 ${r.timeouts}문제`:''}`;const result=$('result'),canRetry=!pass||r.mode==='bubble';result.append(h,p);
+function start(d,override,fromDashboard=false){if(queue.length)save();else refreshRemote();if(conflict||!diskReady){alert('저장 연결을 확인하고 다시 시도하세요.');return}const mode=d<=8?($('mode').value==='type'?'type':'oral'):(override||$('mode').value);document.body.classList.add('testing');document.body.classList.toggle('practice',mode==='bubble');if(d===24&&mode!=='bubble'&&state().passed.length<23){document.body.classList.remove('testing');return;}if(fromDashboard)beginDashboardGame();let q=d>=24?(mode==='bubble'?practiceKeys(state()):Object.keys(state().wrong)).map(k=>k.split(',').map(Number)):d>=17?(mode==='bubble'?adaptiveNine(scope(d),state()):mixedNine(scope(d))):pairs(scope(d));if(d>8)shuffle(q);run={d,q,i:0,bad:[],timeouts:0,limit:mode==='bubble'?practiceSeconds():randomSeconds(),questionStart:0,start:performance.now(),mode,transition:false};$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=true;$('practiceLimit').disabled=true;characterSettings.disabled=true;settingsOutfitButton.disabled=true;$('recordTools').hidden=true;$('importData').disabled=true;$('home').hidden=$('result').hidden=true;$('test').hidden=false;if(!q.length){finish(false);return}playGameSound('exam_start',{interrupt:true});show();if(mode!=='type')$('question').focus({preventScroll:true});updateTimer();if(!run)return;timer=setInterval(updateTimer,30);$('test').scrollIntoView({block:'center'})}
+function show(){ $('feedback').textContent='';let r=run,[a,b]=r.q[r.i];const index=r.i;$('level').textContent=r.d===25?'오답 집중 복습':r.d===24?'최종 검사':r.d+'일차';$('count').textContent=`${r.i+1} / ${r.q.length}`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=`${a} × ${b} = ?`;$('controls').replaceChildren();if(r.mode==='bubble'){const field=document.createElement('div');field.className='bubble-field';for(const v of choices(a,b,r.d>=17&&r.d<=23?6:5)){let button=document.createElement('button');button.type='button';button.className='bubble';button.textContent=v;button.dataset.answer=v;button.onclick=()=>{if(run===r&&r.i===index&&!r.transition){r.chosen=v;mark(v===a*b)}};field.append(button)}$('controls').append(field);r.chosen=null}else if(r.mode==='oral'){for(let [label,ok] of [['틀림 ✕',false],['맞음 ✓',true]]){let b=document.createElement('button');b.textContent=label;if(ok)b.className='primary';b.onclick=()=>{if(run===r&&r.i===index)mark(ok)};$('controls').append(b)}}else{let f=document.createElement('form'),i=document.createElement('input');i.id='answer';i.setAttribute('aria-label','곱셈 정답 입력');i.inputMode='numeric';i.autocomplete='off';i.required=true;let b=document.createElement('button');b.className='primary';b.textContent='확인';f.append(i,b);f.onsubmit=e=>{e.preventDefault();if(run===r&&r.i===index)mark(Number(i.value)===a*b)};$('controls').append(f);i.focus()}r.questionStart=performance.now();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimer()});window.addEventListener('focus',updateTimer);function mark(ok,expired=false){if(!run||run.ended||run.transition)return;if(run.d<=8&&performance.now()-run.start>=10000){finish(true);return}if(run.d>8){const elapsed=performance.now()-run.questionStart;run.remaining=Math.max(0,run.limit-elapsed/1000);if(expired||elapsed>=run.limit*1000){ok=false;expired=true;run.remaining=0;run.timeouts++}}if(!expired)playGameSound(ok?'correct':'wrong');let [a,b]=run.q[run.i];if(run.mode==='bubble'){const r=run,k=[a,b].join(','),p=practiceRecord(state()),v=p.items[k]||={wrong:0,streak:0,correct:0};if(ok){v.correct++;v.streak++}else{v.wrong++;v.streak=0;r.bad.push([a,b])}if(!ok){r.i++;finish(expired,true);return}r.transition=true;for(const el of $('controls').querySelectorAll('button')){el.disabled=true;const n=Number(el.dataset.answer);if(n===a*b)el.classList.add(ok?'hit':'reveal');else if(n===r.chosen)el.classList.add('miss')}$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;r.i++;save();setTimeout(()=>{if(run!==r)return;r.transition=false;if(r.i===r.q.length)finish(false);else{show();updateTimer()}},ok?350:900);return}if(!ok){run.bad.push([a,b]);let k=[a,b].join(',');state().wrong[k]=(state().wrong[k]||0)+1;if(run.d===24){state().finalWrong ||= {};state().finalWrong[k]=(state().finalWrong[k]||0)+1}state().crown=false;if(run.d<=8)save()}run.i++;if(!ok&&run.d>8){finish(expired,true);return}$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;if(run.i===run.q.length)finish(false);else {show();updateTimer()}}
+function finish(timeout,failed=false){clearInterval(timer);let r=run;if(!r||r.ended)return;if(timeout)playGameSound('timeout');else if(failed)playGameSound('fail',{after:true});if((timeout||failed)&&r.mode==='bubble'){r.ended=true;const p=practiceRecord(state()),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,Math.round((r.i-r.bad.length)/r.q.length*100));$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}if(timeout||failed){r.ended=true;$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}run=null;let pass=!timeout&&!r.bad.length&&r.i===r.q.length,s=state();const previousRewards=earnedRewards(s).length;if(r.mode==='bubble'){const p=practiceRecord(s),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,r.q.length?Math.round((r.i-r.bad.length)/r.q.length*100):100)}else if(pass){if(r.d===24)s.crown=true;else if(r.d<=23){if(!s.passed.includes(r.d)){s.passed.push(r.d);s.passed.sort((a,b)=>a-b)}queueAdventureAdvance(s,r.d)}}const newStageReward=earnedRewards(s).length>previousRewards;const recorded=save();unlock();render();if(pass&&!newStageReward)playGameSound(r.d===24&&r.mode!=='bubble'?'all_clear':'pass',{after:true});else if(!pass&&!timeout&&!failed)playGameSound('fail',{after:true});$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=r.mode==='bubble'?(!diskReady?'연습 기록 저장 대기':pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):pass?(!recorded&&!diskReady?'통과 기록 저장 대기':r.d===24?'곱셈구구의 왕!':'검사 통과'):'다시 도전해요!';if(pass&&r.mode!=='bubble'&&!diskReady)pendingPassResult={element:h,connectedText:'검사 통과'};let p=document.createElement('p');p.textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · ${( (performance.now()-r.start)/1000).toFixed(1)}초${timeout?' · 시간 종료':''}${r.d>8?` · 시간 초과 ${r.timeouts}문제`:''}`;const result=$('result'),canRetry=!pass||r.mode==='bubble';result.append(h,p);
 if(document.body.dataset.learningView==='map'){
   const actions=document.createElement('div');actions.className='result-actions';
   const back=mapReturnButton(r.d);actions.append(back);
@@ -1332,11 +1226,11 @@ if(document.body.dataset.learningView==='map'){
 }else if(canRetry){
  const retry=document.createElement('button');retry.textContent='다시 도전';
  retry.onclick=()=>r.mode==='bubble'?start(r.d,'bubble'):prepare(r.d);result.append(retry);
-}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;writePreference(activeStudentPreference,data.active);$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;writePreference(activeStudentPreference,data.active);refreshRecords()};render();
+}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;writePreference(activeStudentPreference,data.active);$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;writePreference(activeStudentPreference,data.active);refreshRecords()};render();
 ;
 (()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();const target=document.body.dataset.learningView==='map'?[...document.querySelectorAll('[data-game-settings],.map-settings-button')].find(el=>el.getClientRects().length):document.getElementById('connectShortcut');target?.focus({preventScroll:true});});})();
 ;
-(()=>{const root=document.documentElement,appearance=document.getElementById('appearance'),scale=document.getElementById('textScale'),displayTools=document.getElementById('displayTools');const mapEnabled=document.createElement('input');mapEnabled.id='mapEnabled';mapEnabled.type='checkbox';mapEnabled.hidden=true;displayTools.append(mapEnabled);const viewSwitch=document.createElement('div');viewSwitch.id='learningViewSwitch';viewSwitch.className='learning-view-switch';viewSwitch.setAttribute('role','group');viewSwitch.setAttribute('aria-label','학습 화면 선택');viewSwitch.innerHTML='<button id="listView" type="button">학습 목록</button><button id="mapView" type="button">모험 맵</button>';document.querySelector('.page-intro').append(viewSwitch);const listView=viewSwitch.firstElementChild,mapView=viewSwitch.lastElementChild;
+(()=>{const root=document.documentElement,appearance=document.getElementById('appearance'),scale=document.getElementById('textScale'),displayTools=document.getElementById('displayTools');const mapSetting=document.createElement('label');mapSetting.className='map-setting';mapSetting.htmlFor='mapEnabled';mapSetting.innerHTML='<span>모험 맵 사용<small>학습 목록과 23개 체크포인트 맵을 전환합니다.</small></span><span class="switch-control"><input id="mapEnabled" type="checkbox" role="switch"><span class="switch-track" aria-hidden="true"></span></span>';displayTools.insertBefore(mapSetting,displayTools.lastElementChild);const mapEnabled=mapSetting.querySelector('input'),viewSwitch=document.createElement('div');viewSwitch.id='learningViewSwitch';viewSwitch.className='learning-view-switch';viewSwitch.setAttribute('role','group');viewSwitch.setAttribute('aria-label','학습 화면 선택');viewSwitch.innerHTML='<button id="listView" type="button">목록 보기</button><button id="mapView" type="button">모험 맵 보기</button>';document.querySelector('.view-tabs').before(viewSwitch);const listView=viewSwitch.firstElementChild,mapView=viewSwitch.lastElementChild;
 const values={appearance:['auto','light','dark'],textScale:['100','112','125','150','200'],mapEnabled:['off','on'],learningView:['list','map']};
 // Mobile map mode requires an explicit choice on this device.
 
@@ -1344,7 +1238,7 @@ function displayKey(k){return 'gugudan-v29-display-'+(mobileDisplay.matches&&k==
 function get(k,f){return readPreference(displayKey(k),values[k],f)}
 function set(k,v){writePreference(displayKey(k),v)}
 function applyLearningView(view,remember=false){const selected=mapEnabled.checked&&view==='map'?'map':'list';document.body.dataset.learningView=selected;if(selected==='map'&&document.body.dataset.view!=='days')document.querySelector('.view-tabs button[data-view=days]')?.click();listView.setAttribute('aria-pressed',String(selected==='list'));mapView.setAttribute('aria-pressed',String(selected==='map'));if(remember)set('learningView',selected);scheduleAdventureAdvance()}
-function apply(){root.dataset.appearance=appearance.value;root.dataset.textScale=scale.value;viewSwitch.hidden=false;applyLearningView(get('learningView',mapEnabled.checked?'map':'list'))}
+function apply(){root.dataset.appearance=appearance.value;root.dataset.textScale=scale.value;viewSwitch.hidden=true;applyLearningView(get('learningView',mapEnabled.checked?'map':'list'))}
 appearance.value=get('appearance','auto');scale.value=get('textScale','100');function restoreMapMode(){mapEnabled.checked=get('learningView',get('mapEnabled','off')==='on'?'map':'list')==='map';apply()}
 restoreMapMode();
 appearance.addEventListener('change',()=>{apply();set('appearance',appearance.value)});
@@ -1352,8 +1246,8 @@ scale.addEventListener('change',()=>{apply();set('textScale',scale.value)});
 function leaveAdventureMap(){mapEnabled.checked=false;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}));const panel=$('settingsPanel');if(panel.open)panel.close();document.querySelector('#teacherAdminMenu summary')?.focus({preventScroll:true})}
 mapEnabled.addEventListener('change',()=>{const useMap=mapEnabled.checked;set('mapEnabled',useMap?'on':'off');set('learningView',useMap?'map':'list');$('result').hidden=true;apply();const panel=$('settingsPanel');if(panel.open)panel.close()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing')&&!document.querySelector('dialog[open]')){event.preventDefault();if(dashboardGameOrigin){$('result').hidden=true;focusGameCheckpoint(adventureCharacterDays.get(data.active)||1,endDashboardGame());scheduleAdventureAdvance()}else leaveAdventureMap()}});
-listView.addEventListener('click',()=>{if(run)return;mapEnabled.checked=false;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}))});
-mapView.addEventListener('click',()=>{if(run)return;mapEnabled.checked=true;mapEnabled.dispatchEvent(new Event('change',{bubbles:true}));requestAnimationFrame(()=>document.querySelector('[data-game-home]')?.focus({preventScroll:true}))});
+listView.addEventListener('click',()=>{applyLearningView('list',true);$('result').hidden=true});
+mapView.addEventListener('click',()=>{applyLearningView('map',true);$('result').hidden=true});
 window.addEventListener('pagehide',()=>{
  set('appearance',appearance.value);
  set('textScale',scale.value);
@@ -1379,7 +1273,7 @@ panel.addEventListener('close',()=>{
 })();
 ;
 (()=>{
- const MAP_RATIO=3172/1984;
+ const MAP_RATIO=2558/1600;
  function fitAdventurePanel(panel){
   if(!panel)return;
   const vp=panel.querySelector('.adventure-map-viewport');
@@ -1393,7 +1287,7 @@ panel.addEventListener('close',()=>{
    if(!vw||!vh)return;
    const ratio=portrait?portraitMapRatio:MAP_RATIO;
    let mw=vw,mh=vw/ratio;
-   if(mh>vh){mh=vh;mw=vh*ratio}
+   if(portrait){mh=vh;mw=Math.min(vw,vh*ratio*1.45)}else if(mh>vh){mh=vh;mw=vh*ratio}
    pointSize=portrait
     ? Math.floor(Math.min(46,mw*.12,mh*.11))
     : Math.max(44,mobile?Math.floor(mw*.049):Math.round(mw*.036));
@@ -1525,9 +1419,12 @@ panel.addEventListener('close',()=>{
   if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');version.textContent=' V37';version.style.color='var(--muted)';brandTitle.append(version)}
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
   if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
-  const menu=$('teacherAdminMenu');
-  if(menu&&!menu.dataset.bound){
-   menu.dataset.bound='true';
+  const actions=document.querySelector('.head-actions');
+  if(actions&&!document.getElementById('teacherAdminMenu')){
+   const menu=document.createElement('details');menu.id='teacherAdminMenu';menu.className='teacher-popover';menu.innerHTML='<summary>관리 <span class="menu-chevron" aria-hidden="true"></span></summary><div class="teacher-popover-items"></div>';
+   const items=menu.querySelector('.teacher-popover-items');
+   const backup=document.createElement('button');backup.id='backupShortcut';backup.type='button';backup.textContent='백업·복원';backup.onclick=()=>{$('settingsShortcut').click();setTimeout(()=>$('exportData')?.focus({preventScroll:true}),0)};
+   items.append($('settingsShortcut'),$('connectShortcut'),backup);addPopupClose(menu,items,'관리');actions.append(menu);
    menu.addEventListener('click',event=>{if(event.target.closest('button'))menu.open=false});
    for(const id of ['settingsPanel','connectPanel'])$(id).addEventListener('close',()=>{if(!menu.open&&document.body.dataset.learningView==='list')menu.querySelector('summary').focus({preventScroll:true})});
   }
@@ -1559,11 +1456,11 @@ panel.addEventListener('close',()=>{
   const heading=document.createElement('h2');heading.textContent=`${dans.join('·')}단 ${day<=8?'순서대로 외우기':'랜덤 외우기'}`;
   const exampleRow=document.createElement('div');exampleRow.className='mission-examples';for(const value of examples){const chip=document.createElement('span');chip.textContent=value;exampleRow.append(chip)}const more=document.createElement('b');more.textContent='…';exampleRow.append(more);
   const host=document.createElement('div');host.className='mission-sprite-host';if(game){const sprite=createAnimatedStudent(s);sprite.setFrame('celebrate',2);host.append(sprite.element)}
-  const statusText=document.createElement('p');statusText.className='mission-status';statusText.textContent=status==='locked'?adventureLockLabel(s,day):status==='passed'?'통과 완료 · 다시 검사하거나 기록을 관리할 수 있어요.':'준비되면 검사를 시작하세요!';
+  const statusText=document.createElement('p');statusText.className='mission-status';statusText.textContent=status==='locked'?'이전 단계를 모두 통과하면 도전할 수 있어요.':status==='passed'?'통과 완료 · 다시 검사하거나 기록을 관리할 수 있어요.':'준비되면 검사를 시작하세요!';
   const actions=document.createElement('div');actions.className='mission-actions';
-  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day<=8?'시작':$('mode').value==='bubble'?'둥둥 선택지 시작':'시작';
-  const startFromMission=mode=>{const selectedMode=mode||$('mode').value;dialog.close();if(fromDashboard)switchListView('days');start(day,selectedMode)};
-  startButton.onclick=()=>startFromMission($('mode').value);actions.append(startButton);
+  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?'이전 단계 완료 필요':game?'▶ 검사 시작':'검사 시작';
+  const startFromMission=mode=>{dialog.close();if(fromDashboard)switchListView('days');start(day,mode)};
+  startButton.onclick=()=>startFromMission(undefined);actions.append(startButton);
   const secondary=document.createElement('div');secondary.className='mission-secondary-actions';
   if(day>8&&status!=='locked'){const practice=document.createElement('button');practice.type='button';practice.textContent=document.getElementById('mode').value==='bubble'?'교사 검사':'자기주도';practice.onclick=()=>startFromMission(document.getElementById('mode').value==='bubble'?'oral':'bubble');secondary.append(practice)}
   const record=document.createElement('button'),studentName=data.active,wasPassed=s.passed.includes(day);
@@ -1775,7 +1672,6 @@ panel.addEventListener('close',()=>{
 
  // Keep floating menus attached to their trigger even near a viewport edge.
  function positionTeacherMenu(menu){
-  if(menu.id==='teacherAdminMenu')return;
   const trigger=menu.querySelector('summary'),items=menu.querySelector('.teacher-popover-items');
   items.classList.remove('viewport-popover');
   if(getComputedStyle(items).position==='static')return;
@@ -1785,15 +1681,8 @@ panel.addEventListener('close',()=>{
   const bottom=top+(viewport?.height||window.innerHeight);
   const margin=16,gap=8;
   if(!anchor.width||anchor.bottom<top||anchor.top>bottom){menu.open=false;return}
-  // Absolute panels inside narrow flex/grid triggers can shrink to a sliver.
-  // Measure at an explicit viewport-bounded width before calculating the anchor.
-  const width=Math.max(0,Math.min(menu.id==='examTimeMenu'?288:272,right-left-2*margin));
-  items.style.setProperty('--popover-width',`${width}px`);
-  items.style.setProperty('--popover-left',`${left+margin}px`);
-  items.style.setProperty('--popover-top',`${top+margin}px`);
-  items.style.setProperty('--popover-height',`${Math.max(0,bottom-top-2*margin)}px`);
-  items.classList.add('viewport-popover');
-  const naturalHeight=items.scrollHeight+2;
+  const width=Math.min(items.getBoundingClientRect().width,right-left-2*margin);
+  const naturalHeight=items.getBoundingClientRect().height;
   const below=bottom-anchor.bottom-gap-margin,above=anchor.top-top-gap-margin;
   const opensAbove=naturalHeight>below&&above>below;
   const available=Math.max(0,opensAbove?above:below);
@@ -1868,7 +1757,6 @@ panel.addEventListener('close',()=>{
  function updateOpenTeacherMenus(){document.querySelectorAll('.teacher-popover[open]').forEach(positionTeacherMenu)}
  window.addEventListener('resize',updateOpenTeacherMenus);
  window.visualViewport?.addEventListener('resize',updateOpenTeacherMenus);
- window.visualViewport?.addEventListener('scroll',updateOpenTeacherMenus);
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.teacher-popover[open]'))if(!menu.contains(event.target))menu.open=false});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]')){const menu=document.querySelector('.teacher-popover[open]');if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});event.preventDefault()}}});
  addPopupClose($('examTimeMenu'),$('examTimeMenu').querySelector('.teacher-popover-items'),'시간 설정');
@@ -1891,154 +1779,4 @@ panel.addEventListener('close',()=>{
  const baseRender=render;render=function(){baseRender();renderDashboard();renderStudentManagement();enhanceCurrentMap()};
  mobileDisplay.addEventListener('change',()=>{document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&document.body.dataset.view==='days'?'학습 목록':'학습 관리';renderDashboard()});
  document.addEventListener('keydown',event=>{const dialog=document.getElementById('missionDialog');if(event.key==='Escape'&&dialog?.open){event.preventDefault();event.stopImmediatePropagation();dialog.close()}},{capture:true});
-})();
-
-
-// Report the running build and protect unsaved work when a new build is available.
-const runtimeInfo=document.createElement('p');runtimeInfo.className='muted';runtimeInfo.id='runtimeVersion';
-$('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
-const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
-$('settingsPanel').querySelector('.settings-body').append(healthInfo);
-const updateNotice=document.createElement('aside');updateNotice.className='app-update-notice';updateNotice.hidden=true;
-updateNotice.innerHTML='<span role="status">새 버전이 준비되었습니다.</span><button type="button">새 버전 열기</button>';
-document.body.append(updateNotice);
-let loadedWebVersion=null,checkingVersion=false;
-async function checkWebVersion(){
- if(cloudMode||checkingVersion||document.hidden)return;
- checkingVersion=true;
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
- try{
-  const response=await apiFetch('/api/version',{cache:'no-store',signal:controller.signal});
-  if(!response.ok)throw Error();
-  const info=await response.json();if(!/^[a-f0-9]{64}$/.test(info.version))throw Error();
-  if(!loadedWebVersion)loadedWebVersion=info.version;
-  runtimeInfo.textContent=`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 ${info.version.slice(0,12)}`;
-  updateNotice.hidden=loadedWebVersion===info.version;
- }catch{runtimeInfo.textContent=loadedWebVersion?`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 확인 대기`:'서버 버전 확인 대기'}
- finally{clearTimeout(timeout);checkingVersion=false}
-}
-updateNotice.querySelector('button').onclick=async()=>{
- if(run||document.querySelector('dialog[open]')){updateNotice.querySelector('span').textContent='검사와 열려 있는 창을 마친 후 새 버전을 열어 주세요.';return}
- enqueueLocalChanges();
- if(queue.length)await flushQueue();
- if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){updateNotice.querySelector('span').textContent='기록 저장을 완료한 후 새 버전을 열 수 있습니다.';return}
- location.reload();
-};
-function checkLearningUI(){
- const checks=[['학습 항목',document.querySelectorAll('#home .day-tile').length,23],['오답 기록표',document.querySelectorAll('#home .matrix-grid [data-a][data-b]').length,72],['모험 맵 지점',document.querySelectorAll('#home .adventure-map .map-point').length,23]];
- const failures=checks.filter(([,actual,expected])=>actual!==expected);
- healthInfo.textContent=failures.length?'화면 확인 필요 · '+failures.map(([name])=>name).join(', '):'학습 화면 확인 완료';
- healthInfo.dataset.state=failures.length?'error':'ok';
-}
-new MutationObserver(checkLearningUI).observe($('home'),{childList:true});
-checkLearningUI();
-if(cloudMode)runtimeInfo.textContent='클라우드 모드';
-else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListener('focus',checkWebVersion);document.addEventListener('visibilitychange',checkWebVersion)}
-
-// 모바일 하단 내비게이션 바 스크롤 자동 숨김/표시
-(() => {
-  const nav = document.querySelector('.view-tabs');
-  const scroller = document.querySelector('main');
-  if (!nav || !scroller) return;
-
-  let lastTop = scroller.scrollTop;
-  let ticking = false;
-
-  const updateNavVisibility = () => {
-    ticking = false;
-    const currentTop = scroller.scrollTop;
-    const delta = currentTop - lastTop;
-
-    // 최상단 근처이거나 모바일이 아닌 경우 항상 표시
-    if (currentTop <= 24 || window.innerWidth > 760) {
-      nav.classList.remove('is-scroll-hidden');
-      lastTop = Math.max(0, currentTop);
-      return;
-    }
-
-    // 아래로 10px 이상 스크롤 시 숨김, 위로 8px 이상 스크롤 시 다시 표시
-    if (delta > 10) {
-      nav.classList.add('is-scroll-hidden');
-      lastTop = currentTop;
-    } else if (delta < -8) {
-      nav.classList.remove('is-scroll-hidden');
-      lastTop = currentTop;
-    }
-  };
-
-  scroller.addEventListener('scroll', () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(updateNavVisibility);
-    }
-  }, { passive: true });
-
-  // 탭 전환 시 다시 보이게 초기화
-  nav.addEventListener('click', () => {
-    nav.classList.remove('is-scroll-hidden');
-    lastTop = scroller.scrollTop;
-  });
-})();
-
-// ===== V12: 웹 버전 ESC 키로 열린 창/팝업/메뉴 최상단부터 순차 닫기 =====
-(() => {
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.isComposing) return;
-
-    // 1. 커스텀 셀렉트 드롭다운이 열려 있으면 select-popover.js가 먼저 닫도록 양보
-    if (document.querySelector('.select-popover-trigger[aria-expanded="true"]')) return;
-
-    // 2. 오답 체크리스트 팝업(.matrix-cell-popup) 닫기
-    const matrixPopup = document.querySelector('.matrix-cell-popup');
-    if (matrixPopup) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      matrixPopup.remove();
-      return;
-    }
-
-    // 3. 열려 있는 <dialog> (설정, 기기 연결, 미션, 의상, 수동 통과, 확인창 등) 최상단 닫기
-    const openDialogs = [...document.querySelectorAll('dialog[open]')];
-    if (openDialogs.length) {
-      const topDialog = openDialogs[openDialogs.length - 1];
-      // 다이얼로그 내부에 열린 드롭다운 메뉴가 있으면 먼저 닫기
-      const innerMenu = topDialog.querySelector('details[open]:is(.teacher-popover, .mission-management, .game-student-picker)');
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (innerMenu) {
-        innerMenu.open = false;
-        innerMenu.querySelector('summary')?.focus({ preventScroll: true });
-      } else {
-        topDialog.close('cancel');
-      }
-      return;
-    }
-
-    // 4. 일반 화면에 열린 팝오버/드롭다운 메뉴 닫기
-    const openMenus = [...document.querySelectorAll('details[open]:is(.game-student-picker, .teacher-popover, .mission-management)')];
-    if (openMenus.length) {
-      const topMenu = openMenus[openMenus.length - 1];
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      topMenu.open = false;
-      topMenu.querySelector('summary')?.focus({ preventScroll: true });
-      return;
-    }
-
-    // 5. 검사 준비/결과 창(#result)이 열려 있으면 닫기
-    const resultPanel = document.getElementById('result');
-    if (resultPanel && !resultPanel.hidden && !document.body.classList.contains('testing')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      resultPanel.hidden = true;
-    }
-  }, { capture: true });
-})();
-
-// ===== V16: 모험 맵 레트로 8비트 카운트다운 이미지 프리로드 =====
-(() => {
-  ['/assets/countdown/countdown_3.png', '/assets/countdown/countdown_2.png', '/assets/countdown/countdown_1.png', '/assets/countdown/countdown_start.png'].forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
 })();
