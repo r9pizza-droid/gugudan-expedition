@@ -2944,35 +2944,48 @@ label:has(.select-popover),
   margin-left: 0;
 }
 
-
-/* === Sound & BGM Toggle Switch === */
-.sound-toggle-row {
-  display: flex;
+/* === Sound 2-Row Layout (Fixed) === */
+#displayTools .sound-control-row {
+  display: grid;
+  grid-template-columns: minmax(136px, auto) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
-.switch-toggle {
+#displayTools .sound-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+#displayTools .switch-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex: 0 0 48px;
   width: 48px;
+  min-width: 48px;
+  max-width: 48px;
   height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
   cursor: pointer;
 }
-.switch-toggle input {
+#displayTools .switch-toggle input {
+  position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
+  margin: 0;
 }
-.switch-slider {
+#displayTools .switch-slider {
   position: absolute;
   inset: 0;
   border-radius: 999px;
   background: var(--control-line, #cbd5e1);
   transition: background-color 0.2s ease;
 }
-.switch-slider::before {
+#displayTools .switch-slider::before {
   content: "";
   position: absolute;
   left: 3px;
@@ -2983,28 +2996,13 @@ label:has(.select-popover),
   background: var(--paper, #fff);
   transition: transform 0.2s ease;
 }
-.switch-toggle input:checked + .switch-slider {
+#displayTools .switch-toggle input:checked + .switch-slider {
   background: var(--accent, #2563eb);
 }
-.switch-toggle input:checked + .switch-slider::before {
+#displayTools .switch-toggle input:checked + .switch-slider::before {
   transform: translateX(20px);
 }
-
-
-/* === Sound 2-Row Layout === */
-.sound-control-row {
-  display: grid;
-  grid-template-columns: minmax(140px, auto) minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-.sound-toggle-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-}
-.sound-volume-group {
+#displayTools .sound-volume-group {
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -3013,7 +3011,7 @@ label:has(.select-popover),
   color: var(--muted);
 }
 @media (max-width: 600px) {
-  .sound-control-row {
+  #displayTools .sound-control-row {
     grid-template-columns: 1fr;
     gap: 10px;
   }
