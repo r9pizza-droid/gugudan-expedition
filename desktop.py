@@ -8,7 +8,30 @@ import sys
 import threading
 
 import server
-from web_release import read_runtime, select_web_root
+import hashlib
+import shutil
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+
+from web_release import (
+    SCHEMA,
+    STATE_FILE,
+    hash_document,
+    inspect_web_tree,
+    read_runtime,
+    release_directory,
+    select_web_root,
+    sha256_file,
+    validate_release,
+    write_json_atomic,
+)
+
+MANIFEST_URL = (
+    'https://github.com/r9pizza-droid/gugudan-expedition/releases/latest/download/manifest.json'
+)
+SYNC_TIMEOUT_SEC = 8
 
 
 APP_NAME = '구구단 원정대'
@@ -95,6 +118,89 @@ def protect_pending_records(window):
     window.events.closing += closing
 
 
+def _safe_extract_zip(zip_path, target_dir):
+    target_resolved = target_dir.resolve()
+    with zipfile.ZipFile(zip_path) as archive:
+        for member in archive.infolist():
+            member_path = (target_dir / member.filename).resolve()
+            if member_path != target_resolved and target_resolved not in member_path.parents:
+                raise ValueError('압축 파일에 허용되지 않은 경로가 포함되어 있습니다.')
+            if member.create_system == 3 and (member.external_attr >> 16) & 0o170000 == 0o120000:
+                raise ValueError('압축 파일에 심볼릭 링크가 포함되어 있습니다.')
+        archive.extractall(target_dir)
+
+
+def _fetch_json(url, timeout=SYNC_TIMEOUT_SEC):
+    request = urllib.request.Request(url, headers={'User-Agent': 'GugudanExpedition-Desktop/1.0'})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode('utf-8'))
+
+
+def _download_file(url, destination, timeout=SYNC_TIMEOUT_SEC):
+    request = urllib.request.Request(url, headers={'User-Agent': 'GugudanExpedition-Desktop/1.0'})
+    with urllib.request.urlopen(request, timeout=timeout) as response, destination.open('wb') as out:
+        shutil.copyfileobj(response, out)
+
+
+def sync_web_bundle(profile, runtime):
+    """Download, verify, and register a release bundle without touching user data."""
+    if not runtime:
+        return
+    runtime_id = runtime['runtime_id']
+    try:
+        manifest = _fetch_json(MANIFEST_URL)
+        bundle_url = manifest.get('bundle_url', '')
+        expected_sha256 = (manifest.get('sha256') or '').strip().lower()
+        if not bundle_url.startswith('https://') or len(expected_sha256) != 64:
+            return
+
+        with tempfile.TemporaryDirectory(prefix='gugudan-sync-', dir=profile) as tmp_name:
+            tmp_dir = Path(tmp_name)
+            archive_path = tmp_dir / 'web-bundle.zip'
+            extracted_web = tmp_dir / 'web'
+            extracted_web.mkdir(parents=True, exist_ok=True)
+
+            _download_file(bundle_url, archive_path)
+            if sha256_file(archive_path).lower() != expected_sha256:
+                return
+
+            _safe_extract_zip(archive_path, extracted_web)
+            files = inspect_web_tree(extracted_web)
+            build_id = hash_document(files)
+
+            release_dir = release_directory(profile, runtime_id, build_id)
+            if not (release_dir / 'release.json').is_file():
+                stage_dir = release_dir.parent / f'.stage-{build_id}-{os.getpid()}'
+                if stage_dir.exists():
+                    shutil.rmtree(stage_dir, ignore_errors=True)
+                shutil.copytree(extracted_web, stage_dir / 'web')
+                write_json_atomic(
+                    stage_dir / 'release.json',
+                    {
+                        'schema': SCHEMA,
+                        'runtime_id': runtime_id,
+                        'build_id': build_id,
+                        'version': manifest.get('version', ''),
+                        'files': files,
+                    },
+                )
+                if release_dir.exists():
+                    shutil.rmtree(release_dir, ignore_errors=True)
+                os.replace(stage_dir, release_dir)
+
+            validate_release(profile, runtime_id, build_id)
+            write_json_atomic(
+                profile / STATE_FILE,
+                {
+                    'schema': SCHEMA,
+                    'runtime_id': runtime_id,
+                    'active_web': build_id,
+                },
+            )
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, zipfile.BadZipFile, urllib.error.URLError):
+        return
+
+
 def main():
     import webview
     # A windowed Windows executable has no standard streams by default.
@@ -106,6 +212,7 @@ def main():
         profile.mkdir(parents=True, exist_ok=True)
         server.configure_data_dir(data_directory(profile))
         runtime = read_runtime(server.ROOT / 'runtime.json') if getattr(sys, 'frozen', False) else None
+        sync_web_bundle(profile, runtime)
         server.configure_web_root(select_web_root(profile, runtime, server.ROOT / 'dist'))
         httpd, _ = server.create_server()
     except OSError as error:
