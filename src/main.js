@@ -1099,7 +1099,14 @@ new MutationObserver(()=>{if(!gameSoundActive())stopGameSounds()}).observe(docum
 document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
-const soundSetting=document.createElement('div');soundSetting.className='row';soundSetting.innerHTML='<label>효과음<select id="soundEnabled"><option value="on">켜기</option><option value="off">끄기</option></select></label><label>효과음 음량<input id="soundVolume" type="range" min="0" max="100" step="5"></label>';$('displayTools').append(soundSetting);$('soundEnabled').value=soundPrefs.enabled?'on':'off';$('soundVolume').value=String(Math.round(soundPrefs.volume*100));
+const soundSetting=document.createElement('div');soundSetting.className='row sound-control-row';
+soundSetting.innerHTML='<div class="sound-toggle-group"><span class="sound-toggle-label">효과음</span><label class="switch-toggle"><input id="sfxToggle" type="checkbox"><span class="switch-slider" aria-hidden="true"></span></label><select id="soundEnabled" hidden aria-hidden="true" tabindex="-1"><option value="on">켜기</option><option value="off">끄기</option></select></div><label class="sound-volume-group">효과음 음량<input id="soundVolume" type="range" min="0" max="100" step="5"></label>';
+$('displayTools').append(soundSetting);
+const bgmVolKey='gugudan-v36-bgm-volume';
+const bgmVolInit=Math.max(0,Math.min(100,Number(localStorage.getItem(bgmVolKey)??'60')||0));
+const bgmControlRow=document.createElement('div');bgmControlRow.className='row sound-control-row';
+bgmControlRow.innerHTML='<div class="sound-toggle-group"><span class="sound-toggle-label">배경음악</span><label class="switch-toggle"><input id="bgmEnabled" type="checkbox"><span class="switch-slider" aria-hidden="true"></span></label></div><label class="sound-volume-group">배경음악 음량<input id="bgmVolume" type="range" min="0" max="100" step="5" value="'+bgmVolInit+'"></label>';
+$('displayTools').append(bgmControlRow);$('soundEnabled').value=soundPrefs.enabled?'on':'off';if($('sfxToggle'))$('sfxToggle').checked=Boolean(soundPrefs.enabled);if($('bgmEnabled'))$('bgmEnabled').checked=(localStorage.getItem('gugudan-v36-bgm')??'on')!=='off';$('soundVolume').value=String(Math.round(soundPrefs.volume*100));
 const bgmPrefKey = 'gugudan-v36-bgm';
 const bgmInitialOn = (localStorage.getItem(bgmPrefKey) ?? 'on') !== 'off';
 const bgmSetting = document.createElement('div');
@@ -1147,6 +1154,31 @@ const updateSoundVolume=()=>{
 };
 $('soundVolume').oninput=updateSoundVolume;
 $('soundVolume').onchange=updateSoundVolume;
+
+const syncBgmAudioState=()=>{
+  const enabled=Boolean(document.getElementById('bgmEnabled')?.checked);
+  const volPct=Math.max(0,Math.min(100,Number(document.getElementById('bgmVolume')?.value??bgmVolInit)||0));
+  window.__gugudanBgmEnabled=enabled;
+  localStorage.setItem('gugudan-v36-bgm',enabled?'on':'off');
+  localStorage.setItem(bgmVolKey,String(volPct));
+  const bgm=window.__gugudanBgm;
+  if(bgm){
+    bgm.muted=!enabled;
+    bgm.volume=volPct/100;
+    if(!enabled){try{bgm.pause()}catch{}}
+    else if(document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing')){bgm.play().catch(()=>{})}
+  }
+};
+document.getElementById('bgmEnabled')?.addEventListener('change',syncBgmAudioState);
+document.getElementById('bgmVolume')?.addEventListener('input',syncBgmAudioState);
+document.getElementById('bgmVolume')?.addEventListener('change',syncBgmAudioState);
+document.getElementById('sfxToggle')?.addEventListener('change',(e)=>{
+  const on=Boolean(e.target.checked);
+  $('soundEnabled').value=on?'on':'off';
+  $('soundEnabled').dispatchEvent(new Event('change',{bubbles:true}));
+});
+syncBgmAudioState();
+
 (()=>{
  const settingsBody=document.querySelector('#settingsPanel .settings-body');
  if(!settingsBody||$('settingsConnectTools'))return;
