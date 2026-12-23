@@ -2891,3 +2891,165 @@ body[data-learning-view=list] .day-card-main .day-dan {
 .matrix-cell-btn small {
   font-size: 0.6875rem;
 }
+
+/* ===== V8: 모바일 세로 맵 0px 붕괴 방지(좌우 꽉 채움) + 오답 팝업 화면 중앙 배치 ===== */
+@media screen and (max-width: 1023px) and (orientation: portrait),
+       screen and (pointer: coarse) and (hover: none) and (orientation: portrait) {
+  body[data-learning-view="map"]:not(.testing) .adventure-panel {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  body[data-learning-view="map"]:not(.testing) .adventure-map-viewport {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  body[data-learning-view="map"]:not(.testing) .adventure-map {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    background-image: var(--portrait-background-image, var(--map-background-image)) !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+  }
+}
+
+/* 오답 체크리스트 작은 팝업: 화면 정중앙 표시 */
+.matrix-cell-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  z-index: 90;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 100vmax rgba(16, 26, 49, 0.42), 0 16px 40px rgba(23, 36, 55, 0.32);
+  display: grid;
+  gap: 10px;
+}
+.matrix-cell-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.matrix-cell-popup-close {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.matrix-cell-popup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.matrix-cell-popup .warning-action {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--control-line);
+}
+
+/* ===== V9: 오답 체크리스트 헤더 버튼(오답만 복습 / 전체 오답 삭제) 줄바꿈 정리 ===== */
+.wrong-panel .matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+.wrong-panel .matrix-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: keep-all;
+}
+.wrong-panel .matrix-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.wrong-panel .matrix-head-actions button {
+  min-height: 42px;
+  min-block-size: 42px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+@media screen and (max-width: 600px) {
+  .wrong-panel .matrix-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .wrong-panel .matrix-head-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .wrong-panel .matrix-head-actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+}
+@container (max-width: 540px) {
+  .wrong-panel .matrix-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .wrong-panel .matrix-head-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .wrong-panel .matrix-head-actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+}
+
+/* ===== V10: 오답 요약 카드(.stats) 가운데 정렬 + 모바일 하단 내비게이션 바 하단 밀착 ===== */
+.wrong-panel .stats span {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+@media screen and (max-width: 760px) {
+  .view-tabs {
+    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.25));
+  }
+}
+
+/* ===== V11: 모바일 세로 맵 21~23번 숫자 배지를 체크포인트 원 상단에 겹쳐 배치 (3단계 팻말 가림 방지) ===== */
+@media screen and (max-width: 1023px) and (orientation: portrait),
+       screen and (pointer: coarse) and (hover: none) and (orientation: portrait) {
+  body[data-learning-view="map"] .adventure-map .map-point:is([data-day="21"], [data-day="22"], [data-day="23"]):is(.locked, .passed, .active)::after {
+    top: -5px;
+    bottom: auto;
+  }
+}
