@@ -1153,24 +1153,6 @@ $('bgmVolume').oninput=syncBgmAudioState;
 $('bgmVolume').onchange=syncBgmAudioState;
 paintSoundVolume();
 syncBgmAudioState();
-
-const syncBgmAudioState=()=>{
-  const enabled=Boolean(document.getElementById('bgmEnabled')?.checked);
-  const volPct=Math.max(0,Math.min(100,Number(document.getElementById('bgmVolume')?.value??bgmVolInit)||0));
-  window.__gugudanBgmEnabled=enabled;
-  localStorage.setItem('gugudan-v36-bgm',enabled?'on':'off');
-  localStorage.setItem(bgmVolKey,String(volPct));
-  const bgm=window.__gugudanBgm;
-  if(bgm){
-    bgm.muted=!enabled;
-    bgm.volume=volPct/100;
-    if(!enabled){try{bgm.pause()}catch{}}
-    else if(document.body.dataset.learningView==='map'&&!document.body.classList.contains('testing')){bgm.play().catch(()=>{})}
-  }
-};
-document.getElementById('bgmEnabled')?.addEventListener('change',syncBgmAudioState);
-document.getElementById('bgmVolume')?.addEventListener('input',syncBgmAudioState);
-document.getElementById('bgmVolume')?.addEventListener('change',syncBgmAudioState);
 document.getElementById('sfxToggle')?.addEventListener('change',(e)=>{
   const on=Boolean(e.target.checked);
   $('soundEnabled').value=on?'on':'off';
@@ -2107,7 +2089,8 @@ else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListene
 })();
 
 // === Adventure Map BGM Controller ===
-const mapBgm = new Audio('/assets/sounds/adventure_bgm.mp3');
+window.__gugudanBgm = window.__gugudanBgm || new Audio('/assets/sounds/adventure_bgm.mp3');
+const mapBgm = window.__gugudanBgm;
 mapBgm.loop = true;
 mapBgm.preload = 'auto';
 
@@ -2195,11 +2178,11 @@ try {
 })();
 /* === Adventure BGM Loop (Map View Only) === */
 (() => {
-  if (window.__gugudanBgm) {
-    try { window.__gugudanBgm.pause(); } catch {}
-  }
   const bgm = window.__gugudanBgm || new Audio('/assets/sounds/adventure_bgm.mp3');
   window.__gugudanBgm = bgm;
+  if (typeof mapBgm !== 'undefined' && mapBgm && mapBgm !== bgm) {
+    try { mapBgm.pause(); mapBgm.currentTime = 0; } catch {}
+  }
   bgm.loop = true;
   bgm.preload = 'auto';
 
