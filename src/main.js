@@ -149,9 +149,38 @@ async function initializeRecords(){
   while(true){
    $('startupStatus').textContent='맥 서버 연결 중…';$('startupRetry').hidden=true;
    try{
-    const remote=await fetchRemoteRecord();data=remote.data;revision=remote.revision;
+    const snap=readSnapshot();
+    const pendingOnBoot=readJournal();
+    const remotePromise=fetchRemoteRecord();
+    let remote;
+    if(snap&&!pendingOnBoot.length){
+     const fast=await Promise.race([
+      remotePromise.then(value=>({ok:true,value}),error=>({ok:false,error})),
+      new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),700))
+     ]);
+     if(fast.timeout){
+      data=snap.data;revision=snap.revision||'';lastSaved=lastQueued=JSON.stringify(data);diskReady=false;queue=[];
+      status('서버 동기화 중…');
+      remotePromise.then(r=>{
+       if(run||queue.length||JSON.stringify(data)!==lastQueued)return;
+       const base=JSON.stringify(data);
+       revision=r.revision;diskReady=true;conflict=false;
+       writeSnapshot(r.data,r.revision);
+       if(r.revision!==snap.revision){applyRemote(r.data);if(base!==JSON.stringify(data))render()}
+       status('● 파일 저장 연결 완료');
+      }).catch(err=>{
+       if(!diskReady)status(connectionError(err),true);
+      });
+      return;
+     }
+     if(!fast.ok)throw fast.error;
+     remote=fast.value;
+    }else{
+     remote=await remotePromise;
+    }
+    data=remote.data;revision=remote.revision;
     writeSnapshot(data,revision);
-    lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=readJournal();
+    lastSaved=lastQueued=JSON.stringify(data);diskReady=true;queue=pendingOnBoot;
     if(queue.length){data=copy(queue[queue.length-1].data);lastQueued=JSON.stringify(data);flushQueue()}
     else status('● 파일 저장 연결 완료');
     return;
@@ -231,11 +260,11 @@ async function refreshDeviceCount(regenerate=true){
  if(regenerate&&pairingUrl&&pairAddressUsed!==selectedPairAddress()&&!$('refreshPair').disabled)void issuePairQR();
  return info;
 }
-async function issuePairQR(){
+async function issuePairQR(skipRefresh=false){
  clearPairQR();const generation=pairGeneration;
  $('refreshPair').disabled=true;pairAddressMode.disabled=true;$('pairStatus').textContent='QR코드 발급 중…';
  try{
-  await refreshDeviceCount(false);
+  if(!skipRefresh)await refreshDeviceCount(false);
   if(generation!==pairGeneration||!$('connectPanel').open)return;
   const response=await pairRequest('/api/pairing',{address:pairAddressMode.value});
   if(!response.ok)throw Error();
@@ -260,7 +289,7 @@ async function openDeviceConnection(){
   if(info.canPair){
    if(!info.hostnameUrl)$('connectHelp').textContent='컴퓨터와 아이폰을 같은 Wi-Fi에 연결하세요.';
    $('lanQR').hidden=true;
-   await issuePairQR();
+   await issuePairQR(true);
    if($('connectPanel').open)devicePoll=setInterval(()=>refreshDeviceCount().catch(()=>{}),3000);
   }else if(cloudMode){
    const qr=await apiFetch('/connect.svg');
@@ -268,8 +297,8 @@ async function openDeviceConnection(){
   }
  }catch{$('connectHelp').textContent='기기 연결 정보를 불러오지 못했습니다.'}
 }
-$('refreshPair').onclick=issuePairQR;
-pairAddressMode.onchange=()=>{writePreference('gugudan-pair-address',pairAddressMode.value);showPairAddress();void issuePairQR()};
+$('refreshPair').onclick=()=>issuePairQR(false);
+pairAddressMode.onchange=()=>{writePreference('gugudan-pair-address',pairAddressMode.value);showPairAddress();void issuePairQR(true)};
 $('revokeDevices').onclick=async()=>{
  if(!await confirmAction('등록된 모든 기기의 자동 로그인을 해제할까요?'))return;
  try{
@@ -1951,4 +1980,59 @@ else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListene
     nav.classList.remove('is-scroll-hidden');
     lastTop = scroller.scrollTop;
   });
+})();
+
+// ===== V12: 웹 버전 ESC 키로 열린 창/팝업/메뉴 최상단부터 순차 닫기 =====
+(() => {
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.isComposing) return;
+
+    // 1. 커스텀 셀렉트 드롭다운이 열려 있으면 select-popover.js가 먼저 닫도록 양보
+    if (document.querySelector('.select-popover-trigger[aria-expanded="true"]')) return;
+
+    // 2. 오답 체크리스트 팝업(.matrix-cell-popup) 닫기
+    const matrixPopup = document.querySelector('.matrix-cell-popup');
+    if (matrixPopup) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      matrixPopup.remove();
+      return;
+    }
+
+    // 3. 열려 있는 <dialog> (설정, 기기 연결, 미션, 의상, 수동 통과, 확인창 등) 최상단 닫기
+    const openDialogs = [...document.querySelectorAll('dialog[open]')];
+    if (openDialogs.length) {
+      const topDialog = openDialogs[openDialogs.length - 1];
+      // 다이얼로그 내부에 열린 드롭다운 메뉴가 있으면 먼저 닫기
+      const innerMenu = topDialog.querySelector('details[open]:is(.teacher-popover, .mission-management, .game-student-picker)');
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (innerMenu) {
+        innerMenu.open = false;
+        innerMenu.querySelector('summary')?.focus({ preventScroll: true });
+      } else {
+        topDialog.close('cancel');
+      }
+      return;
+    }
+
+    // 4. 일반 화면에 열린 팝오버/드롭다운 메뉴 닫기
+    const openMenus = [...document.querySelectorAll('details[open]:is(.game-student-picker, .teacher-popover, .mission-management)')];
+    if (openMenus.length) {
+      const topMenu = openMenus[openMenus.length - 1];
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      topMenu.open = false;
+      topMenu.querySelector('summary')?.focus({ preventScroll: true });
+      return;
+    }
+
+    // 5. 검사 준비/결과 창(#result)이 열려 있으면 닫기
+    const resultPanel = document.getElementById('result');
+    if (resultPanel && !resultPanel.hidden && !document.body.classList.contains('testing')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      resultPanel.hidden = true;
+    }
+  }, { capture: true });
 })();
