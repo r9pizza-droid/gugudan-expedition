@@ -29,7 +29,7 @@ from web_release import (
 )
 
 MANIFEST_URL = (
-    'https://github.com/r9pizza-droid/gugudan-expedition/releases/latest/download/manifest.json'
+    'https://github.com/r9pizza-droid/gugudan-expedition/releases/download/web-latest/manifest.json'
 )
 SYNC_TIMEOUT_SEC = 8
 
