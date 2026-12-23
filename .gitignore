@@ -20,3 +20,7 @@ release/
 # Machine-specific Node dependencies and generated web builds
 node_modules/
 dist/
+
+web-bundle.zip
+release_tmp/
+release_tmp_check/
