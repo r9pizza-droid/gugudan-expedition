@@ -2870,3 +2870,54 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   }
 }
 
+
+/* === Retro Map Top Student Picker Styles === */
+.map-retro-student-picker {
+  position: relative;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 3px solid #24332c;
+  border-radius: 4px;
+  background: #f5eed6;
+  color: #1c2822;
+  box-shadow: 0 3px 0 #24332c, inset 0 0 0 2px #fff9e6;
+  font-family: var(--pixel-font, var(--mono, ui-monospace, monospace));
+}
+.map-retro-student-label {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  padding: 2px 6px;
+  background: #2c5e3b;
+  color: #fef9e7;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+#mapStudentSelect {
+  min-width: 120px;
+  max-width: 190px;
+  height: 30px;
+  padding: 2px 8px;
+  border: 2px solid #24332c;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #1c2822;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media screen and (max-width: 768px) {
+  .map-retro-student-picker {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  #mapStudentSelect {
+    min-width: 96px;
+    max-width: 140px;
+    height: 28px;
+    font-size: .76rem;
+  }
+}
