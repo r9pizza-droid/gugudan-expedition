@@ -2130,30 +2130,58 @@ try {
     });
   }
 })();
-
-/* === Adventure BGM Loop === */
+/* === Adventure BGM Loop (Map View Only) === */
 (() => {
-  const bgm = new Audio('/assets/sounds/adventure_bgm.mp3');
+  if (window.__gugudanBgm) {
+    try { window.__gugudanBgm.pause(); } catch {}
+  }
+  const bgm = window.__gugudanBgm || new Audio('/assets/sounds/adventure_bgm.mp3');
+  window.__gugudanBgm = bgm;
   bgm.loop = true;
   bgm.preload = 'auto';
-  const syncBgm = () => {
+
+  let unlocked = false;
+  const isMapActive = () =>
+    document.body?.dataset.learningView === 'map' &&
+    !document.body?.classList.contains('testing') &&
+    document.visibilityState !== 'hidden';
+
+  const syncBgm = (allowPlay = false) => {
     const vol = (typeof soundPrefs === 'object' && Number.isFinite(soundPrefs.volume)) ? soundPrefs.volume : 0.45;
     const enabled = (typeof soundPrefs === 'object') ? Boolean(soundPrefs.enabled) : true;
     bgm.volume = Math.max(0, Math.min(1, vol * 0.45));
-    if (!enabled || bgm.volume === 0) {
-      bgm.pause();
+
+    if (!isMapActive() || !enabled || bgm.volume === 0) {
+      if (!bgm.paused) bgm.pause();
       return;
     }
-    bgm.play().catch(() => {});
+    if ((allowPlay || unlocked) && bgm.paused) {
+      bgm.play().then(() => { unlocked = true; }).catch(() => {});
+    }
   };
-  const unlockBgm = () => {
-    syncBgm();
-  };
-  document.addEventListener('pointerdown', unlockBgm, { passive: true });
-  document.addEventListener('keydown', unlockBgm, { passive: true });
-  const soundEnabledEl = document.getElementById('soundEnabled');
-  const soundVolumeEl = document.getElementById('soundVolume');
-  soundEnabledEl?.addEventListener('change', () => setTimeout(syncBgm, 0));
-  soundVolumeEl?.addEventListener('input', () => setTimeout(syncBgm, 0));
-  soundVolumeEl?.addEventListener('change', () => setTimeout(syncBgm, 0));
+
+  if (!window.__gugudanBgmBound) {
+    window.__gugudanBgmBound = true;
+    const onInteract = () => {
+      unlocked = true;
+      syncBgm(true);
+    };
+    document.addEventListener('pointerdown', onInteract, { passive: true });
+    document.addEventListener('keydown', onInteract, { passive: true });
+    document.addEventListener('visibilitychange', () => syncBgm(false));
+
+    const observer = new MutationObserver(() => syncBgm(false));
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-learning-view', 'class'],
+    });
+
+    const soundEnabledEl = document.getElementById('soundEnabled');
+    const soundVolumeEl = document.getElementById('soundVolume');
+    soundEnabledEl?.addEventListener('change', () => setTimeout(() => syncBgm(true), 0));
+    soundVolumeEl?.addEventListener('input', () => setTimeout(() => syncBgm(false), 0));
+    soundVolumeEl?.addEventListener('change', () => setTimeout(() => syncBgm(true), 0));
+  }
+
+  syncBgm(false);
 })();
