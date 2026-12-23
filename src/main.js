@@ -2044,7 +2044,7 @@ else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListene
 })();
 
 // === Adventure Map BGM Controller ===
-const mapBgm = new Audio('/assets/sounds/dventure_bgm.mp3');
+const mapBgm = new Audio('/assets/sounds/adventure_bgm.mp3');
 mapBgm.loop = true;
 mapBgm.preload = 'auto';
 
