@@ -2615,3 +2615,47 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
   border-color:var(--sign-outline,#12441c);
  }
 }
+
+/* === Countdown & Map Point Alignment Patch === */
+#question.is-countdown {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 184px;
+  padding: 20px 16px;
+}
+#question .countdown-sprite {
+  width: clamp(96px, 26vw, 156px);
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+#question .countdown-number {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1.1;
+  font-weight: 850;
+}
+#question .countdown-caption {
+  font-size: clamp(1rem, 2.6vw, 1.375rem) !important;
+  line-height: 1.4;
+  font-weight: 700;
+  max-width: 28ch;
+  text-align: center;
+  word-break: keep-all;
+}
+body[data-learning-view=map].testing #question:not(.is-countdown) {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+}
+.map-point {
+  display: grid !important;
+  place-items: center !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  text-indent: 0;
+}
+.map-point > span,
+.map-point {
+  padding-top: 2px;
+}
