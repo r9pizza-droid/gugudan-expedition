@@ -2659,3 +2659,20 @@ body[data-learning-view=map].testing #question:not(.is-countdown) {
 .map-point {
   padding-top: 2px;
 }
+
+/* === Unpassed Checkpoint Centering Patch === */
+.adventure-map .map-point,
+body[data-learning-view=map] .adventure-map .map-point {
+  display: grid !important;
+  place-items: center !important;
+  align-content: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+.adventure-map .map-point:not(.passed),
+body[data-learning-view=map] .adventure-map .map-point:not(.passed) {
+  padding-top: 0.08em !important;
+  text-shadow: 0 1px 0 #fff8dc !important;
+}
