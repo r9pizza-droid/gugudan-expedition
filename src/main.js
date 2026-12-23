@@ -2042,3 +2042,42 @@ else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListene
     img.src = src;
   });
 })();
+
+// === Adventure Map BGM Controller ===
+const mapBgm = new Audio('/assets/sounds/dventure_bgm.mp3');
+mapBgm.loop = true;
+mapBgm.preload = 'auto';
+
+function syncMapBgm() {
+  const isMapHome =
+    document.body.dataset.learningView === 'map' &&
+    document.body.dataset.view === 'days' &&
+    !document.body.classList.contains('testing') &&
+    document.getElementById('test')?.hidden !== false &&
+    document.getElementById('result')?.hidden !== false &&
+    !document.hidden;
+
+  if (!isMapHome) {
+    mapBgm.pause();
+    return;
+  }
+
+  const soundEnabled = typeof le === 'object' ? le.enabled !== false : true;
+  const soundVolume = typeof le === 'object' && Number.isFinite(le.volume) ? le.volume : 0.45;
+  mapBgm.muted = !soundEnabled;
+  mapBgm.volume = Math.min(1, Math.max(0, soundVolume * 0.6));
+  mapBgm.play().catch(() => {});
+}
+
+new MutationObserver(syncMapBgm).observe(document.body, {
+  attributes: true,
+  attributeFilter: ['data-learning-view', 'data-view', 'class'],
+});
+for (const id of ['test', 'result']) {
+  const el = document.getElementById(id);
+  el && new MutationObserver(syncMapBgm).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+}
+document.addEventListener('visibilitychange', syncMapBgm);
+window.addEventListener('focus', syncMapBgm);
+document.addEventListener('pointerdown', syncMapBgm, { passive: true });
+syncMapBgm();
