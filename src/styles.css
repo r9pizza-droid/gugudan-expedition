@@ -2869,3 +2869,33 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
     border-radius: 0;
   }
 }
+
+
+/* === Student Select-Popover Spacing & Center Align === */
+label:has(.select-popover),
+.student-panel label,
+.student-row,
+.student-picker-row {
+  gap: 12px;
+}
+
+.select-popover {
+  margin-left: 10px;
+}
+
+.select-popover-trigger {
+  position: relative;
+  justify-content: center;
+  padding: 6px 36px;
+}
+
+.select-popover-trigger .menu-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.select-popover-trigger[aria-expanded="true"] .menu-chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
