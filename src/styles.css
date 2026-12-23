@@ -2819,3 +2819,27 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   height: var(--wrong-check-size);
   flex: none;
 }
+
+/* === Wrong Panel Reset Button Sizing === */
+.wrong-panel .matrix-dan-head {
+  align-items: center;
+  gap: 8px;
+}
+.wrong-panel .matrix-dan-head button,
+.wrong-panel .matrix-dan-head [data-reset-dan] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  min-inline-size: 0;
+  height: 28px;
+  min-height: 28px;
+  min-block-size: 28px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: .75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
+}
