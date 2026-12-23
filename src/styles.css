@@ -2676,3 +2676,48 @@ body[data-learning-view=map] .adventure-map .map-point:not(.passed) {
   padding-top: 0.08em !important;
   text-shadow: 0 1px 0 #fff8dc !important;
 }
+
+/* === Retro 8-Bit Settings Panel (Map Mode) === */
+body[data-learning-view="map"] #settingsPanel[open] {
+  border: 16px solid transparent;
+  border-radius: 0;
+  border-image: url(/assets/button_default-BAyAgDGb.png) 34 40 34 40 fill stretch;
+  background: transparent;
+  color: #292016;
+  box-shadow: 0 0 0 4px #315a9a, 0 10px 0 #080f20;
+  image-rendering: pixelated;
+  font-family: var(--game-font);
+}
+body[data-learning-view="map"] #settingsPanel .settings-heading {
+  background: transparent;
+  border-bottom: 2px solid #b18b4d;
+}
+body[data-learning-view="map"] #settingsPanel :is(h2, h3, p, label, strong, .muted) {
+  color: #292016;
+}
+body[data-learning-view="map"] #settingsPanel .settings-group + .settings-group {
+  border-top: 2px solid #b18b4d;
+}
+body[data-learning-view="map"] #settingsPanel :is(button, select, .settings-heading button) {
+  border: 10px solid transparent;
+  border-radius: 0;
+  border-image: url(/assets/button_default-BAyAgDGb.png) 34 40 34 40 fill stretch;
+  background: transparent;
+  color: #292016;
+  box-shadow: none;
+  image-rendering: pixelated;
+  font-family: var(--game-font);
+}
+body[data-learning-view="map"] #settingsPanel button.primary {
+  border-image-source: url(/assets/button_selected-B9L7Vgoa.png);
+}
+body[data-learning-view="map"] #settingsPanel :is(button, select):active:not(:disabled) {
+  border-image-source: url(/assets/button_pressed-BmOlAWvK.png);
+}
+body[data-learning-view="map"] #settingsPanel button:disabled {
+  border-image-source: url(/assets/button_disabled-DAxxykCD.png);
+  color: #54504c;
+}
+body[data-learning-view="map"] #settingsPanel input[type="range"] {
+  accent-color: #16589b;
+}
