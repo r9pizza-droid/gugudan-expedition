@@ -2873,8 +2873,10 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
 
 /* === Retro Map Top Student Picker Styles === */
 .map-retro-student-picker {
-  position: relative;
-  z-index: 25;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  left: 12px;
+  z-index: 55;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2885,6 +2887,9 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   color: #1c2822;
   box-shadow: 0 3px 0 #24332c, inset 0 0 0 2px #fff9e6;
   font-family: var(--pixel-font, var(--mono, ui-monospace, monospace));
+}
+.map-retro-student-picker[hidden] {
+  display: none;
 }
 .map-retro-student-label {
   font-size: .72rem;
@@ -2911,6 +2916,8 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
 }
 @media screen and (max-width: 768px) {
   .map-retro-student-picker {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    left: 8px;
     padding: 4px 8px;
     gap: 6px;
   }
