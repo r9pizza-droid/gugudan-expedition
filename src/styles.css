@@ -2796,3 +2796,22 @@ body[data-learning-view="map"] #settingsPanel input[type="range"] {
   color: var(--danger);
   border-color: var(--danger);
 }
+
+/* === Wrong Panel Compact 3x3 Cell Size === */
+.wrong-panel .matrix-dan-card {
+  padding: 6px;
+}
+.wrong-panel .matrix-dan-items {
+  gap: 3px;
+}
+.wrong-panel .matrix-cell-btn {
+  min-height: 26px;
+  height: 26px;
+  padding: 2px 3px;
+  font-size: .66rem;
+  border-radius: 5px;
+}
+.wrong-panel .matrix-cell-btn svg {
+  width: 12px;
+  height: 12px;
+}
