@@ -3157,3 +3157,31 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
   overflow-wrap: normal;
   text-align: center;
 }
+
+/* >>> GUGUDAN_BULK_PASS_GRID >>> */
+.bulk-pass-days {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 8px 12px !important;
+  max-height: min(52vh, 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+.bulk-pass-days > * {
+  min-width: 0 !important;
+}
+.bulk-pass-days label {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.35;
+}
+.bulk-pass-days input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+/* <<< GUGUDAN_BULK_PASS_GRID <<< */
