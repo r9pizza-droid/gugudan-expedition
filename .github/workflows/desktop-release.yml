@@ -89,6 +89,9 @@ jobs:
           New-Item -ItemType Directory -Path $uploadDir -Force | Out-Null
           $uploadPath = Join-Path $uploadDir "구구단 원정대.exe"
           Copy-Item -LiteralPath $asset -Destination $uploadPath -Force
-          gh release upload "${{ github.ref_name }}" "$uploadPath" --repo "${{ github.repository }}" --clobber
+          $srcExe = (Resolve-Path -LiteralPath "$uploadPath").Path
+          $uploadExe = Join-Path (Split-Path -Parent $srcExe) "Gugudan-Expedition-Windows.exe"
+          if ($srcExe -ne $uploadExe) { Copy-Item -LiteralPath $srcExe -Destination $uploadExe -Force }
+          gh release upload "${{ github.ref_name }}" "${uploadExe}#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
