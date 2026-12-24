@@ -29,7 +29,7 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          APP_PATH=$(find . -maxdepth 5 -name "구구단 원정대.app" -type d | head -n 1)
+          APP_PATH="/Users/runner/Applications/구구단 원정대.app"; [ -d "$APP_PATH" ] || APP_PATH=$(find . "$HOME/Applications" -maxdepth 5 -name "구구단 원정대.app" -type d 2>/dev/null | head -n 1)
           test -n "$APP_PATH"
           codesign --force --deep --sign - "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
@@ -58,7 +58,7 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          APP_PATH=$(find . -maxdepth 5 -name "구구단 원정대.app" -type d | head -n 1)
+          APP_PATH="/Users/runner/Applications/구구단 원정대.app"; [ -d "$APP_PATH" ] || APP_PATH=$(find . "$HOME/Applications" -maxdepth 5 -name "구구단 원정대.app" -type d 2>/dev/null | head -n 1)
           test -n "$APP_PATH"
           codesign --force --deep --sign - "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
