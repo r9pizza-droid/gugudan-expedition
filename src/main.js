@@ -2625,3 +2625,70 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   const observer = new MutationObserver(() => restoreSettings());
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+/* === GUGUDAN_HARD_BGM_KILL_PATCH === */
+(() => {
+  const bgmNodes = new Set();
+  const bgmTimers = new Set();
+  const origSetInterval = window.setInterval.bind(window);
+  window.setInterval = function(fn, delay, ...args) {
+    const srcText = String(fn || '');
+    const id = origSetInterval(fn, delay, ...args);
+    if (srcText.includes('bgm') || srcText.includes('Bgm') || srcText.includes('osc')) bgmTimers.add(id);
+    return id;
+  };
+  const hookCtx = (Ctx) => {
+    if (!Ctx || Ctx.__gugudanHooked) return Ctx;
+    const Wrapped = new Proxy(Ctx, {
+      construct(target, args, newTarget) {
+        const ctx = Reflect.construct(target, args, newTarget);
+        const origOsc = ctx.createOscillator.bind(ctx);
+        ctx.createOscillator = function() {
+          const osc = origOsc();
+          bgmNodes.add({ ctx, osc });
+          return osc;
+        };
+        return ctx;
+      }
+    });
+    Wrapped.__gugudanHooked = true;
+    return Wrapped;
+  };
+  if (window.AudioContext) window.AudioContext = hookCtx(window.AudioContext);
+  if (window.webkitAudioContext) window.webkitAudioContext = hookCtx(window.webkitAudioContext);
+
+  const hardKillBgm = () => {
+    const el = document.getElementById('bgmEnabled');
+    const off = !el || !el.checked;
+    const volInput = document.getElementById('bgmVolume');
+    const vol = volInput ? Math.max(0, Math.min(1, Number(volInput.value || 0) / 100)) : 0.6;
+    if (off || vol === 0) {
+      if (typeof stopBgmLoop === 'function') { try { stopBgmLoop(); } catch {} }
+      for (const id of bgmTimers) { clearInterval(id); }
+      bgmTimers.clear();
+      document.querySelectorAll('audio').forEach(a => {
+        try { a.pause(); a.muted = true; if (a.dataset.bgm === 'true' || a.classList.contains('bgm')) a.currentTime = 0; } catch {}
+      });
+      for (const item of Array.from(bgmNodes)) {
+        try { item.osc.stop(); item.osc.disconnect(); } catch {}
+        bgmNodes.delete(item);
+      }
+      try { if (typeof bgmGain !== 'undefined' && bgmGain && typeof bgmCtx !== 'undefined' && bgmCtx) bgmGain.gain.setValueAtTime(0.0001, bgmCtx.currentTime); } catch {}
+      try { if (typeof bgmCtx !== 'undefined' && bgmCtx && bgmCtx.state === 'running') bgmCtx.suspend().catch(() => {}); } catch {}
+    } else {
+      document.querySelectorAll('audio[data-bgm="true"],audio.bgm').forEach(a => {
+        try { a.muted = false; a.volume = vol; } catch {}
+      });
+      try { if (typeof bgmGain !== 'undefined' && bgmGain && typeof bgmCtx !== 'undefined' && bgmCtx) bgmGain.gain.setValueAtTime(Math.max(0.0001, vol * 0.12), bgmCtx.currentTime); } catch {}
+    }
+  };
+
+  window.__gugudanHardKillBgm = hardKillBgm;
+  document.addEventListener('change', (e) => {
+    if (e.target && (e.target.id === 'bgmEnabled' || e.target.id === 'bgmVolume')) hardKillBgm();
+  }, true);
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'bgmVolume') hardKillBgm();
+  }, true);
+  setInterval(hardKillBgm, 250);
+})();
