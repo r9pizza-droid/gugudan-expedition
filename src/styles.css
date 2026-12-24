@@ -3016,3 +3016,25 @@ label:has(.select-popover),
     gap: 10px;
   }
 }
+
+
+/* === Map Settings Header Lock === */
+body[data-learning-view="map"] #settingsPanel[open] {
+  padding-top: 0;
+  scroll-padding-top: 84px;
+}
+
+body[data-learning-view="map"] #settingsPanel .settings-heading {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin-top: -16px;
+  padding-top: 16px;
+  background: #f5ecd6;
+  border-bottom: 2px solid #b18b4d;
+}
+
+body[data-learning-view="map"] #settingsPanel .settings-body {
+  position: relative;
+  z-index: 1;
+}
