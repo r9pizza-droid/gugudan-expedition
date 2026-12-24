@@ -2133,7 +2133,7 @@ function shouldPlayAdventureBgm(){
   return document.body.dataset.learningView === 'map' && (typeof dashboardGameOrigin === 'undefined' || !dashboardGameOrigin);
 }
 function syncAdventureBgm(){
-  const bgm = window.__gugudanBgm;
+  const bgm = window.__gugudanBgm || (window.__gugudanBgm = new Audio('/assets/sounds/adventure_bgm.mp3'));
   if(!bgm) return;
   if(!shouldPlayAdventureBgm()){
     try{ bgm.pause(); }catch{}
@@ -2142,7 +2142,8 @@ function syncAdventureBgm(){
   try{
     bgm.loop = true;
     bgm.muted = false;
-    if(typeof soundPrefs !== 'undefined') bgm.volume = soundPrefs.volume;
+    const vol = (typeof soundPrefs !== 'undefined' && Number.isFinite(soundPrefs.volume)) ? soundPrefs.volume : 0.45;
+    bgm.volume = vol > 0 ? vol : 0.45;
     if(bgm.paused) bgm.play().catch(()=>{});
   }catch{}
 }
@@ -2295,3 +2296,9 @@ document.addEventListener('click',(e)=>{
   if(btn && btn.textContent && btn.textContent.includes('검사 통과')) pauseAdventureBgm();
   if(btn && btn.textContent && btn.textContent.includes('모험 맵으로')) setTimeout(()=>syncAdventureBgm(), 50);
 },{capture:true});
+
+window.addEventListener('DOMContentLoaded', ()=>setTimeout(()=>syncAdventureBgm(), 120), {once:true});
+['pointerdown','keydown'].forEach(ev=>{
+  document.addEventListener(ev, ()=>{ if(typeof shouldPlayAdventureBgm==='function' && shouldPlayAdventureBgm()) syncAdventureBgm(); }, {passive:true});
+});
+setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }, 1500);
