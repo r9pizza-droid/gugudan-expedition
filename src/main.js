@@ -2114,6 +2114,39 @@ else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListene
 
 // === Adventure Map BGM Controller ===
 window.__gugudanBgm = window.__gugudanBgm || new Audio('/assets/sounds/adventure_bgm.mp3');
+function pauseAdventureBgm(){
+  const bgm = window.__gugudanBgm;
+  if(!bgm) return;
+  try{ bgm.pause(); }catch{}
+}
+function shouldPlayAdventureBgm(){
+  if(typeof soundPrefs !== 'undefined' && (!soundPrefs.enabled || soundPrefs.volume === 0)) return false;
+  if(document.body.classList.contains('testing')) return false;
+  const resultVisible = Array.from(document.querySelectorAll('button,div,section')).some(el => {
+    const txt = (el.textContent || '').trim();
+    if(!txt.includes('검사 통과')) return false;
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
+  });
+  if(resultVisible) return false;
+  return document.body.dataset.learningView === 'map' && (typeof dashboardGameOrigin === 'undefined' || !dashboardGameOrigin);
+}
+function syncAdventureBgm(){
+  const bgm = window.__gugudanBgm;
+  if(!bgm) return;
+  if(!shouldPlayAdventureBgm()){
+    try{ bgm.pause(); }catch{}
+    return;
+  }
+  try{
+    bgm.loop = true;
+    bgm.muted = false;
+    if(typeof soundPrefs !== 'undefined') bgm.volume = soundPrefs.volume;
+    if(bgm.paused) bgm.play().catch(()=>{});
+  }catch{}
+}
+
 const mapBgm = window.__gugudanBgm;
 mapBgm.loop = true;
 mapBgm.preload = 'auto';
@@ -2255,3 +2288,10 @@ try {
 
   syncBgm(false);
 })();
+
+new MutationObserver(()=>syncAdventureBgm()).observe(document.body,{attributes:true,attributeFilter:['data-learning-view','class'],childList:true,subtree:true});
+document.addEventListener('click',(e)=>{
+  const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+  if(btn && btn.textContent && btn.textContent.includes('검사 통과')) pauseAdventureBgm();
+  if(btn && btn.textContent && btn.textContent.includes('모험 맵으로')) setTimeout(()=>syncAdventureBgm(), 50);
+},{capture:true});
