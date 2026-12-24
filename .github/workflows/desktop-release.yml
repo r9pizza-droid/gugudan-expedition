@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-mac-arm64:
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       GUGUDAN_TARGET_ARCH: arm64
     steps:
@@ -79,12 +79,13 @@ jobs:
       - shell: pwsh
         run: |
           py -3 packaging/build.py --after-class
-          $asset = "release/구구단 원정대.exe"
+          $asset = Get-ChildItem -Path "release" -Filter "*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+if (-not $asset) { $asset = "dist/구구단 원정대.exe" }
           if (-not (Test-Path $asset)) { throw "Missing $asset" }
           gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" 2>$null
           if ($LASTEXITCODE -ne 0) {
             gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
           }
-          gh release upload "${{ github.ref_name }}" "$asset#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
+          Copy-Item -LiteralPath $asset -Destination "release/구구단 원정대.exe" -Force; gh release upload "${{ github.ref_name }}" "release/구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}

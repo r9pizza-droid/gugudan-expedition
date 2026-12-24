@@ -248,3 +248,11 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+import threading
+try:
+    from app_updater import run_update_popup_flow
+    threading.Thread(target=lambda: run_update_popup_flow(), daemon=True).start()
+except Exception:
+    pass
