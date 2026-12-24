@@ -2764,3 +2764,55 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   }
   window.addEventListener('load', () => setTimeout(checkAppUpdate, 1500));
 })();
+
+// >>> GUGUDAN_BULK_PASS_DOCK >>>
+if (typeof document !== 'undefined' && !window.__gugudanBulkPassDock) {
+  window.__gugudanBulkPassDock = true;
+  const dockBulkPassButton = () => {
+    const dialog = document.querySelector('dialog:has(.bulk-pass-days)') || document.getElementById('bulkPassDialog');
+    const btn =
+      document.querySelector('[data-bulk-pass-open]') ||
+      Array.from(document.querySelectorAll('button')).find((el) =>
+        (el.textContent || '').replace(/\s+/g, '').includes('여러일차통과처리') && !el.closest('dialog')
+      );
+    if (!btn) return;
+    btn.classList.add('bulk-pass-dock-btn');
+
+    const progressHost =
+      Array.from(document.querySelectorAll('section, div, header')).find((el) => {
+        const t = el.textContent || '';
+        return t.includes('완료') && t.includes('오답') && el.querySelector('select, .select-popover') && el.offsetHeight > 60 && el.offsetHeight < 320;
+      });
+
+    if (progressHost) {
+      let slot = progressHost.querySelector('.bulk-pass-dock-slot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.className = 'bulk-pass-dock-slot';
+        const rightSide =
+          progressHost.querySelector('[class*="meta"], [class*="summary"], [class*="stats"], [class*="right"]') ||
+          progressHost.lastElementChild;
+        if (rightSide && rightSide !== btn.parentElement) {
+          rightSide.appendChild(slot);
+        } else {
+          progressHost.appendChild(slot);
+        }
+      }
+      if (btn.parentElement !== slot) {
+        const prevWrap = btn.parentElement;
+        slot.appendChild(btn);
+        if (prevWrap && prevWrap !== document.body && prevWrap.children.length === 0 && (prevWrap.textContent || '').trim() === '') {
+          prevWrap.remove();
+        }
+      }
+    }
+    if (dialog && !dialog.dataset.docked) {
+      dialog.dataset.docked = '1';
+    }
+  };
+  const scheduleDock = () => requestAnimationFrame(dockBulkPassButton);
+  document.addEventListener('DOMContentLoaded', scheduleDock, { once: true });
+  window.addEventListener('load', scheduleDock, { once: true });
+  new MutationObserver(scheduleDock).observe(document.documentElement, { childList: true, subtree: true });
+}
+// <<< GUGUDAN_BULK_PASS_DOCK <<<
