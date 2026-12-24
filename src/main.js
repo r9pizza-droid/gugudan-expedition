@@ -1108,6 +1108,18 @@ function playGameSounds(names,{after=false,interrupt=false}={}){
 }
 function playGameSound(name,options){playGameSounds([name],options)}
 new MutationObserver(()=>{if(!gameSoundActive())stopGameSounds()}).observe(document.body,{attributes:true,attributeFilter:['data-learning-view']});
+function pauseExamAudio(){
+  try{stopGameSounds()}catch{}
+  document.querySelectorAll('audio').forEach(el=>{try{el.pause()}catch{}});
+}
+function resumeMapAudio(){
+  if(!gameSoundActive()||!soundPrefs.enabled||soundPrefs.volume===0)return;
+  try{unlockGameAudio()}catch{}
+  document.querySelectorAll('audio[data-bgm="true"],audio.bgm').forEach(el=>{
+    try{el.muted=false;el.volume=soundPrefs.volume;el.play().catch(()=>{})}catch{}
+  });
+}
+new MutationObserver(()=>{if(document.body.classList.contains('testing')||!gameSoundActive()){pauseExamAudio()}else{resumeMapAudio()}}).observe(document.body,{attributes:true,attributeFilter:['data-learning-view','class']});
 document.addEventListener('pointerdown',unlockGameAudio,{capture:true});
 document.addEventListener('click',unlockGameAudio,{capture:true});
 document.addEventListener('keydown',unlockGameAudio,{capture:true});
