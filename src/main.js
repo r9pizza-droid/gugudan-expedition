@@ -2765,25 +2765,55 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   window.addEventListener('load', () => setTimeout(checkAppUpdate, 1500));
 })();
 
-// >>> GUGUDAN_STUDENT_SELECT_SYNC >>>
-if (typeof document !== 'undefined' && !window.__gugudanStudentSelectSync) {
-  window.__gugudanStudentSelectSync = true;
-  const fitStudentSelects = () => {
-    document.querySelectorAll('select').forEach((sel) => {
-      const opts = Array.from(sel.options || []);
-      const looksLikeStudent =
-        sel.matches('[data-student-select], .student-select, .student-picker select, [data-student-dropdown] select') ||
-        (sel.closest('.student-panel, .student-toolbar, .student-header, [class*="student"]') && opts.length > 0);
-      if (!looksLikeStudent) return;
-      const maxLen = Math.max(3, ...opts.map((o) => (o.textContent || '').trim().length));
-      sel.style.width = `${Math.min(14, Math.max(7.5, maxLen * 1.15 + 3.2))}rem`;
-      sel.style.minWidth = '0';
-      sel.style.maxWidth = '14rem';
+// >>> GUGUDAN_STUDENT_NAME_WIDTH_SYNC >>>
+if (typeof document !== 'undefined' && !window.__gugudanExactStudentWidth) {
+  window.__gugudanExactStudentWidth = true;
+  const syncExactStudentWidth = () => {
+    const targets = Array.from(document.querySelectorAll(
+      'select, [role="combobox"], [data-student-select], [data-student-dropdown], .student-select, .student-dropdown, .student-picker'
+    )).filter((el) => {
+      const txt = (el.textContent || '') + ' ' + (el.id || '') + ' ' + (el.className || '');
+      return el.tagName === 'SELECT'
+        ? Array.from(el.options || []).some((o) => (o.textContent || '').trim().length >= 2) &&
+          (el.closest('[class*="student" i], [id*="student" i], [data-student]') || /학생|student/i.test(txt))
+        : /student|학생/i.test(txt);
     });
+    if (!targets.length) return;
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;white-space:nowrap;top:-9999px;left:-9999px;';
+    document.body.appendChild(probe);
+    try {
+      targets.forEach((el) => {
+        const cs = getComputedStyle(el);
+        probe.style.font = cs.font || `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const labels = el.tagName === 'SELECT'
+          ? Array.from(el.options || []).map((o) => (o.textContent || '').trim())
+          : [
+              (el.textContent || '').trim(),
+              ...Array.from(document.querySelectorAll('[role="option"]')).map((o) => (o.textContent || '').trim()),
+            ];
+        let maxPx = 0;
+        for (const label of labels) {
+          if (!label) continue;
+          probe.textContent = label;
+          maxPx = Math.max(maxPx, Math.ceil(probe.getBoundingClientRect().width));
+        }
+        if (maxPx > 0) {
+          const finalPx = Math.min(260, Math.max(92, maxPx + 56));
+          el.style.setProperty('width', `${finalPx}px`, 'important');
+          el.style.setProperty('min-width', `${finalPx}px`, 'important');
+          el.style.setProperty('max-width', `${finalPx}px`, 'important');
+          document.documentElement.style.setProperty('--student-dd-width', `${finalPx}px`);
+        }
+      });
+    } finally {
+      probe.remove();
+    }
   };
-  document.addEventListener('DOMContentLoaded', fitStudentSelects, { once: true });
-  const mo = new MutationObserver(() => fitStudentSelects());
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('load', fitStudentSelects, { once: true });
+  const schedule = () => requestAnimationFrame(syncExactStudentWidth);
+  document.addEventListener('DOMContentLoaded', schedule, { once: true });
+  window.addEventListener('load', schedule, { once: true });
+  document.addEventListener('click', () => setTimeout(syncExactStudentWidth, 0), true);
+  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
 }
-// <<< GUGUDAN_STUDENT_SELECT_SYNC <<<
+// <<< GUGUDAN_STUDENT_NAME_WIDTH_SYNC <<<
