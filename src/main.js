@@ -2764,3 +2764,26 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   }
   window.addEventListener('load', () => setTimeout(checkAppUpdate, 1500));
 })();
+
+// >>> GUGUDAN_STUDENT_SELECT_SYNC >>>
+if (typeof document !== 'undefined' && !window.__gugudanStudentSelectSync) {
+  window.__gugudanStudentSelectSync = true;
+  const fitStudentSelects = () => {
+    document.querySelectorAll('select').forEach((sel) => {
+      const opts = Array.from(sel.options || []);
+      const looksLikeStudent =
+        sel.matches('[data-student-select], .student-select, .student-picker select, [data-student-dropdown] select') ||
+        (sel.closest('.student-panel, .student-toolbar, .student-header, [class*="student"]') && opts.length > 0);
+      if (!looksLikeStudent) return;
+      const maxLen = Math.max(3, ...opts.map((o) => (o.textContent || '').trim().length));
+      sel.style.width = `${Math.min(14, Math.max(7.5, maxLen * 1.15 + 3.2))}rem`;
+      sel.style.minWidth = '0';
+      sel.style.maxWidth = '14rem';
+    });
+  };
+  document.addEventListener('DOMContentLoaded', fitStudentSelects, { once: true });
+  const mo = new MutationObserver(() => fitStudentSelects());
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', fitStudentSelects, { once: true });
+}
+// <<< GUGUDAN_STUDENT_SELECT_SYNC <<<

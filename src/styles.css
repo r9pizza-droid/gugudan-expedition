@@ -3158,36 +3158,14 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
   text-align: center;
 }
 
-/* >>> GUGUDAN_STUDENT_DROPDOWN_WIDTH >>> */
-[data-student-dropdown],
-.student-dropdown,
+/* >>> GUGUDAN_STUDENT_SELECT_FIT >>> */
+select[data-student-select],
 .student-select,
-.student-picker {
-  position: relative;
-  display: inline-flex;
-  width: fit-content;
-  max-width: 100%;
+.student-picker select,
+[data-student-dropdown] select {
+  width: auto;
+  min-width: 7.5rem;
+  max-width: 11rem;
+  field-sizing: content;
 }
-[data-student-dropdown] [role="listbox"],
-[data-student-dropdown] .dropdown-menu,
-[data-student-dropdown] .menu,
-.student-dropdown [role="listbox"],
-.student-dropdown .dropdown-menu,
-.student-dropdown .menu,
-.student-picker [role="listbox"],
-.student-picker .dropdown-menu,
-.student-picker .menu {
-  left: var(--dd-left, 0px);
-  right: auto;
-  width: var(--dd-width, max(100%, max-content));
-  min-width: var(--dd-width, 100%);
-  max-width: min(320px, 90vw);
-  box-sizing: border-box;
-}
-[data-student-dropdown] [role="option"],
-.student-dropdown [role="option"],
-.student-picker [role="option"] {
-  white-space: nowrap;
-  padding-inline: 12px;
-}
-/* <<< GUGUDAN_STUDENT_DROPDOWN_WIDTH <<< */
+/* <<< GUGUDAN_STUDENT_SELECT_FIT <<< */
