@@ -3038,3 +3038,107 @@ body[data-learning-view="map"] #settingsPanel .settings-body {
   position: relative;
   z-index: 1;
 }
+
+
+/* === Retro Sound Toggle & Slider === */
+body[data-learning-view="map"] #displayTools .sound-toggle-label,
+body[data-learning-view="map"] #displayTools .sound-volume-group {
+  color: #292016;
+  font-family: var(--game-font);
+  font-weight: 700;
+}
+
+body[data-learning-view="map"] #displayTools .switch-toggle {
+  width: 56px;
+  min-width: 56px;
+  max-width: 56px;
+  flex-basis: 56px;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  box-shadow: 0 2px 0 #292016;
+  image-rendering: pixelated;
+}
+
+body[data-learning-view="map"] #displayTools .switch-slider {
+  border-radius: 0;
+  background: #d8c7a3;
+  box-shadow: inset 0 2px 0 rgba(41, 32, 22, 0.25);
+}
+
+body[data-learning-view="map"] #displayTools .switch-slider::before {
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  background: #f7eed6;
+  box-shadow: 0 2px 0 #b18b4d;
+  transition: transform 0.14s steps(4);
+}
+
+body[data-learning-view="map"] #displayTools .switch-toggle input:checked + .switch-slider {
+  background: #c88a2b;
+}
+
+body[data-learning-view="map"] #displayTools .switch-toggle input:checked + .switch-slider::before {
+  transform: translateX(26px);
+  background: #fff8e4;
+}
+
+body[data-learning-view="map"] #displayTools input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+body[data-learning-view="map"] #displayTools input[type="range"]::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  background: linear-gradient(
+    to right,
+    #c88a2b 0%,
+    #c88a2b var(--volume-fill, 60%),
+    #d8c7a3 var(--volume-fill, 60%),
+    #d8c7a3 100%
+  );
+  box-shadow: inset 0 2px 0 rgba(41, 32, 22, 0.25);
+}
+
+body[data-learning-view="map"] #displayTools input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  background: #f7eed6;
+  box-shadow: 0 2px 0 #b18b4d;
+}
+
+body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-track {
+  height: 12px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  background: #d8c7a3;
+}
+
+body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 22px;
+  border-radius: 0;
+  border: 2px solid #292016;
+  background: #f7eed6;
+  box-shadow: 0 2px 0 #b18b4d;
+}
