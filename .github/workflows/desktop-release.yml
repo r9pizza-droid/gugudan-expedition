@@ -80,7 +80,7 @@ jobs:
         run: |
           py -3 packaging/build.py --after-class
           $asset = Get-ChildItem -Path "release" -Filter "*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (-not $asset) { $asset = "dist/구구단 원정대.exe" }
+          if (-not $asset) { $asset = "dist/구구단 원정대.exe" }
           if (-not (Test-Path $asset)) { throw "Missing $asset" }
           gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" 2>$null
           if ($LASTEXITCODE -ne 0) {
