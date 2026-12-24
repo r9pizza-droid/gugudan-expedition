@@ -3313,3 +3313,39 @@ dialog:has(.bulk-pass-days) form {
   gap: 8px !important;
 }
 /* <<< GUGUDAN_BULK_PASS_GROUPS <<< */
+
+/* >>> GUGUDAN_EXAM_TIME_SELECT_BOX >>> */
+#examTimeMenu .teacher-popover-items .select-popover {
+  width: 100% !important;
+}
+#examTimeMenu .teacher-popover-items :is(select, .select-popover-trigger) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border: 1px solid var(--border, rgba(30, 41, 59, 0.2)) !important;
+  border-radius: 10px !important;
+  background: var(--card-bg, #f8fafc) !important;
+  color: var(--text, #1e293b) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+#examTimeMenu .teacher-popover-items .select-popover-trigger:hover {
+  border-color: var(--accent, #2563eb) !important;
+  background: #ffffff !important;
+}
+#examTimeMenu .teacher-popover-items .select-popover-trigger[aria-expanded="true"],
+#examTimeMenu .teacher-popover-items .select-popover-trigger:focus-visible {
+  border-color: var(--accent, #2563eb) !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #2563eb) 16%, transparent) !important;
+  outline: none !important;
+}
+#examTimeMenu .teacher-popover-items .select-popover-trigger > :first-child:not(.menu-chevron) {
+  flex: 1 1 auto !important;
+  text-align: left !important;
+}
+/* <<< GUGUDAN_EXAM_TIME_SELECT_BOX <<< */
