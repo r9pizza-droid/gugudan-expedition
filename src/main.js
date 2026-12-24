@@ -823,6 +823,18 @@ $('settingsStudent').after(settingsOutfitButton);
 function updateCharacterSettings(record){
  const label=(studentCharacter(record)==='girl'?'여학생':'남학생')+' · '+outfitDefinitions.get(studentOutfit(record)).name;
  characterSettings.textContent=label;settingsOutfitButton.textContent='의상 선택 · '+label;
+const recordToolsEl=document.getElementById('recordTools');
+if(recordToolsEl&&settingsOutfitButton.parentElement!==recordToolsEl.previousElementSibling){
+  let group=document.getElementById('outfitToolsGroup');
+  if(!group){
+    group=document.createElement('div');
+    group.id='outfitToolsGroup';
+    group.className='settings-group outfit-tools';
+    group.innerHTML='<h3 id="outfitGroupTitle">캐릭터 · 의상</h3>';
+    recordToolsEl.before(group);
+  }
+  group.append(settingsOutfitButton);
+}
 }
 const outfitDialog=document.createElement('dialog');
 outfitDialog.id='outfitDialog';outfitDialog.setAttribute('aria-labelledby','outfitTitle');

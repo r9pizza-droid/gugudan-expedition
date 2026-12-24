@@ -3142,3 +3142,18 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
   background: #f7eed6;
   box-shadow: 0 2px 0 #b18b4d;
 }
+
+/* === Countdown Caption Size Fix === */
+.is-countdown-retro .countdown-caption,
+.countdown-caption {
+  display: block;
+  margin-top: 12px;
+  max-width: min(92vw, 520px);
+  margin-inline: auto;
+  font-size: clamp(1rem, 2.2vw, 1.35rem) !important;
+  line-height: 1.45;
+  font-weight: 700;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-align: center;
+}
