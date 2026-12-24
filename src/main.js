@@ -2809,3 +2809,53 @@ if (typeof document !== 'undefined' && !window.__gugudanBulkPassDock) {
   new MutationObserver(scheduleDock).observe(document.documentElement, { childList: true, subtree: true });
 }
 // <<< GUGUDAN_BULK_PASS_DOCK <<<
+
+// >>> GUGUDAN_BULK_PASS_GROUPS >>>
+if (typeof document !== 'undefined' && !window.__gugudanBulkPassGroups) {
+  window.__gugudanBulkPassGroups = true;
+  const STAGE_META = [
+    { key: 'stage1', title: '1단계 · 순서대로 외우기', min: 1, max: 8 },
+    { key: 'stage2', title: '2단계 · 각 단 랜덤 외우기', min: 9, max: 16 },
+    { key: 'stage3', title: '3단계 · 누적 랜덤 외우기', min: 17, max: 23 },
+  ];
+  const groupBulkPassDays = () => {
+    const container = document.querySelector('.bulk-pass-days');
+    if (!container) return;
+    const labels = Array.from(container.querySelectorAll('label'));
+    if (!labels.length) return;
+    const alreadyGrouped =
+      container.querySelector('.bulk-pass-group') &&
+      labels.every((el) => el.closest('.bulk-pass-group-grid'));
+    if (alreadyGrouped) return;
+
+    const buckets = { stage1: [], stage2: [], stage3: [] };
+    for (const label of labels) {
+      const input = label.querySelector('input[type="checkbox"]');
+      const dayNum = Number(input?.value) || Number((label.textContent || '').match(/(\d+)\s*일차/)?.[1] || 0);
+      const stage = STAGE_META.find((s) => dayNum >= s.min && dayNum <= s.max) || STAGE_META[2];
+      buckets[stage.key].push(label);
+    }
+
+    container.replaceChildren();
+    for (const stage of STAGE_META) {
+      const items = buckets[stage.key];
+      if (!items.length) continue;
+      const doneCount = items.filter((el) => el.querySelector('input')?.disabled).length;
+      const section = document.createElement('section');
+      section.className = 'bulk-pass-group';
+      const head = document.createElement('div');
+      head.className = 'bulk-pass-group-head';
+      head.innerHTML = `<span class="bulk-pass-group-title">${stage.title}</span><span class="bulk-pass-group-count">${doneCount} / ${items.length} 통과</span>`;
+      const grid = document.createElement('div');
+      grid.className = 'bulk-pass-group-grid';
+      grid.append(...items);
+      section.append(head, grid);
+      container.append(section);
+    }
+  };
+  const scheduleGroup = () => requestAnimationFrame(groupBulkPassDays);
+  document.addEventListener('DOMContentLoaded', scheduleGroup, { once: true });
+  window.addEventListener('load', scheduleGroup, { once: true });
+  new MutationObserver(scheduleGroup).observe(document.documentElement, { childList: true, subtree: true });
+}
+// <<< GUGUDAN_BULK_PASS_GROUPS <<<

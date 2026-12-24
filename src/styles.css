@@ -3278,3 +3278,38 @@ dialog:has(.bulk-pass-days) form {
   background: color-mix(in srgb, var(--accent, #2563eb) 6%, var(--card-bg, #ffffff)) !important;
 }
 /* <<< GUGUDAN_BULK_PASS_DOCK <<< */
+
+/* >>> GUGUDAN_BULK_PASS_GROUPS >>> */
+.bulk-pass-days {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.bulk-pass-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.bulk-pass-group-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 2px 2px 4px 2px !important;
+  border-bottom: 1px solid var(--border, rgba(30, 41, 59, 0.12)) !important;
+}
+.bulk-pass-group-title {
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  color: var(--text, #1e293b) !important;
+}
+.bulk-pass-group-count {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--muted, #64748b) !important;
+}
+.bulk-pass-group-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  gap: 8px !important;
+}
+/* <<< GUGUDAN_BULK_PASS_GROUPS <<< */
