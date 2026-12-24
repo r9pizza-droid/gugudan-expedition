@@ -39,7 +39,6 @@ jobs:
           gh release upload "$TAG" "$ZIP_PATH#구구단 원정대-macOS-arm64.app.zip" --repo "$REPO" --clobber
 
   build-mac-x86_64:
-    needs: build-mac-arm64
     runs-on: macos-15-intel
     env:
       GUGUDAN_TARGET_ARCH: x86_64
