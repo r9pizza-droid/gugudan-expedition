@@ -26,6 +26,12 @@ function applyToDom(ver) {
   if (/v?1\.0\.16/i.test(document.title)) {
     document.title = document.title.replace(/v?1\.0\.16/gi, `v${clean}`);
   }
+    document.querySelectorAll('span, div, p, h1, h2, h3, label').forEach((el) => {
+    if (el.children.length === 0 && /\+\s*getAppVersion(Tag)?\(\)\s*\+/.test(el.textContent || '')) {
+      el.textContent = `v${clean}`;
+    }
+  });
+
   document.querySelectorAll('[data-app-version]').forEach((el) => {
     el.textContent = el.dataset.appVersion === 'plain' ? clean : `v${clean}`;
   });
