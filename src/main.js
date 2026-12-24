@@ -1158,6 +1158,101 @@ const updateSoundVolume=()=>{
 };
 $('soundVolume').oninput=updateSoundVolume;
 $('soundVolume').onchange=updateSoundVolume;
+
+let bgmCtx=null,bgmGain=null,bgmTimer=null,bgmStep=0,bgmMutedByExam=false;
+const bgmNotes=[261.63,329.63,392.00,523.25,392.00,329.63,293.66,392.00];
+const readBgmEnabled=()=>((localStorage.getItem(bgmPrefKey)??'on')!=='off');
+const readBgmVolume=()=>{
+  const raw=Number(localStorage.getItem(bgmVolKey)??'60');
+  return Math.max(0,Math.min(100,Number.isFinite(raw)?raw:60));
+};
+function paintBgmVolume(){
+  const input=$('bgmVolume');
+  if(!input)return;
+  const v=String(readBgmVolume());
+  input.value=v;
+  input.style.setProperty('--volume-fill',v+'%');
+  input.setAttribute('aria-valuetext',v+'%');
+}
+function stopBgmLoop(){
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+  document.querySelectorAll('audio[data-bgm="true"],audio.bgm').forEach(el=>{try{el.pause()}catch{}});
+}
+function syncBgmAudio(){
+  paintBgmVolume();
+  const enabled=Boolean($('bgmEnabled')?.checked);
+  const vol=readBgmVolume()/100;
+  const active=gameSoundActive()&&!document.body.classList.contains('testing')&&enabled&&vol>0;
+  document.querySelectorAll('audio[data-bgm="true"],audio.bgm').forEach(el=>{
+    try{
+      el.volume=vol;
+      el.muted=!active;
+      if(active)el.play().catch(()=>{});
+      else el.pause();
+    }catch{}
+  });
+  if(!active){
+    if(bgmGain&&bgmCtx){try{bgmGain.gain.setTargetAtTime(0.0001,bgmCtx.currentTime,0.02)}catch{}}
+    stopBgmLoop();
+    return;
+  }
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!bgmCtx){
+    bgmCtx=new Ctx();
+    bgmGain=bgmCtx.createGain();
+    bgmGain.gain.value=vol*0.12;
+    bgmGain.connect(bgmCtx.destination);
+  }
+  if(bgmCtx.state==='suspended'||bgmCtx.state==='interrupted')bgmCtx.resume().catch(()=>{});
+  if(bgmGain)bgmGain.gain.setTargetAtTime(Math.max(0.0001,vol*0.12),bgmCtx.currentTime,0.03);
+  if(!bgmTimer){
+    const tick=()=>{
+      if(!gameSoundActive()||document.body.classList.contains('testing')||!readBgmEnabled()||readBgmVolume()===0){
+        stopBgmLoop();
+        return;
+      }
+      if(!bgmCtx||bgmCtx.state!=='running')return;
+      const now=bgmCtx.currentTime;
+      const freq=bgmNotes[bgmStep%bgmNotes.length];
+      bgmStep+=1;
+      const osc=bgmCtx.createOscillator();
+      const noteGain=bgmCtx.createGain();
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(freq,now);
+      noteGain.gain.setValueAtTime(0.0001,now);
+      noteGain.gain.exponentialRampToValueAtTime(0.25,now+0.03);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001,now+0.42);
+      osc.connect(noteGain).connect(bgmGain);
+      osc.start(now);
+      osc.stop(now+0.45);
+    };
+    tick();
+    bgmTimer=setInterval(tick,520);
+  }
+}
+const origPauseExamAudio=pauseExamAudio;
+pauseExamAudio=function(){bgmMutedByExam=true;origPauseExamAudio();stopBgmLoop();};
+const origResumeMapAudio=resumeMapAudio;
+resumeMapAudio=function(){origResumeMapAudio();bgmMutedByExam=false;syncBgmAudio();};
+$('bgmEnabled').checked=readBgmEnabled();
+paintBgmVolume();
+$('bgmEnabled').onchange=()=>{
+  const on=Boolean($('bgmEnabled').checked);
+  localStorage.setItem(bgmPrefKey,on?'on':'off');
+  syncBgmAudio();
+};
+const updateBgmVolume=()=>{
+  const input=$('bgmVolume');
+  const v=Math.max(0,Math.min(100,Number(input.value)||0));
+  localStorage.setItem(bgmVolKey,String(v));
+  syncBgmAudio();
+};
+$('bgmVolume').oninput=updateBgmVolume;
+$('bgmVolume').onchange=updateBgmVolume;
+new MutationObserver(()=>syncBgmAudio()).observe(document.body,{attributes:true,attributeFilter:['data-learning-view','class']});
+document.addEventListener('pointerdown',()=>{if(readBgmEnabled()&&readBgmVolume()>0)syncBgmAudio()},{passive:true});
+
 const syncBgmAudioState=()=>{
   const enabled=Boolean($('bgmEnabled')?.checked);
   const volPct=Math.max(0,Math.min(100,Number($('bgmVolume')?.value??bgmVolInit)||0));
@@ -1591,7 +1686,7 @@ panel.addEventListener('close',()=>{
    document.querySelector('main')?.prepend(dashboard);
   }
   const brandTitle=document.querySelector('.brand h1');
-  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');version.textContent=' V37';version.style.color='var(--muted)';brandTitle.append(version)}
+  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version"]')?.content||'v1.0.16';version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
   if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const menu=$('teacherAdminMenu');
@@ -2302,3 +2397,231 @@ window.addEventListener('DOMContentLoaded', ()=>setTimeout(()=>syncAdventureBgm(
   document.addEventListener(ev, ()=>{ if(typeof shouldPlayAdventureBgm==='function' && shouldPlayAdventureBgm()) syncAdventureBgm(); }, {passive:true});
 });
 setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }, 1500);
+
+// === GUGUDAN_BGM_MAP_AUTOSYNC ===
+(function () {
+  const BGM_CANDIDATES = ['./assets/sounds/adventure_bgm.mp3', '/assets/sounds/adventure_bgm.mp3'];
+  let candidateIdx = 0;
+
+  function ensureBgmAudio() {
+    let bgm = window.__gugudanBgm;
+    if (!bgm) {
+      bgm = new Audio(BGM_CANDIDATES[candidateIdx]);
+      bgm.preload = 'auto';
+      bgm.loop = true;
+      bgm.addEventListener('error', () => {
+        if (candidateIdx + 1 < BGM_CANDIDATES.length) {
+          candidateIdx += 1;
+          bgm.src = BGM_CANDIDATES[candidateIdx];
+          bgm.load();
+        }
+      });
+      window.__gugudanBgm = bgm;
+    }
+    return bgm;
+  }
+
+  function isMapActive() {
+    const viewEl = document.querySelector('[data-learning-view]');
+    if (viewEl) {
+      const v = (viewEl.getAttribute('data-learning-view') || '').toLowerCase();
+      if (v.includes('result') || v.includes('exam') || v.includes('pass')) return false;
+      if (v === 'map' || v.includes('adventure')) return true;
+    }
+    if (typeof shouldPlayAdventureBgm === 'function') {
+      try { return Boolean(shouldPlayAdventureBgm()); } catch {}
+    }
+    return true;
+  }
+
+  function getTargetVolume() {
+    if (typeof soundPrefs !== 'undefined' && soundPrefs) {
+      if (soundPrefs.enabled === false) return 0;
+      if (typeof soundPrefs.volume === 'number' && Number.isFinite(soundPrefs.volume)) {
+        return Math.max(0, Math.min(1, soundPrefs.volume));
+      }
+    }
+    return 0.45;
+  }
+
+  const origSync = typeof window.syncAdventureBgm === 'function' ? window.syncAdventureBgm : null;
+
+  window.syncAdventureBgm = function patchedSyncAdventureBgm() {
+    const bgm = ensureBgmAudio();
+    const vol = getTargetVolume();
+    if (!isMapActive() || vol <= 0) {
+      try { bgm.pause(); } catch {}
+      return;
+    }
+    try {
+      bgm.loop = true;
+      bgm.muted = false;
+      bgm.volume = vol;
+      if (bgm.paused) {
+        const res = bgm.play();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch {}
+    if (origSync && origSync !== patchedSyncAdventureBgm) {
+      try { origSync(); } catch {}
+    }
+  };
+
+  const scheduleSync = () => {
+    window.syncAdventureBgm();
+    setTimeout(() => window.syncAdventureBgm(), 150);
+    setTimeout(() => window.syncAdventureBgm(), 600);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleSync, { once: true });
+  } else {
+    scheduleSync();
+  }
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => {
+    document.addEventListener(ev, () => window.syncAdventureBgm(), { passive: true });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('[data-learning-view], [data-map-node], button, .map-point')) {
+      setTimeout(() => window.syncAdventureBgm(), 50);
+    }
+  }, true);
+
+  const observer = new MutationObserver(() => window.syncAdventureBgm());
+  observer.observe(document.documentElement, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['data-learning-view', 'class']
+  });
+
+  window.addEventListener('hashchange', scheduleSync);
+  window.addEventListener('popstate', scheduleSync);
+})();
+
+// === GUGUDAN_SETTINGS_PERSIST ===
+(function () {
+  const SETTINGS_STORAGE_KEY = 'gugudan.settings.ui.v1';
+  const SETTINGS_CONTAINER_SELECTOR = [
+    '[data-settings]',
+    '[data-view="settings"]',
+    '#settings',
+    '.settings',
+    '.settings-modal',
+    '.settings-panel',
+    '[aria-label*="설정"]',
+    '[role="dialog"]'
+  ].join(', ');
+
+  function getSettingsControls() {
+    const containers = document.querySelectorAll(SETTINGS_CONTAINER_SELECTOR);
+    const controls = new Set();
+    containers.forEach((box) => {
+      box.querySelectorAll('input, select').forEach((el) => {
+        const type = (el.type || '').toLowerCase();
+        if (type === 'hidden' || type === 'password' || type === 'file' || type === 'button' || type === 'submit') return;
+        controls.add(el);
+      });
+    });
+    return Array.from(controls);
+  }
+
+  function controlKey(el) {
+    if (el.id) return 'id:' + el.id;
+    if (el.name) {
+      if ((el.type || '').toLowerCase() === 'radio') return 'radio:' + el.name;
+      return 'name:' + el.name;
+    }
+    const dataKey = el.getAttribute('data-setting') || el.getAttribute('data-key');
+    if (dataKey) return 'data:' + dataKey;
+    return null;
+  }
+
+  function loadSettings() {
+    try {
+      return JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveSettings(data) {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(data));
+    } catch {}
+  }
+
+  function captureControl(el) {
+    const key = controlKey(el);
+    if (!key) return;
+    const data = loadSettings();
+    const type = (el.type || '').toLowerCase();
+    if (type === 'checkbox') {
+      data[key] = Boolean(el.checked);
+    } else if (type === 'radio') {
+      if (!el.checked) return;
+      data[key] = el.value;
+    } else {
+      data[key] = el.value;
+    }
+    saveSettings(data);
+  }
+
+  function restoreSettings() {
+    const data = loadSettings();
+    const controls = getSettingsControls();
+    controls.forEach((el) => {
+      const key = controlKey(el);
+      if (!key || !(key in data)) return;
+      const saved = data[key];
+      const type = (el.type || '').toLowerCase();
+
+      if (type === 'checkbox') {
+        if (el.checked !== Boolean(saved)) {
+          el.checked = Boolean(saved);
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } else if (type === 'radio') {
+        if (el.value === String(saved) && !el.checked) {
+          el.checked = true;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } else if (el.value !== String(saved)) {
+        el.value = String(saved);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el && (el.matches('input, select')) && el.closest(SETTINGS_CONTAINER_SELECTOR)) {
+      captureControl(el);
+    }
+  }, true);
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el && el.matches('input[type="range"], input[type="number"], input[type="text"]') && el.closest(SETTINGS_CONTAINER_SELECTOR)) {
+      captureControl(el);
+    }
+  }, true);
+
+  const runRestore = () => {
+    restoreSettings();
+    setTimeout(restoreSettings, 150);
+    setTimeout(restoreSettings, 600);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runRestore, { once: true });
+  } else {
+    runRestore();
+  }
+
+  // 설정창이 나중에 열릴 때도 자동 복원
+  const observer = new MutationObserver(() => restoreSettings());
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+})();

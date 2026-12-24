@@ -220,7 +220,8 @@ def main():
         profile.mkdir(parents=True, exist_ok=True)
         server.configure_data_dir(data_directory(profile))
         runtime = read_runtime(server.ROOT / 'runtime.json') if getattr(sys, 'frozen', False) else None
-        sync_web_bundle(profile, runtime)
+        if os.environ.get('GUGUDAN_ENABLE_REMOTE_SYNC') == '1':
+            sync_web_bundle(profile, runtime)
         server.configure_web_root(select_web_root(profile, runtime, server.ROOT / 'dist'))
         httpd, _ = server.create_server()
     except OSError as error:
