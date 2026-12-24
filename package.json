@@ -12,7 +12,10 @@
     "update:web": "python3 packaging/update.py web",
     "update:mac": "python3 packaging/update.py mac",
     "update": "python3 packaging/update.py auto",
-    "check:browser": "node tests/browser_stability.mjs"
+    "check:browser": "node tests/browser_stability.mjs",
+    "postinstall": "node scripts/ensure-arch-deps.mjs",
+    "prebuild": "node scripts/ensure-arch-deps.mjs",
+    "predev": "node scripts/ensure-arch-deps.mjs"
   },
   "devDependencies": {
     "vite": "^7.0.0",
