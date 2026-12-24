@@ -63,10 +63,18 @@ def data_directory(profile):
     override = os.environ.get('GUGUDAN_DATA_DIR')
     if override:
         return Path(override).expanduser().resolve()
+    # GUGUDAN_DATA_FALLBACK_GUARD
+    proj_root = Path(__file__).resolve().parent
+    if (proj_root / 'gugudan_data.json').is_file():
+        return proj_root
     location = profile / 'data-location.json'
     if location.is_file():
         selected = Path(json.loads(location.read_text(encoding='utf-8'))['directory'])
         if not selected.is_dir():
+            fallback = Path(__file__).resolve().parent
+            if (fallback / 'gugudan_data.json').is_file():
+                server.atomic(location, json.dumps({'directory': str(fallback)}, ensure_ascii=False).encode())
+                return fallback
             raise RuntimeError('기존 데이터 폴더를 찾을 수 없습니다. 원래 위치를 복원한 후 다시 실행하세요.')
         return selected
 
