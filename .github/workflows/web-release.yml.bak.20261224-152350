@@ -1,0 +1,48 @@
+name: Publish Web Bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'pair.html'
+      - 'src/**'
+      - 'assets/**'
+      - 'scripts/build_web_bundle.py'
+      - 'web_release.py'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci && npm run build
+      - name: Build and validate web-bundle.zip
+        env:
+          WEB_BUNDLE_VERSION: "web-${{ github.sha }}"
+          WEB_BUNDLE_TAG: "web-latest"
+        run: python3 scripts/build_web_bundle.py
+      - name: Upsert web-latest release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view web-latest --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create web-latest \
+              --repo "${{ github.repository }}" \
+              --prerelease \
+              --title "Web Bundle (latest)" \
+              --notes "Automated rolling web bundle for installed desktop apps."
+          fi
+          gh release upload web-latest web-bundle.zip manifest.json \
+            --repo "${{ github.repository }}" \
+            --clobber

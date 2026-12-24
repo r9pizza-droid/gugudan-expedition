@@ -1,3 +1,4 @@
+import app_updater
 """Desktop entry point. The web app and its server are bundled together."""
 import errno
 import html
@@ -224,6 +225,7 @@ def main():
             sync_web_bundle(profile, runtime)
         server.configure_web_root(select_web_root(profile, runtime, server.ROOT / 'dist'))
         httpd, _ = server.create_server()
+        app_updater.attach(httpd)
     except OSError as error:
         if error.errno==errno.EADDRINUSE or getattr(error,'winerror',None)==10048:
             show_error('구구단 원정대 서버가 이미 실행 중입니다. 기존 앱 또는 실행 창을 종료한 후 다시 실행하세요.')

@@ -2692,3 +2692,74 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   }, true);
   setInterval(hardKillBgm, 250);
 })();
+
+/* === GUGUDAN_APP_UPDATER_UI === */
+(() => {
+  async function checkAppUpdate() {
+    try {
+      const res = await fetch('/api/app-update/check', { cache: 'no-store' });
+      if (!res.ok) return;
+      const info = await res.json();
+      if (!info || !info.update_available || !info.latest_version) return;
+      if (sessionStorage.getItem('gugudan-dismissed-update') === info.latest_version) return;
+      if (document.getElementById('gugudanUpdateModal')) return;
+
+      const overlay = document.createElement('div');
+      overlay.id = 'gugudanUpdateModal';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+      overlay.innerHTML = `
+        <div role="dialog" aria-modal="true" style="width:min(420px,100%);background:#fff;color:#172437;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.28);font-family:inherit;">
+          <h3 style="margin:0 0 8px;font-size:1.125rem;color:#172437;">새 버전 업데이트 (v${info.latest_version})</h3>
+          <p style="margin:0 0 12px;font-size:.9375rem;line-height:1.5;color:#4a586a;">
+            현재 버전(v${info.current_version})에서 <strong>v${info.latest_version}</strong>으로 업데이트할 수 있습니다.<br>
+            허락하시면 앱이 자동으로 업데이트 후 재시작됩니다.
+          </p>
+          <p id="gugudanUpdateStatus" style="margin:0 0 14px;font-size:.875rem;color:#1d4ed8;min-height:1.25em;"></p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" id="gugudanUpdateLater" style="padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:600;cursor:pointer;">나중에</button>
+            <button type="button" id="gugudanUpdateNow" style="padding:10px 16px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">지금 업데이트</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      const statusEl = overlay.querySelector('#gugudanUpdateStatus');
+      const laterBtn = overlay.querySelector('#gugudanUpdateLater');
+      const nowBtn = overlay.querySelector('#gugudanUpdateNow');
+
+      laterBtn.onclick = () => {
+        sessionStorage.setItem('gugudan-dismissed-update', info.latest_version);
+        overlay.remove();
+      };
+
+      nowBtn.onclick = async () => {
+        if (!info.can_auto_apply) {
+          window.open(info.release_url || 'https://github.com/r9pizza-droid/gugudan-expedition/releases', '_blank');
+          overlay.remove();
+          return;
+        }
+        nowBtn.disabled = true;
+        laterBtn.disabled = true;
+        nowBtn.textContent = '업데이트 중...';
+        statusEl.textContent = '새 버전을 내려받아 설치하는 중입니다. 잠시만 기다려 주세요...';
+        try {
+          const r = await fetch('/api/app-update/apply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ download_url: info.download_url, asset_name: info.asset_name }),
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok || !data.ok) throw new Error(data.error || '업데이트를 적용하지 못했습니다.');
+          statusEl.textContent = '설치 준비 완료! 잠시 후 앱이 자동으로 재시작됩니다.';
+        } catch (err) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = err.message || '업데이트 실패';
+          nowBtn.disabled = false;
+          laterBtn.disabled = false;
+          nowBtn.textContent = '다시 시도';
+        }
+      };
+    } catch {}
+  }
+  window.addEventListener('load', () => setTimeout(checkAppUpdate, 1500));
+})();
