@@ -44,8 +44,8 @@ export function enhanceSelect(select) {
     const maxOptionLen = Math.max(0, ...Array.from(select?.options || [], o => (o.textContent || '').trim().length));
     const desiredWidth = isStudent
       ? Math.max(rect.width, Math.min(180, maxOptionLen * 18 + 36))
-      : Math.max(rect.width, Math.min(240, maxOptionLen * 14 + 40));
-    const panelWidth = Math.min(width - 32, Math.max(rect.width, desiredWidth));
+      : Math.max(rect.width, Math.min(220, maxOptionLen * 14 + 40));
+    const panelWidth = Math.min(width - 32, Math.max(rect.width, Math.min(desiredWidth, Math.max(rect.width, 120))));
     const x = Math.max(left + 16, Math.min(rect.left, left + width - panelWidth - 16));
     const below = top + height - rect.bottom - 24, above = rect.top - top - 24;
     const openAbove = below < Math.min(list.scrollHeight, 240) && above > below;
