@@ -86,6 +86,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
           }
-          gh release upload "${{ github.ref_name }}" "`"$asset`"#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
+          $uploadPath = Join-Path $env:RUNNER_TEMP "gugudan-windows.exe"
+          Copy-Item -LiteralPath $asset -Destination $uploadPath -Force
+          gh release upload "${{ github.ref_name }}" "$uploadPath#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
