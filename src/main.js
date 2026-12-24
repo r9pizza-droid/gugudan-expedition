@@ -1,3 +1,4 @@
+import { getAppVersion, getAppVersionTag } from './appVersion.js';
 import './styles.css';
 import { enhanceSelect } from './select-popover.js';
 import { createBubbleStage } from './bubble-canvas.js';
@@ -1686,7 +1687,7 @@ panel.addEventListener('close',()=>{
    document.querySelector('main')?.prepend(dashboard);
   }
   const brandTitle=document.querySelector('.brand h1');
-  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version"]')?.content||'v1.0.16';version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
+  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version("]')?.content||'" + getAppVersionTag() + "';version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
   if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const menu=$('teacherAdminMenu');
@@ -1703,7 +1704,7 @@ panel.addEventListener('close',()=>{
  function ensureMissionDialog(){
   if(document.getElementById('missionDialog'))return;
   const dialog=document.createElement('dialog');dialog.id='missionDialog';dialog.setAttribute('aria-labelledby','missionDialogTitle');
-  dialog.innerHTML='<div class="mission-window"><strong class="mission-title" id="missionDialogTitle">⭐ 미션 도전</strong><button class="mission-close" type="button" aria-label="미션 창 닫기">×</button><div class="mission-content"></div></div>';
+  dialog.innerHTML='<div class=")mission-window"><strong class="mission-title" id="missionDialogTitle">⭐ 미션 도전</strong><button class="mission-close" type="button" aria-label="미션 창 닫기">×</button><div class="mission-content"></div></div>';
   document.body.append(dialog);
   dialog.querySelector('.mission-close').onclick=()=>dialog.close();
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});

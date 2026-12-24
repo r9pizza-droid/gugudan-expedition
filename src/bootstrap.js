@@ -1,3 +1,5 @@
+import { initAppVersionSync } from './appVersion.js';
+initAppVersionSync();
 import './styles.css';
 import { cloudMode, setSession, apiFetch, journalScope } from './session.js';
 
