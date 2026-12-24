@@ -24,8 +24,9 @@ if is_mac:
     exe = EXE(pyz, analysis.scripts, [], exclude_binaries=True,
               name='Gugudan', console=False, icon=icon)
     coll = COLLECT(exe, analysis.binaries, analysis.datas, name='Gugudan')
+    target_arch = os.environ.get('GUGUDAN_TARGET_ARCH') or None
     app = BUNDLE(coll, name='구구단 원정대.app', icon=icon,
-                 bundle_identifier='kr.gugudan.expedition',
+                 bundle_identifier='kr.gugudan.expedition', target_arch=target_arch,
                  info_plist={'CFBundleDisplayName': '구구단 원정대',
                              'NSLocalNetworkUsageDescription': '아이폰과 학습 기록을 연결할 때 학교 내부망을 사용합니다.',
                              'NSHighResolutionCapable': True})

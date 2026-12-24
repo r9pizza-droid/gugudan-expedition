@@ -10,8 +10,10 @@ permissions:
   contents: write
 
 jobs:
-  build-mac:
+  build-mac-arm64:
     runs-on: macos-latest
+    env:
+      GUGUDAN_TARGET_ARCH: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,16 +23,48 @@ jobs:
         with:
           python-version: '3.11'
       - run: python3 packaging/build.py --after-class
-      - name: Upload macOS release asset
+      - name: Sign, zip, and upload arm64 asset
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSET="release/구구단 원정대.app.zip"
-          test -f "$ASSET"
+          APP_PATH=$(find . -maxdepth 5 -name "구구단 원정대.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          ZIP_PATH="$RUNNER_TEMP/gugudan-macos-arm64.app.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
           gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes
-          gh release upload "$TAG" "$ASSET#구구단 원정대.app.zip" --repo "$REPO" --clobber
+          gh release upload "$TAG" "$ZIP_PATH#구구단 원정대-macOS-arm64.app.zip" --repo "$REPO" --clobber
+
+  build-mac-x86_64:
+    needs: build-mac-arm64
+    runs-on: macos-15-intel
+    env:
+      GUGUDAN_TARGET_ARCH: x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 packaging/build.py --after-class
+      - name: Sign, zip, and upload x86_64 asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          APP_PATH=$(find . -maxdepth 5 -name "구구단 원정대.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          ZIP_PATH="$RUNNER_TEMP/gugudan-macos-x86_64.app.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
+          gh release upload "$TAG" "$ZIP_PATH#구구단 원정대-macOS-x86_64.app.zip" --repo "$REPO" --clobber
 
   build-windows:
     runs-on: windows-latest
