@@ -32,6 +32,17 @@ function applyToDom(ver) {
     }
   });
 
+    document.querySelectorAll('*').forEach((el) => {
+    if (el.children.length === 0 && typeof el.textContent === 'string') {
+      if (el.textContent.includes('${getAppVersionTag()}')) {
+        el.textContent = el.textContent.replaceAll('${getAppVersionTag()}', `v${clean}`);
+      }
+      if (el.textContent.includes('${getAppVersion()}')) {
+        el.textContent = el.textContent.replaceAll('${getAppVersion()}', clean);
+      }
+    }
+  });
+
   document.querySelectorAll('[data-app-version]').forEach((el) => {
     el.textContent = el.dataset.appVersion === 'plain' ? clean : `v${clean}`;
   });
