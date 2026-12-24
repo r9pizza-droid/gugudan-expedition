@@ -197,7 +197,15 @@ def sync_web_bundle(profile, runtime):
                     'active_web': build_id,
                 },
             )
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, zipfile.BadZipFile, urllib.error.URLError):
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, zipfile.BadZipFile, urllib.error.URLError) as exc:
+        # === GUGUDAN_SYNC_LOG_PATCH ===
+        try:
+            log_path = profile / 'sync-update.log'
+            with log_path.open('a', encoding='utf-8') as lf:
+                from datetime import datetime
+                lf.write(f"[{datetime.now().isoformat()}] sync_web_bundle skipped/failed: {exc}\n")
+        except OSError:
+            pass
         return
 
 
