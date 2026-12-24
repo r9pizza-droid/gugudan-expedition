@@ -2769,7 +2769,6 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
 if (typeof document !== 'undefined' && !window.__gugudanBulkPassDock) {
   window.__gugudanBulkPassDock = true;
   const dockBulkPassButton = () => {
-    const dialog = document.querySelector('dialog:has(.bulk-pass-days)') || document.getElementById('bulkPassDialog');
     const btn =
       document.querySelector('[data-bulk-pass-open]') ||
       Array.from(document.querySelectorAll('button')).find((el) =>
@@ -2778,36 +2777,30 @@ if (typeof document !== 'undefined' && !window.__gugudanBulkPassDock) {
     if (!btn) return;
     btn.classList.add('bulk-pass-dock-btn');
 
-    const progressHost =
-      Array.from(document.querySelectorAll('section, div, header')).find((el) => {
-        const t = el.textContent || '';
-        return t.includes('완료') && t.includes('오답') && el.querySelector('select, .select-popover') && el.offsetHeight > 60 && el.offsetHeight < 320;
-      });
+    const stage1 = Array.from(document.querySelectorAll('section, details, div')).find((el) => {
+      if (el.closest('dialog')) return false;
+      const head = el.querySelector('h2, h3, summary');
+      return head && (head.textContent || '').includes('1단계') && (head.textContent || '').includes('순서대로');
+    });
+    if (!stage1) return;
 
-    if (progressHost) {
-      let slot = progressHost.querySelector('.bulk-pass-dock-slot');
-      if (!slot) {
-        slot = document.createElement('div');
-        slot.className = 'bulk-pass-dock-slot';
-        const rightSide =
-          progressHost.querySelector('[class*="meta"], [class*="summary"], [class*="stats"], [class*="right"]') ||
-          progressHost.lastElementChild;
-        if (rightSide && rightSide !== btn.parentElement) {
-          rightSide.appendChild(slot);
-        } else {
-          progressHost.appendChild(slot);
-        }
-      }
-      if (btn.parentElement !== slot) {
-        const prevWrap = btn.parentElement;
-        slot.appendChild(btn);
-        if (prevWrap && prevWrap !== document.body && prevWrap.children.length === 0 && (prevWrap.textContent || '').trim() === '') {
-          prevWrap.remove();
-        }
-      }
+    let toolbar = stage1.previousElementSibling;
+    if (!toolbar || !toolbar.classList.contains('bulk-pass-dock-toolbar')) {
+      toolbar = document.createElement('div');
+      toolbar.className = 'bulk-pass-dock-toolbar';
+      stage1.parentNode.insertBefore(toolbar, stage1);
     }
-    if (dialog && !dialog.dataset.docked) {
-      dialog.dataset.docked = '1';
+    if (btn.parentElement !== toolbar) {
+      const prevWrap = btn.parentElement;
+      toolbar.appendChild(btn);
+      if (
+        prevWrap &&
+        prevWrap !== document.body &&
+        prevWrap.classList.contains('bulk-pass-dock-slot') &&
+        prevWrap.children.length === 0
+      ) {
+        prevWrap.remove();
+      }
     }
   };
   const scheduleDock = () => requestAnimationFrame(dockBulkPassButton);

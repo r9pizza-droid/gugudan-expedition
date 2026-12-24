@@ -3249,30 +3249,32 @@ dialog:has(.bulk-pass-days) form {
 /* <<< GUGUDAN_BULK_PASS_GRID <<< */
 
 /* >>> GUGUDAN_BULK_PASS_DOCK >>> */
-.bulk-pass-dock-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-left: auto;
+.bulk-pass-dock-toolbar {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 4px 0 8px 0 !important;
 }
 .bulk-pass-dock-btn {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  padding: 6px 12px !important;
-  border-radius: 999px !important;
+  justify-content: center !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
   border: 1px solid var(--border, rgba(30, 41, 59, 0.16)) !important;
-  background: var(--surface, rgba(241, 245, 249, 0.9)) !important;
+  background: var(--card-bg, #ffffff) !important;
   color: var(--text, #1e293b) !important;
-  font-size: 0.82rem !important;
+  font-size: 0.88rem !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
-  box-shadow: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
   cursor: pointer !important;
+  transition: border-color 0.14s ease, background-color 0.14s ease !important;
 }
 .bulk-pass-dock-btn:hover {
   border-color: var(--accent, #2563eb) !important;
-  background: color-mix(in srgb, var(--accent, #2563eb) 8%, var(--surface, #ffffff)) !important;
+  background: color-mix(in srgb, var(--accent, #2563eb) 6%, var(--card-bg, #ffffff)) !important;
 }
 /* <<< GUGUDAN_BULK_PASS_DOCK <<< */
