@@ -29,6 +29,7 @@ jobs:
         run: |
           ASSET="release/구구단 원정대.app.zip"
           test -f "$ASSET"
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes
           gh release upload "$TAG" "$ASSET#구구단 원정대.app.zip" --repo "$REPO" --clobber
 
   build-windows:
@@ -46,6 +47,10 @@ jobs:
           py -3 packaging/build.py --after-class
           $asset = "release/구구단 원정대.exe"
           if (-not (Test-Path $asset)) { throw "Missing $asset" }
+          gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+          }
           gh release upload "${{ github.ref_name }}" "$asset#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
