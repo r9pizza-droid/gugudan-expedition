@@ -1,6 +1,6 @@
 {
   "name": "gugudan-expedition",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +13,9 @@
     "update:mac": "python3 packaging/update.py mac",
     "update": "python3 packaging/update.py auto",
     "check:browser": "node tests/browser_stability.mjs",
-    "postinstall": "node scripts/ensure-arch-deps.mjs",
-    "prebuild": "node scripts/ensure-arch-deps.mjs",
-    "predev": "node scripts/ensure-arch-deps.mjs"
+    "postinstall": "node -e \"const f='scripts/ensure-arch-deps.mjs';if(require('node:fs').existsSync(f))require('node:child_process').execFileSync(process.execPath,[f],{stdio:'inherit'})\"",
+    "prebuild": "node -e \"const f='scripts/ensure-arch-deps.mjs';if(require('node:fs').existsSync(f))require('node:child_process').execFileSync(process.execPath,[f],{stdio:'inherit'})\"",
+    "predev": "node -e \"const f='scripts/ensure-arch-deps.mjs';if(require('node:fs').existsSync(f))require('node:child_process').execFileSync(process.execPath,[f],{stdio:'inherit'})\""
   },
   "devDependencies": {
     "vite": "^7.0.0",
