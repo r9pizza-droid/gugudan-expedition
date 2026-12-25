@@ -3349,3 +3349,9 @@ dialog:has(.bulk-pass-days) form {
   text-align: left !important;
 }
 /* <<< GUGUDAN_EXAM_TIME_SELECT_BOX <<< */
+
+/* gugudan-select-popover-hidden-guard */
+.select-popover > select[hidden],
+#examTimeMenu .teacher-popover-items select[hidden] {
+  display: none !important;
+}
