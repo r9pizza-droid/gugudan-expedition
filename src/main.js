@@ -2065,7 +2065,25 @@ $('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
 const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
 $('settingsPanel').querySelector('.settings-body').append(healthInfo);
 const updateNotice=document.createElement('aside');updateNotice.className='app-update-notice';updateNotice.hidden=true;
-updateNotice.innerHTML='<span role="status">새 버전이 준비되었습니다.</span><button type="button">새 버전 열기</button>';
+updateNotice.innerHTML = `
+  <div class="update-notice-header">
+    <span class="update-icon">🎁</span>
+    <span class="update-title">새 버전이 출시되었습니다</span>
+  </div>
+  <div class="update-version-badge">v1.0.25 → v1.0.26</div>
+  <div class="update-desc">
+    시간 설정 드롭다운 중복 표시 오류가 수정되었습니다.<br>
+    (랜덤 제한 시간, 자기주도 제한 시간 중복 문제 해결)<br>
+    지금 업데이트할까요?
+  </div>
+  <div class="update-actions">
+    <button type="button" class="btn-later" onclick="this.closest('.app-update-notice').hidden=true">나중에</button>
+    <button type="button" class="btn-now">지금 업데이트</button>
+  </div>
+`;
+const nowBtn = updateNotice.querySelector('.btn-now');
+nowBtn.onclick = async () => {
+
 document.body.append(updateNotice);
 let loadedWebVersion=null,checkingVersion=false;
 async function checkWebVersion(){
@@ -2082,7 +2100,7 @@ async function checkWebVersion(){
  }catch{runtimeInfo.textContent=loadedWebVersion?`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 확인 대기`:'서버 버전 확인 대기'}
  finally{clearTimeout(timeout);checkingVersion=false}
 }
-updateNotice.querySelector('button').onclick=async()=>{
+
  if(run||document.querySelector('dialog[open]')){updateNotice.querySelector('span').textContent='검사와 열려 있는 창을 마친 후 새 버전을 열어 주세요.';return}
  enqueueLocalChanges();
  if(queue.length)await flushQueue();

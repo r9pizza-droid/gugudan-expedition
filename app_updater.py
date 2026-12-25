@@ -11,7 +11,7 @@ import threading
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "1.0.26"
+APP_VERSION = "1.1.0"
 REPO = "r9pizza-droid/gugudan-expedition"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases?per_page=10"
 
