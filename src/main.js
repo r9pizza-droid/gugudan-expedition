@@ -1,4 +1,5 @@
 import './styles.css';
+import { getAppVersionTag } from './appVersion.js';
 import { enhanceSelect } from './select-popover.js';
 import { createBubbleStage } from './bubble-canvas.js';
 import outfitCatalog from '../assets/characters/outfits.json';
@@ -1686,7 +1687,7 @@ panel.addEventListener('close',()=>{
    document.querySelector('main')?.prepend(dashboard);
   }
   const brandTitle=document.querySelector('.brand h1');
-  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version"]')?.content||'v1.0.16';version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
+  if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version"]')?.content||getAppVersionTag();version.setAttribute('data-app-version','');version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
   const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
   if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const menu=$('teacherAdminMenu');

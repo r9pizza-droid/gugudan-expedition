@@ -10,7 +10,33 @@ permissions:
   contents: write
 
 jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate version and create release once
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$TAG" ]]; then
+            echo "Tag and package.json versions differ" >&2
+            exit 1
+          fi
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" --title "$TAG" --generate-notes || \
+            gh release view "$TAG" --repo "$REPO" >/dev/null
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
   build-mac-arm64:
+    needs: prepare-release
     runs-on: macos-15
     env:
       GUGUDAN_TARGET_ARCH: arm64
@@ -27,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           APP_PATH="/Users/runner/Applications/구구단 원정대.app"; [ -d "$APP_PATH" ] || APP_PATH=$(find . "$HOME/Applications" -maxdepth 5 -name "구구단 원정대.app" -type d 2>/dev/null | head -n 1)
           test -n "$APP_PATH"
@@ -39,6 +65,7 @@ jobs:
           gh release upload "$TAG" "$ZIP_PATH#구구단 원정대-macOS-arm64.app.zip" --repo "$REPO" --clobber
 
   build-mac-x86_64:
+    needs: prepare-release
     runs-on: macos-15-intel
     env:
       GUGUDAN_TARGET_ARCH: x86_64
@@ -55,7 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           APP_PATH="/Users/runner/Applications/구구단 원정대.app"; [ -d "$APP_PATH" ] || APP_PATH=$(find . "$HOME/Applications" -maxdepth 5 -name "구구단 원정대.app" -type d 2>/dev/null | head -n 1)
           test -n "$APP_PATH"
@@ -66,6 +93,7 @@ jobs:
           gh release upload "$TAG" "$ZIP_PATH#구구단 원정대-macOS-x86_64.app.zip" --repo "$REPO" --clobber
 
   build-windows:
+    needs: prepare-release
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,9 +109,9 @@ jobs:
           $asset = Get-ChildItem -Path "release" -Filter "*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
           if (-not $asset) { $asset = "dist/구구단 원정대.exe" }
           if (-not (Test-Path $asset)) { throw "Missing $asset" }
-          gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" 2>$null
+          gh release view "${{ needs.prepare-release.outputs.tag }}" --repo "${{ github.repository }}" 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
+            gh release create "${{ needs.prepare-release.outputs.tag }}" --repo "${{ github.repository }}" --title "${{ needs.prepare-release.outputs.tag }}" --generate-notes
           }
           $uploadDir = Join-Path $env:RUNNER_TEMP "rel-upload"
           New-Item -ItemType Directory -Path $uploadDir -Force | Out-Null
@@ -92,6 +120,6 @@ jobs:
           $srcExe = (Resolve-Path -LiteralPath "$uploadPath").Path
           $uploadExe = Join-Path (Split-Path -Parent $srcExe) "Gugudan-Expedition-Windows.exe"
           if ($srcExe -ne $uploadExe) { Copy-Item -LiteralPath $srcExe -Destination $uploadExe -Force }
-          gh release upload "${{ github.ref_name }}" "${uploadExe}#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
+          gh release upload "${{ needs.prepare-release.outputs.tag }}" "${uploadExe}#구구단 원정대.exe" --repo "${{ github.repository }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}

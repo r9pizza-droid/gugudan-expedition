@@ -9,6 +9,21 @@ import app_updater
 
 
 class AppUpdateFlowTests(TestCase):
+    def test_older_arm64_app_detects_new_release_asset(self):
+        release = [{'tag_name': 'v1.1.6', 'assets': [{
+            'name': 'gugudan-macos-arm64.app.zip',
+            'browser_download_url': 'https://github.com/r9pizza-droid/gugudan-expedition/releases/download/v1.1.6/gugudan-macos-arm64.app.zip'
+        }]}]
+        with patch.object(app_updater, 'APP_VERSION', '1.1.5'), \
+             patch.object(app_updater.sys, 'platform', 'darwin'), \
+             patch.object(app_updater.platform, 'machine', return_value='arm64'), \
+             patch.object(app_updater.urllib.request, 'urlopen', return_value=io.BytesIO(json.dumps(release).encode())):
+            result = app_updater.check_update()
+        self.assertTrue(result['update_available'])
+        self.assertEqual(result['current_version'], '1.1.5')
+        self.assertEqual(result['latest_version'], '1.1.6')
+        self.assertEqual(result['asset_name'], 'gugudan-macos-arm64.app.zip')
+
     def handler(self, events):
         class Stream(io.BytesIO):
             def flush(self): events.append('flush');super().flush()
