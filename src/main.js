@@ -1401,8 +1401,8 @@ function buildLearningStages(s){
  const activeStage=learningStageSpecs.find(stage=>next>=stage.from&&next<=stage.to)?.from||17;
  let expanded=learningStageState.get(data.active);
  if(!expanded||expanded.active!==activeStage){expanded={active:activeStage,open:new Set([activeStage])};learningStageState.set(data.active,expanded)}
- const bulkTools=document.createElement('div');bulkTools.className='bulk-pass-toolbar';
- const bulkButton=document.createElement('button');bulkButton.type='button';bulkButton.textContent='여러 일차 통과 처리';
+ const bulkTools=document.createElement('div');bulkTools.className='bulk-pass-toolbar bulk-pass-dock-toolbar';
+ const bulkButton=document.createElement('button');bulkButton.type='button';bulkButton.className='bulk-pass-dock-btn';bulkButton.textContent='여러 일차 통과 처리';
  bulkButton.disabled=s.passed.length===23;bulkButton.onclick=openBulkPass;bulkTools.append(bulkButton);$('home').append(bulkTools);
  for(const {from,to,title,tag} of learningStageSpecs){
   const section=document.createElement('section');section.className='stage-panel';
