@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Release: 패치 버전업 + 커밋 + 태그 푸시",
+      "type": "shell",
+      "command": "set -e && msg=\"${input:commitMsg}\" && git add -A && (git diff --cached --quiet || git commit -m \"$msg\") && npm version patch -m \"v%s: $msg\" && git push origin main --follow-tags",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "commitMsg",
+      "description": "커밋 메시지를 입력하세요",
+      "type": "promptString"
+    }
+  ]
+}
