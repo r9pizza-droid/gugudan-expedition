@@ -541,7 +541,7 @@ function buildAdventureMapV34(s,includeParty=true){
   const stateText=document.createElement('p');stateText.textContent=status==='locked'?`${statusLabel} · ${adventureLockLabel(s,day)}`:`${statusLabel} · ${status==='passed'?'다시 검사하거나 기록을 삭제할 수 있습니다.':'체크포인트 검사를 시작할 수 있습니다.'}`;text.append(title,stateText);
   const actions=document.createElement('div');actions.className='map-detail-actions';
   const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.disabled=status==='locked';startButton.onclick=()=>start(day);actions.append(startButton);
-  if(day>8&&status!=='locked'){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(day,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}
+  const rewards=document.createElement('button');rewards.type='button';rewards.dataset.openRewards='';rewards.textContent='🏆 보상';rewards.onclick=()=>document.querySelector('#home .game-dock [data-game-rewards]')?.click();actions.append(rewards);
   const recordButton=document.createElement('button');recordButton.type='button';
   if(s.passed.includes(day)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,day)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,day)}
   actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})
@@ -905,7 +905,7 @@ function buildAdventureMapV35(s){
  const activeDay=adventureMapLayout.find(point=>adventureCheckpointState(s,point.day)==='active')?.day||23;let currentDay=adventureCharacterDays.get(snapshotKey)||activeDay;
  if(adventureCheckpointState(s,currentDay)==='locked'){currentDay=activeDay;adventureCharacterDays.set(snapshotKey,currentDay)}
  let currentPosition={...adventureMapLayout[currentDay-1]};
- const party=document.createElement('div'),sprite=createAnimatedStudent(s,true);party.className='map-party';party.append(sprite.element);map.append(party);
+ const party=document.createElement('div'),sprite=createAnimatedStudent(s,true);party.className='map-party';party.append(sprite.element);appendRewardEffects(party,s);map.append(party);
  const baseTransform=`translate(-50%,-${100*sprite.anchorY/sprite.logicalHeight}%)`;
  const points=[...map.querySelectorAll('.map-point')];
  let goalDay=currentDay,selectRequested=null,movement=null,activeAnimation=null,drawMovingFrame=null;
@@ -1308,9 +1308,13 @@ new MutationObserver(records=>{
  }
 }).observe(document.body,{attributes:true,subtree:true,attributeFilter:['open']});
 const v36RewardSnapshots=new Map();
-function earnedRewards(s){const complete=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i).every(day=>s.passed.includes(day)),items=[];if(complete(1,8))items.push(['stage1',adventureMapAssets.rewards.flagGreen],['star',adventureMapAssets.rewards.star]);if(complete(9,16))items.push(['stage2',adventureMapAssets.rewards.flagBlue],['medal',adventureMapAssets.rewards.medalGold]);if(complete(17,23))items.push(['stage3',adventureMapAssets.rewards.flagGold],['trophy',adventureMapAssets.rewards.trophy]);return items}
-function buildAdventureMapV36(s){const sec=buildAdventureMapV35(s),map=sec.querySelector('.adventure-map');if(!map)return sec;map.dataset.assetSet='v36';const rewards=map.querySelector('.map-rewards')||document.createElement('div');rewards.className='map-rewards';rewards.replaceChildren();const earned=earnedRewards(s);for(const [,src] of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length&&!rewards.isConnected)map.append(rewards);if(!earned.length)rewards.remove();const key=data.active,keys=new Set(earned.map(([name])=>name)),before=v36RewardSnapshots.get(key),added=before?[...keys].filter(name=>!before.has(name)):[];v36RewardSnapshots.set(key,keys);if(added.length){const final=keys.has('trophy'),overlay=document.createElement('div');overlay.className='reward-celebration'+(final?' final':'');const img=document.createElement('img');img.src=final?adventureMapAssets.rewards.trophy:earned[earned.length-1][1];img.alt='';const label=document.createElement('strong');label.textContent=final?'모든 학습 완료!':'단계 보상 획득!';overlay.append(img,label);map.append(overlay);playGameSounds(['reward',final?'all_clear':'stage_clear'],{after:true});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)overlay.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)'}],{duration:final?2200:1400,easing:'cubic-bezier(.23,1,.32,1)'}).finished.finally(()=>overlay.remove());else setTimeout(()=>overlay.remove(),700)}return sec}
-function buildFullscreenAdventureMap(s){const sec=buildAdventureMapV36(s),gear=document.createElement('button');gear.type='button';gear.className='map-settings-button';gear.setAttribute('aria-label','모험 맵 설정 열기');gear.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 1h8v4h4v3h4v8h-4v4h-4v6h-8v-6H6v-4H2V8h4V5h4V1zm4 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>';gear.onclick=()=>{const panel=$('settingsPanel');if(!panel.open)panel.showModal()};sec.append(gear);return sec}
+document.body.dataset.rewardFx=readPreference('gugudan-v30-display-rewardFx',['on','off'],'on');
+function rewardProgress(s){const count=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i).filter(day=>s.passed.includes(day)).length;return [{id:'stage1',done:count(1,8),total:8},{id:'stage2',done:count(9,16),total:8},{id:'stage3',done:count(17,23),total:7},{id:'crown',done:s.crown?1:0,total:1}]}
+function rewardTitle(s){const p=rewardProgress(s);if(p[3].done)return '곱셈구구의 왕';if(p[2].done===p[2].total)return '구구단 마스터';if(p[1].done===p[1].total)return '구구단 도전자';if(p[0].done===p[0].total)return '구구단 탐험가';return ''}
+function appendRewardEffects(party,s){const p=rewardProgress(s),r=adventureMapAssets.rewards;let spark=null;if(p[2].done===p[2].total)spark=r.sparkleCluster;else if(p[1].done===p[1].total)spark=r.sparklePair;else if(p[0].done===p[0].total)spark=r.sparkleSingle;if(!spark&&!p[3].done)return;const fx=document.createElement('span');fx.className='party-reward-fx';fx.setAttribute('aria-hidden','true');if(spark)for(const side of ['l','r']){const img=document.createElement('img');img.src=spark;img.alt='';img.className='party-spark party-spark-'+side;fx.append(img)}if(p[3].done){const crown=document.createElement('img');crown.src=r.crown;crown.alt='';crown.className='party-crown';fx.append(crown)}party.append(fx)}
+function earnedRewards(s){const complete=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i).every(day=>s.passed.includes(day)),r=adventureMapAssets.rewards,items=[];if(complete(1,8))items.push(['stage1',r.medalBronze],['flag1',r.flagGreen]);if(complete(9,16))items.push(['stage2',r.medalSilver],['flag2',r.flagBlue]);if(complete(17,23))items.push(['stage3',r.medalGold],['trophy',r.trophy]);if(s.crown)items.push(['crown',r.crown],['flagGold',r.flagGold]);return items}
+function buildAdventureMapV36(s){const sec=buildAdventureMapV35(s),map=sec.querySelector('.adventure-map');if(!map)return sec;map.dataset.assetSet='v36';const rewards=map.querySelector('.map-rewards')||document.createElement('div');rewards.className='map-rewards';rewards.replaceChildren();const earned=earnedRewards(s);for(const [,src] of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length&&!rewards.isConnected)map.append(rewards);if(!earned.length)rewards.remove();const key=data.active,keys=new Set(earned.map(([name])=>name)),before=v36RewardSnapshots.get(key),added=before?[...keys].filter(name=>!before.has(name)):[];v36RewardSnapshots.set(key,keys);if(added.length){const hasCrown=added.includes('crown'),final=hasCrown||keys.has('trophy'),overlay=document.createElement('div');overlay.className='reward-celebration'+(final?' final':'');const img=document.createElement('img');img.src=hasCrown?adventureMapAssets.rewards.crown:final?adventureMapAssets.rewards.trophy:earned[earned.length-1][1];img.alt='';const label=document.createElement('strong');label.textContent=hasCrown?'황금 왕관 획득!':final?'모든 학습 완료!':'단계 보상 획득!';overlay.append(img,label);map.append(overlay);playGameSounds(['reward',final?'all_clear':'stage_clear'],{after:true});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)overlay.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)'}],{duration:final?2200:1400,easing:'cubic-bezier(.23,1,.32,1)'}).finished.finally(()=>overlay.remove());else setTimeout(()=>overlay.remove(),700)}return sec}
+function buildFullscreenAdventureMap(s){const sec=buildAdventureMapV36(s),gear=document.createElement('button');gear.type='button';gear.className='map-settings-button';gear.setAttribute('aria-label','모험 맵 설정 열기');gear.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 1h8v4h4v3h4v8h-4v4h-4v6h-8v-6H6v-4H2V8h4V5h4V1zm4 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>';gear.onclick=()=>{const panel=$('settingsPanel');if(!panel.open)panel.showModal()};const exit=document.createElement('button');exit.type='button';exit.className='map-exit-button';exit.textContent='← 나가기';exit.setAttribute('aria-label','모험 맵 나가기');exit.onclick=()=>{if(!run)$('listView')?.click()};const actions=document.createElement('div');actions.className='map-desktop-actions';actions.append(exit,gear);sec.append(actions);return sec}
 function clearWrong(s,keys,finalOnly=false){if(run||state()!==s)return;for(const k of keys){if(!finalOnly)delete s.wrong[k];if(s.finalWrong)delete s.finalWrong[k]}s.crown=false;refreshRecords()}
 $('resetStudent').onclick=async()=>{if(run)return;const name=data.active,record=state();if(await confirmAction(`'${name}' 학생의 모든 검사 기록을 초기화할까요? 이름은 유지됩니다. 복구할 수 없습니다.`)&&!run&&data.active===name&&state()===record){data.students[name]=blankRecord(record.character,studentOutfit(record));refreshRecords()}};
 $('resetAll').onclick=async()=>{if(run)return;const snapshot=JSON.stringify(data.students);if(await confirmAction('모든 학생의 진도와 오답 기록을 초기화할까요? 학생 이름은 유지됩니다. 복구할 수 없습니다.')&&await confirmAction('전체 학생 기록을 정말 초기화하시겠습니까?')&&!run&&JSON.stringify(data.students)===snapshot){for(const n of Object.keys(data.students))data.students[n]=blankRecord(data.students[n].character,studentOutfit(data.students[n]));refreshRecords()}};
@@ -1441,9 +1445,9 @@ function render(){
  $('settingsStudent').textContent='현재 학생: '+data.active;
  $('randomLimit').value=String(randomSeconds());$('practiceLimit').value=String(practiceSeconds());
  const s=state();$('student').replaceChildren(...Object.keys(data.students).map(n=>new Option(n,n,n===data.active,n===data.active)));
- $('learningAvatar').replaceChildren(createAnimatedStudent(s).element);
- const percent=Math.round(s.passed.length/23*100);
- $('summary').textContent=`${s.passed.length} / 23일 완료 · ${percent}%${s.crown?' · 곱셈구구의 왕':''}`;
+ const avatarWrap=document.createElement('span');avatarWrap.className='avatar-reward-host';avatarWrap.append(createAnimatedStudent(s).element);appendRewardEffects(avatarWrap,s);$('learningAvatar').replaceChildren(avatarWrap);
+ const percent=Math.round(s.passed.length/23*100),earnedTitle=rewardTitle(s);
+ $('summary').textContent=`${s.passed.length} / 23일 완료 · ${percent}%${earnedTitle?` · [${earnedTitle}]`:''}`;
  $('learningWrong').textContent=`오답 ${Object.keys(s.wrong).length}개`;$('overall').style.width=percent+'%';
  $('home').replaceChildren();buildLearningStages(s);
  $('home').append(buildFullscreenAdventureMap(s),buildMatrix(s),buildWorksheet(s),buildPractice(s));save();
@@ -1728,9 +1732,9 @@ panel.addEventListener('close',()=>{
   const actions=document.createElement('div');actions.className='mission-actions';
   const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day<=8?'시작':$('mode').value==='bubble'?'둥둥 선택지 시작':'시작';
   const startFromMission=mode=>{const selectedMode=mode||$('mode').value;dialog.close();if(fromDashboard)switchListView('days');start(day,selectedMode)};
-  startButton.onclick=()=>startFromMission($('mode').value);actions.append(startButton);
+  startButton.onclick=()=>startFromMission($('mode').value);const startRow=document.createElement('div');startRow.className='mission-start-actions';const rewardsButton=document.createElement('button');rewardsButton.type='button';rewardsButton.dataset.openRewards='';rewardsButton.textContent='🏆 보상';rewardsButton.onclick=openRewards;startRow.append(startButton,rewardsButton);actions.append(startRow);
   const secondary=document.createElement('div');secondary.className='mission-secondary-actions';
-  if(day>8&&status!=='locked'){const practice=document.createElement('button');practice.type='button';practice.textContent=document.getElementById('mode').value==='bubble'?'교사 검사':'자기주도';practice.onclick=()=>startFromMission(document.getElementById('mode').value==='bubble'?'oral':'bubble');secondary.append(practice)}
+
   const record=document.createElement('button'),studentName=data.active,wasPassed=s.passed.includes(day);
   record.type='button';record.textContent=wasPassed?'통과 기록 삭제':'수동 통과 처리';
   if(wasPassed)record.className='danger-action';
@@ -1753,11 +1757,37 @@ panel.addEventListener('close',()=>{
  function openRewards(){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
   dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';dialog.dataset.game=String(fullAdventureView());
-  const s=state(),earned=new Set(earnedRewards(s).map(([name])=>name));dialog.querySelector('.mission-title').textContent='🏆 나의 보상';content.replaceChildren();
-  const heading=document.createElement('h2');heading.textContent=`${data.active} 학생의 모험 보상`;
-  const grid=document.createElement('div');grid.className='reward-grid';
-  for(const [name,src,label] of [['stage1',adventureMapAssets.rewards.flagGreen,'1단계 깃발'],['star',adventureMapAssets.rewards.star,'별'],['medal',adventureMapAssets.rewards.medalGold,'메달'],['trophy',adventureMapAssets.rewards.trophy,'트로피']]){const img=document.createElement('img');img.src=src;img.alt=earned.has(name)?label:`${label} 미획득`;img.width=96;img.height=96;if(!earned.has(name))img.className='locked';grid.append(img)}
-  const note=document.createElement('p');note.className='mission-status';note.textContent=`23개 미션 중 ${s.passed.length}개를 통과했어요.`;content.append(heading,grid,note);if(!dialog.open)dialog.showModal()
+  const s=state();dialog.querySelector('.mission-title').textContent='🏆 나의 보상';content.replaceChildren();
+  const title=rewardTitle(s),heading=document.createElement('h2');heading.textContent=`${data.active} 학생의 모험 보상`;
+  const titleLine=document.createElement('p');titleLine.className='reward-current-title';titleLine.textContent=title?`현재 칭호 · ${title}`:'현재 칭호 · 1단계를 완주하면 얻을 수 있어요!';
+  const rp=rewardProgress(s),r=adventureMapAssets.rewards;
+  const nextIdx=rp.findIndex((p,i)=>i<3&&p.done<p.total),goal=document.createElement('p');goal.className='reward-next-goal';
+  if(nextIdx===0)goal.textContent=`🎯 다음 목표 · 1단계 동메달까지 ${rp[0].total-rp[0].done}일 남았어요! 깨면 반짝이가 생기고, 마지막엔 머리에 진짜 왕관을 쓸 수 있어요!`;
+  else if(nextIdx===1)goal.textContent=`🎯 다음 목표 · 2단계 은메달까지 ${rp[1].total-rp[1].done}일 남았어요! 깨면 은메달과 더 커진 반짝이를 받고, 마지막엔 머리에 진짜 왕관을 쓸 수 있어요!`;
+  else if(nextIdx===2)goal.textContent=`🎯 다음 목표 · 3단계 금메달까지 ${rp[2].total-rp[2].done}일 남았어요! 깨면 황금 반짝이가 켜지고, 최종 검사를 통과하면 진짜 왕관을 쓸 수 있어요!`;
+  else goal.textContent=rp[3].done?'👑 축하해요! 모든 보상을 모아 황금 왕관과 최고 반짝이를 장착한 [곱셈구구의 왕]이에요!':'🎯 마지막 목표 · 23일 완주 성공! 이제 최종 랜덤 검사를 통과하면 내 캐릭터 머리에 진짜 황금 왕관을 쓸 수 있어요!';
+  const previewWrap=document.createElement('div');previewWrap.className='reward-hero-bar';
+  const heroHost=document.createElement('span');heroHost.className='avatar-reward-host reward-hero-avatar';heroHost.append(createAnimatedStudent(s).element);appendRewardEffects(heroHost,s);
+  const hasAnyFx=rp[0].done===rp[0].total||rp[1].done===rp[1].total||rp[2].done===rp[2].total||Boolean(rp[3].done);
+  const fxOn=()=>document.body.dataset.rewardFx!=='off',fxBtn=document.createElement('button');fxBtn.type='button';fxBtn.className='reward-fx-toggle';
+  const syncFx=()=>{const on=fxOn();fxBtn.setAttribute('aria-pressed',String(on));fxBtn.textContent=hasAnyFx?(on?'✨ 왕관·반짝이 장착 중 (클릭해 끄기)':'✨ 왕관·반짝이 숨김 (클릭해 켜기)'):(on?'✨ 보상 획득 시 캐릭터 자동 장착 켜짐':'✨ 보상 획득 시 캐릭터 장착 꺼짐')};
+  fxBtn.onclick=()=>{const next=fxOn()?'off':'on';document.body.dataset.rewardFx=next;writePreference('gugudan-v30-display-rewardFx',next);syncFx()};syncFx();
+  previewWrap.append(heroHost,fxBtn);
+  const defs=[
+   {main:r.medalBronze,sub:r.flagGreen,name:'1단계 동메달',how:'1단계(1~8일차 순서대로 외우기)를 모두 통과',effect:'[구구단 탐험가] 칭호 · 캐릭터 반짝이 · 2단계 해금'},
+   {main:r.medalSilver,sub:r.flagBlue,name:'2단계 은메달',how:'2단계(9~16일차 각 단 랜덤)를 모두 통과',effect:'[구구단 도전자] 칭호 · 반짝이 강화 · 3단계 해금'},
+   {main:r.medalGold,sub:r.trophy,name:'3단계 금메달',how:'3단계(17~23일차 누적 랜덤)를 모두 통과',effect:'[구구단 마스터] 칭호 · 황금 반짝이 · 최종 검사 도전'},
+   {main:r.crown,sub:r.flagGold,name:'황금 왕관',how:'23일차까지 통과한 뒤 최종 랜덤 검사를 통과',effect:'[곱셈구구의 왕] 칭호 · 캐릭터 머리 위 왕관 착용'}
+  ];
+  const list=document.createElement('div');list.className='reward-book';
+  defs.forEach((d,i)=>{const p=rp[i],done=p.done>=p.total,card=document.createElement('article');card.className='reward-card'+(done?' earned':' locked');
+   const icons=document.createElement('div');icons.className='reward-card-icons';const main=document.createElement('img');main.src=d.main;main.alt='';main.className='reward-card-main';const sub=document.createElement('img');sub.src=d.sub;sub.alt='';sub.className='reward-card-sub';icons.append(main,sub);
+   const body=document.createElement('div');body.className='reward-card-body';
+   const top=document.createElement('div');top.className='reward-card-top';const nm=document.createElement('strong');nm.textContent=d.name;const st=document.createElement('span');st.className='reward-card-state';st.textContent=done?'획득 완료!':(i===3?(s.passed.length>=23?'최종 검사 도전!':'최종 미션'):`${p.done} / ${p.total}`);top.append(nm,st);
+   const how=document.createElement('p');how.className='reward-card-how';how.textContent='획득 조건 · '+d.how;const eff=document.createElement('p');eff.className='reward-card-effect';eff.textContent='보상 효과 · '+d.effect;
+   const bar=document.createElement('div');bar.className='reward-card-bar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',d.name+' 진행률');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(p.total));bar.setAttribute('aria-valuenow',String(p.done));const fill=document.createElement('i');fill.style.width=Math.round(p.done/p.total*100)+'%';bar.append(fill);
+   body.append(top,how,eff,bar);card.append(icons,body);list.append(card)});
+  const note=document.createElement('p');note.className='mission-status';note.textContent=`23개 미션 중 ${s.passed.length}개를 통과했어요.`;content.append(heading,titleLine,goal,previewWrap,list,note);if(!dialog.open)dialog.showModal()
  }
 
  const pointMoves=new WeakMap();
@@ -1838,6 +1868,7 @@ panel.addEventListener('close',()=>{
   if(!panel||panel.querySelector('.game-hud'))return;
   const s=state(),hud=document.createElement('div');hud.className='game-hud';
   hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기">⌂</button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기">⚙︎</button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name">${escapeHTML(data.active)}</span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
+  const title=rewardTitle(s);if(title){const label=document.createElement('span');label.className='game-reward-title';label.textContent=title;hud.querySelector('.game-student-name').append(label)}
   const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');dock.innerHTML='<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary" data-game-challenge>▶<span>도전하기</span></button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>';
   const picker=hud.querySelector('.game-student-picker');
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
@@ -2064,14 +2095,22 @@ const runtimeInfo=document.createElement('p');runtimeInfo.className='muted';runt
 $('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
 const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
 $('settingsPanel').querySelector('.settings-body').append(healthInfo);
-const updateNotice=document.createElement('aside');updateNotice.className='app-update-notice';updateNotice.hidden=true;
+const updateNotice=document.getElementById('appUpdateNotice')||document.querySelector('.app-update-notice')||document.createElement('aside');
+updateNotice.id='appUpdateNotice';updateNotice.className='app-update-notice';updateNotice.hidden=true;
 updateNotice.innerHTML='<div class="update-notice-header"><strong class="update-title">새 업데이트가 있어요</strong></div><p class="update-version-badge"></p><p class="update-desc" role="status"></p><div class="update-actions"><button type="button" class="btn-later">나중에</button><button type="button" class="btn-now">지금 업데이트</button></div>';
 document.body.append(updateNotice);
+function removeDuplicateUpdateNotices(){
+ document.querySelectorAll('.app-update-notice,#webUpdateDialog,#gugudanUpdateModal').forEach(element=>{
+  if(element!==updateNotice)element.remove();
+ });
+}
+removeDuplicateUpdateNotices();
 const nowBtn=updateNotice.querySelector('.btn-now'),laterBtn=updateNotice.querySelector('.btn-later');
 const appUpdateBadge=updateNotice.querySelector('.update-version-badge'),appUpdateDesc=updateNotice.querySelector('.update-desc');
 let loadedWebVersion=null,serverWebVersion=null,checkingVersion=false;
 let appUpdateInfo=null,appChecking=false,applyingAppUpdate=false,dismissedAppVersion='',dismissedWebVersion='';
 function renderUpdateNotice(){
+ removeDuplicateUpdateNotices();
  if(applyingAppUpdate){updateNotice.hidden=false;return}
  const app=appUpdateInfo?.update_available&&appUpdateInfo.latest_version!==dismissedAppVersion;
  const web=loadedWebVersion&&serverWebVersion&&loadedWebVersion!==serverWebVersion&&serverWebVersion!==dismissedWebVersion;
