@@ -417,7 +417,7 @@ function openBulkPass(){
  bulkPassDialog.querySelector('.bulk-pass-student').textContent=`${name} 학생 · 통과 처리할 일차를 선택하세요.`;
  const grid=bulkPassDialog.querySelector('.bulk-pass-days');grid.replaceChildren();
  const submit=bulkPassDialog.querySelector('[type=submit]');
- const update=()=>{const count=grid.querySelectorAll('input:checked').length;bulkPassDialog.querySelector('[data-count]').textContent=`${count}개 선택`;submit.disabled=!count};
+ const update=()=>{const count=grid.querySelectorAll('input:checked').length,badge=bulkPassDialog.querySelector('[data-count]');badge.textContent=`${count}개 선택`;badge.dataset.active=String(count>0);submit.disabled=!count};
  const bulkStages=[
   {title:'1단계 · 순서대로 외우기',from:1,to:8},
   {title:'2단계 · 각 단 랜덤 외우기',from:9,to:16},

@@ -3192,6 +3192,55 @@ dialog:has(.bulk-pass-days) form {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
 }
+.bulk-pass-tools button {
+  min-height: 38px !important;
+  min-block-size: 38px !important;
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  font-size: 0.84rem !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+.bulk-pass-tools [data-select-all] {
+  background: var(--soft) !important;
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+.bulk-pass-tools [data-select-all]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper)) !important;
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent) !important;
+}
+.bulk-pass-tools [data-clear] {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-color: transparent !important;
+}
+.bulk-pass-tools [data-clear]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 10%, var(--panel)) !important;
+}
+.bulk-pass-tools [data-count] {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 28px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--subtle) !important;
+  color: var(--muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+.bulk-pass-tools [data-count][data-active="true"] {
+  background: var(--soft) !important;
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
 .bulk-pass-days {
   display: flex !important;
   flex-direction: column !important;
