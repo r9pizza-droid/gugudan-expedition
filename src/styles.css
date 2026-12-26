@@ -337,7 +337,7 @@ body:has(#connectPanel[open]){overflow:hidden}
     --danger:#ffb0aa; --danger-bg:#47292e; --danger-strong:#583237;
     --warning:#ffdb94; --warning-bg:#49381f;--on-accent:#101723;--on-success:#101723}
 @media(prefers-color-scheme:dark){
- :root:not([data-appearance="light"]){color-scheme:dark;--canvas:#101723; --paper:#192334; --panel:#28364b; --subtle:#202d40;
+ :root[data-appearance="auto"]{color-scheme:dark;--canvas:#101723; --paper:#192334; --panel:#28364b; --subtle:#202d40;
     --ink:#f1f5fb; --muted:#becbdb; --line:#41526a; --control-line:#8293aa;
     --accent:#a0ccff; --accent-hover:#b6d8ff; --soft:#253e5b;
     --success:#a9e7bd; --success-bg:#223d32;
@@ -3160,14 +3160,15 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
 
 /* >>> GUGUDAN_BULK_PASS_GRID >>> */
 dialog:has(.bulk-pass-days) {
-  width: min(92vw, 820px) !important;
-  max-width: min(92vw, 820px) !important;
-  max-height: 86vh !important;
-  padding: 20px 22px !important;
-  border: 1px solid var(--border, rgba(30, 41, 59, 0.14)) !important;
+  width: min(94vw, 900px) !important;
+  max-width: min(94vw, 900px) !important;
+  max-height: 90dvh !important;
+  padding: 20px 24px !important;
+  border: 1px solid var(--line) !important;
   border-radius: 16px !important;
-  background: var(--surface, var(--panel-bg, #f8fafc)) !important;
-  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18) !important;
   box-sizing: border-box !important;
 }
 dialog:has(.bulk-pass-days)::backdrop {
@@ -3178,25 +3179,25 @@ dialog:has(.bulk-pass-days) form {
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
-  max-height: calc(86vh - 40px) !important;
+  max-height: calc(90dvh - 40px) !important;
 }
 .bulk-pass-tools {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  gap: 8px 10px !important;
-  margin-bottom: 2px !important;
+  gap: 8px !important;
+  margin-bottom: 0 !important;
 }
 .bulk-pass-tools > * {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
 }
 .bulk-pass-days {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
-  gap: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
   flex: 1 1 auto !important;
-  min-height: 180px !important;
+  min-height: 160px !important;
   max-height: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -3208,39 +3209,78 @@ dialog:has(.bulk-pass-days) form {
 }
 .bulk-pass-days label {
   display: grid !important;
-  grid-template-columns: 16px minmax(0, 1fr) !important;
+  grid-template-columns: 18px minmax(0, 1fr) !important;
   align-items: center !important;
-  gap: 9px !important;
-  padding: 9px 11px !important;
-  border: 1px solid var(--border, rgba(30, 41, 59, 0.12)) !important;
+  gap: 8px !important;
+  min-height: 48px !important;
+  padding: 8px 10px !important;
+  border: 1px solid var(--line) !important;
   border-radius: 10px !important;
-  background: var(--card-bg, #ffffff) !important;
-  color: inherit !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
   min-width: 0 !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  line-height: 1.32 !important;
-  font-size: 0.92rem !important;
+  line-height: 1.3 !important;
+  font-size: 0.875rem !important;
   margin: 0 !important;
   cursor: pointer !important;
   transition: border-color 0.14s ease, background-color 0.14s ease !important;
 }
-.bulk-pass-days label:hover {
-  border-color: var(--accent, #2563eb) !important;
+.bulk-pass-days label:hover:not(:has(input:disabled)) {
+  border-color: var(--accent) !important;
+  background: var(--subtle) !important;
 }
 .bulk-pass-days label:has(input:checked) {
-  border-color: var(--accent, #2563eb) !important;
-  background: color-mix(in srgb, var(--accent, #2563eb) 8%, var(--card-bg, #ffffff)) !important;
+  border-color: var(--accent) !important;
+  background: var(--soft) !important;
 }
 .bulk-pass-days label:has(input:disabled) {
-  opacity: 0.72 !important;
-  background: color-mix(in srgb, currentColor 4%, transparent) !important;
+  opacity: 0.82 !important;
+  background: var(--subtle) !important;
+  cursor: default !important;
 }
 .bulk-pass-days input[type="checkbox"] {
-  width: 16px !important;
-  height: 16px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-block-size: 18px !important;
+  min-height: 18px !important;
+  padding: 0 !important;
   margin: 0 !important;
-  accent-color: var(--accent, #2563eb) !important;
+  accent-color: var(--accent) !important;
+}
+.bulk-pass-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.bulk-pass-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.bulk-pass-day {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.bulk-pass-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  white-space: nowrap;
+  flex: none;
+}
+.bulk-pass-scope {
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 .confirmation-actions {
   flex: 0 0 auto !important;
@@ -3280,37 +3320,55 @@ dialog:has(.bulk-pass-days) form {
 /* <<< GUGUDAN_BULK_PASS_DOCK <<< */
 
 /* >>> GUGUDAN_BULK_PASS_GROUPS >>> */
-.bulk-pass-days {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 14px !important;
-}
 .bulk-pass-group {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
+  margin: 0 !important;
+  padding: 10px 12px 12px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--subtle) !important;
+  box-shadow: none !important;
 }
 .bulk-pass-group-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 2px 2px 4px 2px !important;
-  border-bottom: 1px solid var(--border, rgba(30, 41, 59, 0.12)) !important;
+  gap: 8px !important;
+  padding: 0 2px 4px 2px !important;
+  border-bottom: 1px solid var(--line) !important;
 }
 .bulk-pass-group-title {
-  font-size: 0.88rem !important;
+  font-size: 0.875rem !important;
   font-weight: 700 !important;
-  color: var(--text, #1e293b) !important;
+  color: var(--ink) !important;
 }
 .bulk-pass-group-count {
   font-size: 0.78rem !important;
   font-weight: 600 !important;
-  color: var(--muted, #64748b) !important;
+  color: var(--muted) !important;
+  white-space: nowrap !important;
 }
 .bulk-pass-group-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 8px !important;
+}
+@media (max-width: 760px) {
+  .bulk-pass-group-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  dialog:has(.bulk-pass-days) {
+    width: min(96vw, 540px) !important;
+    max-width: min(96vw, 540px) !important;
+    padding: 16px !important;
+  }
+  .bulk-pass-group-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 /* <<< GUGUDAN_BULK_PASS_GROUPS <<< */
 
