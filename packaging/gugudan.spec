@@ -1,9 +1,11 @@
 # PyInstaller spec for macOS and Windows. Only built, public assets are included.
 from pathlib import Path
+import json
 import sys
 import os
 
 root = Path(SPECPATH).parent
+app_version = json.loads((root / 'package.json').read_text())['version']
 icon = str(root / 'assets' / 'rewards' / 'star.png')
 is_mac = sys.platform == 'darwin'
 web_dist = Path(os.environ.get('GUGUDAN_BUILD_DIST', root / 'dist'))
@@ -29,8 +31,8 @@ if is_mac:
                  bundle_identifier='kr.gugudan.expedition', target_arch=target_arch,
                  info_plist={'CFBundleDisplayName': '구구단 원정대',
                              'NSLocalNetworkUsageDescription': '아이폰과 학습 기록을 연결할 때 학교 내부망을 사용합니다.',
-                             'CFBundleShortVersionString': '1.1.1',
-                             'CFBundleVersion': '1.1.1',
+                             'CFBundleShortVersionString': app_version,
+                             'CFBundleVersion': app_version,
                              'NSHighResolutionCapable': True})
 else:
     exe = EXE(pyz, analysis.scripts, analysis.binaries, analysis.datas,

@@ -1,4 +1,5 @@
 import app_updater
+import web_updater
 """Desktop entry point. The web app and its server are bundled together."""
 import errno
 import html
@@ -234,6 +235,7 @@ def main():
         server.configure_web_root(select_web_root(profile, runtime, server.ROOT / 'dist'))
         httpd, _ = server.create_server()
         app_updater.attach(httpd)
+        web_updater.attach(httpd, profile, runtime)
     except OSError as error:
         if error.errno==errno.EADDRINUSE or getattr(error,'winerror',None)==10048:
             show_error('구구단 원정대 서버가 이미 실행 중입니다. 기존 앱 또는 실행 창을 종료한 후 다시 실행하세요.')
@@ -259,11 +261,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-
-import threading
-try:
-    from app_updater import run_update_popup_flow
-    threading.Thread(target=lambda: run_update_popup_flow(), daemon=True).start()
-except Exception:
-    pass

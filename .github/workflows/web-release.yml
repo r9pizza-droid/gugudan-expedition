@@ -5,7 +5,11 @@ on:
     branches: [ main ]
     paths:
       - 'src/**'
-      - 'public/**'
+      - 'public-app/**'
+      - 'assets/**'
+      - 'pair.html'
+      - 'scripts/build_web_bundle.py'
+      - 'web_release.py'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -15,6 +19,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: web-release
+  cancel-in-progress: false
 
 jobs:
   build-and-upload:
@@ -35,23 +43,11 @@ jobs:
           npm run build
 
       - name: Package web-bundle.zip and manifest.json
+        env:
+          WEB_BUNDLE_VERSION: ${{ github.sha }}
         shell: bash
         run: |
-          set -e
-          rm -rf release-web && mkdir -p release-web
-          (cd dist && zip -qr "../release-web/web-bundle.zip" .)
-          SHA256=$(sha256sum release-web/web-bundle.zip | awk '{print $1}')
-          VERSION=$(node -p "require('./package.json').version || '1.0.16'")
-          BUILT_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          cat > release-web/manifest.json <<JSON
-          {
-            "version": "${VERSION}",
-            "sha256": "${SHA256}",
-            "built_at": "${BUILT_AT}",
-            "commit": "${GITHUB_SHA}"
-          }
-          JSON
-          cat release-web/manifest.json
+          python3 scripts/build_web_bundle.py
 
       - name: Upload to web-latest release
         env:
@@ -66,6 +62,6 @@ jobs:
               --notes "Automated web bundle release for Gugudan Expedition."
           fi
           gh release upload web-latest \
-            release-web/web-bundle.zip \
-            release-web/manifest.json \
+            web-bundle.zip \
+            manifest.json \
             --repo "$REPO" --clobber

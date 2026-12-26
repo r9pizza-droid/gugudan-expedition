@@ -3,6 +3,7 @@ from pathlib import Path
 from importlib.util import find_spec
 from importlib.metadata import distributions
 import argparse
+import json
 import os
 import platform
 import secrets
@@ -14,7 +15,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from web_release import SCHEMA, hash_document, is_id, write_json_atomic
+from web_release import SCHEMA, hash_document, is_id, write_json_atomic, inspect_web_tree
 
 
 def ensure_environment():
@@ -58,6 +59,7 @@ def stage_mac(args):
                                 'build': secrets.token_hex(16)})
     metadata = staging / 'runtime.json'
     write_json_atomic(metadata, {'schema': SCHEMA, 'runtime_id': runtime_id,
+                                 'app_version': json.loads((ROOT / 'package.json').read_text())['version'],
                                  'runtime_source_id': args.runtime_source_id,
                                  'bundled_web_id': args.web_build_id})
     built = package_into(staging, args.web_dir.resolve(), metadata)
@@ -74,7 +76,12 @@ def build_windows():
     release = ROOT / 'release'
     release.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='gugudan-package-') as temp:
-        built = package_into(Path(temp))
+        metadata = Path(temp) / 'runtime.json'
+        write_json_atomic(metadata, {'schema': SCHEMA, 'runtime_id': secrets.token_hex(32),
+                                    'runtime_source_id': secrets.token_hex(32),
+                                    'bundled_web_id': hash_document(inspect_web_tree(ROOT / 'dist')),
+                                    'app_version': json.loads((ROOT / 'package.json').read_text())['version']})
+        built = package_into(Path(temp), runtime_metadata=metadata)
         destination = release / built.name
         replacement = release / (built.name + '.new')
         if replacement.exists():

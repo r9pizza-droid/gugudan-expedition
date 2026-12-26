@@ -2135,10 +2135,9 @@ updateNotice.innerHTML = `
     <span class="update-icon">🎁</span>
     <span class="update-title">새 버전이 출시되었습니다</span>
   </div>
-  <div class="update-version-badge">v1.0.25 → v1.0.26</div>
+  <div class="update-version-badge">새 화면</div>
   <div class="update-desc">
-    시간 설정 드롭다운 중복 표시 오류가 수정되었습니다.<br>
-    (랜덤 제한 시간, 자기주도 제한 시간 중복 문제 해결)<br>
+    새로운 화면이 준비되었습니다.<br>
     지금 업데이트할까요?
   </div>
   <div class="update-actions">
@@ -2775,75 +2774,52 @@ setInterval(()=>{ if(typeof syncAdventureBgm==='function') syncAdventureBgm(); }
   setInterval(hardKillBgm, 250);
 })();
 
-/* === GUGUDAN_APP_UPDATER_UI === */
+/* New commits are identified by their web build hash, even without a version bump. */
 (() => {
-  async function checkAppUpdate() {
-    try {
-      const res = await fetch('/api/app-update/check', { cache: 'no-store' });
-      if (!res.ok) return;
-      const info = await res.json();
-      if (!info || !info.update_available || !info.latest_version) return;
-      if (sessionStorage.getItem('gugudan-dismissed-update') === info.latest_version) return;
-      if (document.getElementById('gugudanUpdateModal')) return;
-
-      const overlay = document.createElement('div');
-      overlay.id = 'gugudanUpdateModal';
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
-      overlay.innerHTML = `
-        <div role="dialog" aria-modal="true" style="width:min(420px,100%);background:#fff;color:#172437;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.28);font-family:inherit;">
-          <h3 style="margin:0 0 8px;font-size:1.125rem;color:#172437;">새 버전 업데이트 (v${info.latest_version})</h3>
-          <p style="margin:0 0 12px;font-size:.9375rem;line-height:1.5;color:#4a586a;">
-            현재 버전(v${info.current_version})에서 <strong>v${info.latest_version}</strong>으로 업데이트할 수 있습니다.<br>
-            허락하시면 앱이 자동으로 업데이트 후 재시작됩니다.
-          </p>
-          <p id="gugudanUpdateStatus" style="margin:0 0 14px;font-size:.875rem;color:#1d4ed8;min-height:1.25em;"></p>
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" id="gugudanUpdateLater" style="padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:600;cursor:pointer;">나중에</button>
-            <button type="button" id="gugudanUpdateNow" style="padding:10px 16px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">지금 업데이트</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-
-      const statusEl = overlay.querySelector('#gugudanUpdateStatus');
-      const laterBtn = overlay.querySelector('#gugudanUpdateLater');
-      const nowBtn = overlay.querySelector('#gugudanUpdateNow');
-
-      laterBtn.onclick = () => {
-        sessionStorage.setItem('gugudan-dismissed-update', info.latest_version);
-        overlay.remove();
-      };
-
-      nowBtn.onclick = async () => {
-        if (!info.can_auto_apply) {
-          window.open(info.release_url || 'https://github.com/r9pizza-droid/gugudan-expedition/releases', '_blank');
-          overlay.remove();
-          return;
-        }
-        nowBtn.disabled = true;
-        laterBtn.disabled = true;
-        nowBtn.textContent = '업데이트 중...';
-        statusEl.textContent = '새 버전을 내려받아 설치하는 중입니다. 잠시만 기다려 주세요...';
-        try {
-          const r = await fetch('/api/app-update/apply', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ download_url: info.download_url, asset_name: info.asset_name }),
-          });
-          const data = await r.json().catch(() => ({}));
-          if (!r.ok || !data.ok) throw new Error(data.error || '업데이트를 적용하지 못했습니다.');
-          statusEl.textContent = '설치 준비 완료! 잠시 후 앱이 자동으로 재시작됩니다.';
-        } catch (err) {
-          statusEl.style.color = '#dc2626';
-          statusEl.textContent = err.message || '업데이트 실패';
-          nowBtn.disabled = false;
-          laterBtn.disabled = false;
-          nowBtn.textContent = '다시 시도';
-        }
-      };
-    } catch {}
-  }
-  window.addEventListener('load', () => setTimeout(checkAppUpdate, 1500));
+ let checking=false, installing=false, dialog=null, offered='';
+ const statusText=()=>dialog?.querySelector('[role=status]');
+ async function checkWebUpdate(){
+  if(cloudMode||checking||document.hidden)return;
+  checking=true;
+  try{
+   const response=await apiFetch('/api/web-update/check',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+   if(!response.ok)return;
+   const info=await response.json();
+   if(installing){
+    if(info.applied){location.reload();return}
+    if(info.error&&!info.applying){installing=false;statusText().textContent=info.error;dialog.querySelectorAll('button').forEach(b=>b.disabled=false)}
+    return;
+   }
+   if(!info.can_apply||!info.update_available||dialog?.open||run||document.querySelector('dialog[open]'))return;
+   const id=info.commit||info.latest_version;
+   if(!id||offered===id)return;
+   dialog=document.createElement('dialog');dialog.id='webUpdateDialog';dialog.setAttribute('aria-labelledby','webUpdateTitle');
+   dialog.innerHTML='<h2 id="webUpdateTitle">새 업데이트가 있어요</h2><p>새로운 화면과 기능이 준비되었습니다. 지금 적용할까요?</p><p class="muted" data-build></p><p role="status"></p><div class="row"><button type="button" data-later>나중에</button><button type="button" class="primary" data-apply>지금 업데이트</button></div>';
+   dialog.querySelector('[data-build]').textContent='업데이트 '+id.slice(0,8);
+   dialog.querySelector('[data-later]').onclick=()=>dialog.close();
+   dialog.addEventListener('cancel',e=>{if(installing)e.preventDefault()});
+   dialog.addEventListener('close',()=>dialog.remove());
+   dialog.querySelector('[data-apply]').onclick=async()=>{
+    if(run)return;
+    enqueueLocalChanges();if(queue.length)await flushQueue();
+    if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){statusText().textContent='기록 저장을 완료한 뒤 다시 눌러 주세요.';return}
+    dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+    statusText().textContent='새 버전을 내려받는 중입니다. 완료되면 화면이 다시 열립니다.';
+    try{
+     const res=await apiFetch('/api/web-update/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+     const result=await res.json();if(!res.ok)throw Error(result.error||'업데이트를 시작하지 못했습니다.');
+     installing=true;
+    }catch(e){statusText().textContent=e.message;dialog.querySelectorAll('button').forEach(b=>b.disabled=false)}
+   };
+   offered=id;document.body.append(dialog);dialog.showModal();
+  }catch{}finally{checking=false}
+ }
+ // Dynamic module imports may finish after the window load event.
+ setTimeout(checkWebUpdate,1500);
+ setInterval(()=>{if(installing)checkWebUpdate()},1000);
+ setInterval(checkWebUpdate,60000);
+ window.addEventListener('focus',checkWebUpdate);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkWebUpdate()});
 })();
 
 // >>> GUGUDAN_BULK_PASS_DOCK >>>

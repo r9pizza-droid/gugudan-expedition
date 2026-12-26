@@ -66,7 +66,7 @@ export function initAppVersionSync() {
   applyToDom(APP_VERSION);
 
   const syncFromServer = async () => {
-    for (const url of ['/api/app-update/check', '/api/version']) {
+    for (const url of ['/api/version']) {
       try {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) continue;

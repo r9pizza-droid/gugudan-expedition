@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from web_release import inspect_web_tree  # noqa: E402
+from web_release import inspect_web_tree, hash_document  # noqa: E402
 
 
 def main():
@@ -48,13 +48,16 @@ def main():
     for ds in stage.rglob(".DS_Store"):
         ds.unlink()
 
-    inspect_web_tree(stage)
+    files = inspect_web_tree(stage)
 
     shutil.make_archive(str(ROOT / "web-bundle"), "zip", root_dir=stage)
     shutil.rmtree(stage)
 
     digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     manifest = {
+        "web_protocol": 1,
+        "build_id": hash_document(files),
+        "commit": os.environ.get("GITHUB_SHA", ""),
         "version": version,
         "bundle_url": f"https://github.com/{repo}/releases/download/{tag}/web-bundle.zip",
         "sha256": digest,

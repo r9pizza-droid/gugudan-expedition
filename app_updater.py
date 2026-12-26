@@ -11,7 +11,19 @@ import threading
 import urllib.request
 from pathlib import Path
 
-APP_VERSION = "1.1.1"
+def _current_version():
+    root = Path(__file__).resolve().parent
+    for name, key in [('runtime.json', 'app_version'), ('package.json', 'version')]:
+        try:
+            value = json.loads((root / name).read_text(encoding='utf-8')).get(key)
+            if value:
+                return value
+        except (OSError, ValueError):
+            pass
+    return '1.1.3'
+
+
+APP_VERSION = _current_version()
 REPO = "r9pizza-droid/gugudan-expedition"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases?per_page=10"
 
