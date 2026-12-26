@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
 from pathlib import Path
 
@@ -222,7 +223,6 @@ def apply_update(download_url: str, asset_name: str):
     else:
         return {"ok": False, "error": "지원하지 않는 운영체제입니다."}
 
-    threading.Timer(0.8, lambda: os._exit(0)).start()
     return {"ok": True, "status": "restarting"}
 
 
@@ -230,6 +230,25 @@ def attach(httpd):
     orig = httpd.RequestHandlerClass
     if getattr(orig, "_gugudan_updater_wrapped", False):
         return httpd
+
+    check_lock = threading.Lock()
+    cached = {"current_version": APP_VERSION, "latest_version": APP_VERSION,
+              "update_available": False, "can_auto_apply": bool(getattr(sys, 'frozen', False))}
+    checked_at = None
+    checking = False
+
+    def refresh_check():
+        nonlocal cached, checked_at, checking
+        try:
+            result = check_update()
+            with check_lock:
+                cached = result
+        except Exception:
+            pass  # Offline operation keeps the last successful result.
+        finally:
+            with check_lock:
+                checked_at = time.monotonic()
+                checking = False
 
     class UpdaterRequestHandler(orig):
         _gugudan_updater_wrapped = True
@@ -242,18 +261,28 @@ def attach(httpd):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(raw)
+            self.wfile.flush()
 
         def do_GET(self):
+            nonlocal checking
             if self.path.split("?", 1)[0] == "/api/app-update/check":
-                try:
-                    self._send_updater_json(200, check_update())
-                except Exception as e:
-                    self._send_updater_json(200, {"update_available": False, "error": str(e), "current_version": APP_VERSION})
+                if not self.auth(): return
+                with check_lock:
+                    if not checking and (checked_at is None or time.monotonic() - checked_at >= 60):
+                        checking = True
+                        threading.Thread(target=refresh_check, daemon=True).start()
+                    result = {**cached, 'checking': checking}
+                result['can_auto_apply'] = result.get('can_auto_apply', False) and self.local()
+                self._send_updater_json(200, result)
                 return
             return super().do_GET()
 
         def do_POST(self):
             if self.path.split("?", 1)[0] == "/api/app-update/apply":
+                if not self.auth(): return
+                if not self.local() or self.headers.get('Origin') != 'http://' + self.headers.get('Host', ''):
+                    self._send_updater_json(403, {'ok': False, 'error': '컴퓨터 앱에서 업데이트해 주세요.'})
+                    return
                 try:
                     length = int(self.headers.get("Content-Length") or "0")
                     body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
@@ -265,6 +294,9 @@ def attach(httpd):
                         return
                     res = apply_update(url, name)
                     self._send_updater_json(200 if res.get("ok") else 400, res)
+                    # Acknowledge and flush the response before the app exits.
+                    if res.get('ok') and res.get('status') == 'restarting':
+                        threading.Timer(0.8, lambda: os._exit(0)).start()
                 except Exception as e:
                     self._send_updater_json(500, {"ok": False, "error": str(e)})
                 return

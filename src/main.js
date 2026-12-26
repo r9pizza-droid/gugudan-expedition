@@ -2064,9 +2064,26 @@ $('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
 const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
 $('settingsPanel').querySelector('.settings-body').append(healthInfo);
 const updateNotice=document.createElement('aside');updateNotice.className='app-update-notice';updateNotice.hidden=true;
-updateNotice.innerHTML='<span role="status">새 버전이 준비되었습니다.</span><button type="button">새 버전 열기</button>';
+updateNotice.innerHTML='<div class="update-notice-header"><strong class="update-title">새 업데이트가 있어요</strong></div><p class="update-version-badge"></p><p class="update-desc" role="status"></p><div class="update-actions"><button type="button" class="btn-later">나중에</button><button type="button" class="btn-now">지금 업데이트</button></div>';
 document.body.append(updateNotice);
-let loadedWebVersion=null,checkingVersion=false;
+const nowBtn=updateNotice.querySelector('.btn-now'),laterBtn=updateNotice.querySelector('.btn-later');
+const appUpdateBadge=updateNotice.querySelector('.update-version-badge'),appUpdateDesc=updateNotice.querySelector('.update-desc');
+let loadedWebVersion=null,serverWebVersion=null,checkingVersion=false;
+let appUpdateInfo=null,appChecking=false,applyingAppUpdate=false,dismissedAppVersion='',dismissedWebVersion='';
+function renderUpdateNotice(){
+ if(applyingAppUpdate){updateNotice.hidden=false;return}
+ const app=appUpdateInfo?.update_available&&appUpdateInfo.latest_version!==dismissedAppVersion;
+ const web=loadedWebVersion&&serverWebVersion&&loadedWebVersion!==serverWebVersion&&serverWebVersion!==dismissedWebVersion;
+ updateNotice.hidden=!(app||web);
+ if(app){
+  appUpdateBadge.textContent=`v${appUpdateInfo.current_version} → v${appUpdateInfo.latest_version}`;
+  appUpdateDesc.textContent=`새 버전이 준비되었습니다. ${appUpdateInfo.can_auto_apply?'적용 후 앱이 자동으로 다시 시작됩니다.':'다운로드 페이지에서 새 앱을 받을 수 있습니다.'}`;
+  nowBtn.textContent=appUpdateInfo.can_auto_apply?'지금 업데이트':'다운로드 페이지';
+ }else if(web){
+  appUpdateBadge.textContent='새 화면이 준비되었습니다';
+  appUpdateDesc.textContent='기록을 저장한 뒤 새 화면을 열 수 있습니다.';nowBtn.textContent='새 버전 열기';
+ }
+}
 async function checkWebVersion(){
  if(cloudMode||checkingVersion||document.hidden)return;
  checkingVersion=true;
@@ -2075,18 +2092,47 @@ async function checkWebVersion(){
   const response=await apiFetch('/api/version',{cache:'no-store',signal:controller.signal});
   if(!response.ok)throw Error();
   const info=await response.json();if(!/^[a-f0-9]{64}$/.test(info.version))throw Error();
-  if(!loadedWebVersion)loadedWebVersion=info.version;
+  if(!loadedWebVersion)loadedWebVersion=info.version;serverWebVersion=info.version;
   runtimeInfo.textContent=`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 ${info.version.slice(0,12)}`;
-  updateNotice.hidden=loadedWebVersion===info.version;
+  renderUpdateNotice();
  }catch{runtimeInfo.textContent=loadedWebVersion?`화면 버전 ${loadedWebVersion.slice(0,12)} · 서버 버전 확인 대기`:'서버 버전 확인 대기'}
  finally{clearTimeout(timeout);checkingVersion=false}
 }
-updateNotice.querySelector('button').onclick=async()=>{
- if(run||document.querySelector('dialog[open]')){updateNotice.querySelector('span').textContent='검사와 열려 있는 창을 마친 후 새 버전을 열어 주세요.';return}
- enqueueLocalChanges();
- if(queue.length)await flushQueue();
- if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){updateNotice.querySelector('span').textContent='기록 저장을 완료한 후 새 버전을 열 수 있습니다.';return}
- location.reload();
+async function checkAppUpdate(){
+ if(cloudMode||appChecking||applyingAppUpdate||document.hidden)return;
+ appChecking=true;
+ try{
+  const response=await apiFetch('/api/app-update/check',{cache:'no-store'});if(!response.ok)return;
+  const info=await response.json();
+  if(info.error)return;
+  appUpdateInfo=info?.update_available&&info.latest_version?info:null;
+  renderUpdateNotice();
+  if(info.checking)setTimeout(checkAppUpdate,1500);
+ }catch{}finally{appChecking=false}
+}
+laterBtn.onclick=()=>{
+ if(appUpdateInfo?.update_available)dismissedAppVersion=appUpdateInfo.latest_version;
+ else dismissedWebVersion=serverWebVersion;
+ renderUpdateNotice();
+};
+nowBtn.onclick=async()=>{
+ if(applyingAppUpdate)return;
+ if(run||document.querySelector('dialog[open]')){appUpdateDesc.textContent='검사와 열려 있는 창을 마친 후 업데이트해 주세요.';return}
+ enqueueLocalChanges();if(queue.length)await flushQueue();
+ if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){appUpdateDesc.textContent='기록 저장을 완료한 후 다시 눌러 주세요.';return}
+ const app=appUpdateInfo?.update_available&&appUpdateInfo.latest_version!==dismissedAppVersion;
+ if(!app){location.reload();return}
+ if(!appUpdateInfo.can_auto_apply){window.open(appUpdateInfo.release_url,'_blank','noopener');return}
+ applyingAppUpdate=true;nowBtn.disabled=laterBtn.disabled=true;
+ appUpdateDesc.textContent='새 버전을 다운로드하고 적용하는 중입니다…';
+ try{
+  const response=await apiFetch('/api/app-update/apply',{method:'POST'});
+  const out=await response.json();if(!response.ok||out.ok!==true)throw Error(out.error||'업데이트 적용에 실패했습니다.');
+  appUpdateDesc.textContent='설치 준비가 완료되었습니다. 잠시 후 앱이 자동으로 다시 시작됩니다.';
+ }catch(error){
+  applyingAppUpdate=false;nowBtn.disabled=laterBtn.disabled=false;
+  appUpdateDesc.textContent=error.message||'업데이트 중 오류가 발생했습니다. 다시 시도해 주세요.';
+ }
 };
 function checkLearningUI(){
  const checks=[['학습 항목',document.querySelectorAll('#home .day-tile').length,23],['오답 기록표',document.querySelectorAll('#home .matrix-grid [data-a][data-b]').length,72],['모험 맵 지점',document.querySelectorAll('#home .adventure-map .map-point').length,23]];
@@ -2097,50 +2143,12 @@ function checkLearningUI(){
 new MutationObserver(checkLearningUI).observe($('home'),{childList:true});
 checkLearningUI();
 if(cloudMode)runtimeInfo.textContent='클라우드 모드';
-else{checkWebVersion();setInterval(checkWebVersion,30000);window.addEventListener('focus',checkWebVersion);document.addEventListener('visibilitychange',checkWebVersion)}
-
-let appUpdateInfo = null, applyingAppUpdate = false;
-const appUpdateBadge = updateNotice.querySelector('.update-version-badge');
-const appUpdateDesc = updateNotice.querySelector('.update-desc');
-async function checkAppUpdate(){
-  if(applyingAppUpdate||document.hidden)return;
-  try{
-    const res = await apiFetch('/api/app-update/check',{cache:'no-store'});
-    if(!res.ok)return;
-    const info = await res.json();
-    if(info && info.update_available && info.latest_version){
-      appUpdateInfo = info;
-      if(appUpdateBadge)appUpdateBadge.textContent = `v${info.current_version || ''} → v${info.latest_version}`;
-      if(appUpdateDesc){
-        const notes = (info.release_notes || '').trim();
-        appUpdateDesc.innerHTML = notes ? `새 버전 v${info.latest_version}이 준비되었습니다.<br>${notes.replace(/</g,'&lt;').slice(0,120)}` : `새 버전 v${info.latest_version}이 준비되었습니다.<br>지금 업데이트할까요?`;
-      }
-      updateNotice.hidden = false;
-    }
-  }catch{}
+else{
+ checkWebVersion();checkAppUpdate();
+ setInterval(checkWebVersion,30000);setInterval(checkAppUpdate,60000);
+ window.addEventListener('focus',()=>{checkWebVersion();checkAppUpdate()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkWebVersion();checkAppUpdate()}});
 }
-const origNowHandler = nowBtn.onclick;
-nowBtn.onclick = async () => {
-  if(!appUpdateInfo || !appUpdateInfo.update_available)return origNowHandler ? origNowHandler() : location.reload();
-  if(run||document.querySelector('dialog[open]')){if(appUpdateDesc)appUpdateDesc.textContent='검사와 열려 있는 창을 마친 후 새 버전을 열어 주세요.';return;}
-  enqueueLocalChanges();
-  if(queue.length)await flushQueue();
-  if(!diskReady||queue.length||flushingQueue||JSON.stringify(data)!==lastQueued){if(appUpdateDesc)appUpdateDesc.textContent='기록 저장을 완료한 후 새 버전을 열 수 있습니다.';return;}
-  applyingAppUpdate = true; nowBtn.disabled = true;
-  if(appUpdateDesc)appUpdateDesc.textContent='새 버전을 다운로드하고 적용하는 중입니다...';
-  try{
-    const res = await apiFetch('/api/app-update/apply',{method:'POST'});
-    const out = await res.json().catch(()=>({}));
-    if(!res.ok || out.ok === false)throw new Error(out.error || '업데이트 적용에 실패했습니다.');
-    if(appUpdateDesc)appUpdateDesc.textContent='업데이트가 준비되었습니다. 앱을 재시작해 주세요.';
-  }catch(err){
-    applyingAppUpdate = false; nowBtn.disabled = false;
-    if(appUpdateDesc)appUpdateDesc.textContent = err.message || '업데이트 중 오류가 발생했습니다.';
-  }
-};
-checkAppUpdate();
-setInterval(checkAppUpdate, 60000);
-
 
 // 모바일 하단 내비게이션 바 스크롤 자동 숨김/표시
 (() => {
