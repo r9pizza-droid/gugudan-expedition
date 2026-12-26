@@ -105,8 +105,8 @@ body:not([data-view=days]) .learning-view-switch{display:none}
 .adventure-map{position:relative;width:100%;min-width:760px;aspect-ratio:1586/992;overflow:hidden;background:#8fd25a var(--map-background-image) center/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 4px #ffffff52}
 .map-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .map-route path{display:none}
-.map-point{--checkpoint-image:none;position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:grid;place-items:center;width:var(--point-size,48px);height:var(--point-size,48px);min-width:0;min-height:0;min-block-size:0;padding:calc(var(--point-size,48px) * .12) 0 0;border:0;border-radius:50%;background:transparent var(--checkpoint-image) center/contain no-repeat;color:#2b261b;font-size:calc(var(--point-size,48px) * .34);line-height:1;font-weight:850;text-shadow:0 1px #fff8dc;filter:drop-shadow(0 3px 0 #17243770);z-index:2;image-rendering:pixelated;image-rendering:crisp-edges}
-.map-point:hover:not(:disabled){background-color:transparent;filter:brightness(1.06) drop-shadow(0 3px 0 #17243770)}
+.map-point{--checkpoint-image:none;position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:var(--point-size,48px);height:var(--point-size,48px);min-width:0;min-height:0;min-block-size:0;padding:0;border:0;border-radius:50%;background:transparent var(--checkpoint-image) center/contain no-repeat;color:#2b261b;font-family:"Galmuri11",var(--game-font);font-size:calc(var(--point-size,48px) * .34);line-height:1;font-weight:700;letter-spacing:0;text-align:center;text-shadow:0 1px #fff8dc;filter:drop-shadow(0 3px 0 #17243770);z-index:2;image-rendering:pixelated;image-rendering:crisp-edges}
+button.map-point:not(.passed):hover:not(:disabled){background:transparent var(--checkpoint-image) center/contain no-repeat;filter:brightness(1.06) drop-shadow(0 3px 0 #17243770)}
 .map-point.next{filter:drop-shadow(0 0 5px #ffe36a) drop-shadow(0 3px 0 #17243770)}
 .map-point[aria-disabled=true]{cursor:pointer;color:#514d45;text-shadow:0 1px #fff8dc99}
 .map-point[aria-pressed=true]{outline:4px solid var(--accent);outline-offset:2px}
@@ -1358,20 +1358,20 @@ body[data-learning-view=list] .student-panel label:has(#characterSettings){displ
 :root:is([data-text-scale="150"],[data-text-scale="200"]) body[data-learning-view=list] .student-panel>.row{grid-template-columns:1fr}
 
 
-/* Galmuri is bundled locally, and used only on adventure-game surfaces. */
+/* Galmuri11 retro pixel font bundled locally for adventure-game surfaces and checkpoints. */
 @font-face {
   font-family:"Galmuri11";
   src:url("../assets/fonts/Galmuri11.woff2") format("woff2");
   font-weight:400;
   font-style:normal;
-  font-display:swap;
+  font-display:block;
 }
 @font-face {
   font-family:"Galmuri11";
   src:url("../assets/fonts/Galmuri11-Bold.woff2") format("woff2");
   font-weight:700;
   font-style:normal;
-  font-display:swap;
+  font-display:block;
 }
 :root{
   --game-font:"Galmuri11",var(--font);
@@ -2578,13 +2578,17 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
 }
 
 /* 데스크톱: 완료 체크포인트 원형 & 우상단 ✓ 배지를 팻말 색상과 동일하게 적용 */
-.adventure-map .map-point.passed{
+.adventure-map .map-point.passed,
+.adventure-map button.map-point.passed:hover:not(:disabled){
  background:radial-gradient(circle at 35% 20%,var(--sign-top,#34b54a),var(--sign-bottom,#1c8532) 76%);
  color:#ffffff;
  border:2px solid #ffffff;
  box-shadow:0 0 0 2px var(--sign-outline,#12441c),0 3px var(--sign-outline,#12441c);
  text-shadow:0 1px 2px var(--sign-outline,#12441c);
  filter:none;
+}
+.adventure-map button.map-point.passed:hover:not(:disabled){
+ filter:brightness(1.08);
 }
 .adventure-map .map-point.passed::after{
  background:var(--sign-bottom,#1c8532);
@@ -2620,7 +2624,7 @@ body[data-learning-view=map] .adventure-map [data-stage="3"]{
 body[data-learning-view="map"] #settingsPanel[open] {
   border: 16px solid transparent;
   border-radius: 0;
-  border-image: url(/assets/button_default-BAyAgDGb.png) 34 40 34 40 fill stretch;
+  border-image: url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
   background: transparent;
   color: #292016;
   box-shadow: 0 0 0 4px #315a9a, 0 10px 0 #080f20;
@@ -2640,7 +2644,7 @@ body[data-learning-view="map"] #settingsPanel .settings-group + .settings-group 
 body[data-learning-view="map"] #settingsPanel :is(button, select, .settings-heading button) {
   border: 10px solid transparent;
   border-radius: 0;
-  border-image: url(/assets/button_default-BAyAgDGb.png) 34 40 34 40 fill stretch;
+  border-image: url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
   background: transparent;
   color: #292016;
   box-shadow: none;
@@ -2648,13 +2652,13 @@ body[data-learning-view="map"] #settingsPanel :is(button, select, .settings-head
   font-family: var(--game-font);
 }
 body[data-learning-view="map"] #settingsPanel button.primary {
-  border-image-source: url(/assets/button_selected-B9L7Vgoa.png);
+  border-image-source: url("../assets/ui/button_selected.png");
 }
 body[data-learning-view="map"] #settingsPanel :is(button, select):active:not(:disabled) {
-  border-image-source: url(/assets/button_pressed-BmOlAWvK.png);
+  border-image-source: url("../assets/ui/button_pressed.png");
 }
 body[data-learning-view="map"] #settingsPanel button:disabled {
-  border-image-source: url(/assets/button_disabled-DAxxykCD.png);
+  border-image-source: url("../assets/ui/button_disabled.png");
   color: #54504c;
 }
 body[data-learning-view="map"] #settingsPanel input[type="range"] {
@@ -3143,22 +3147,74 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
   box-shadow: 0 2px 0 #b18b4d;
 }
 
-/* === Countdown Caption Size Fix === */
+/* === Countdown Window Lock & Sprite Fit === */
+#question.is-countdown {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: var(--countdown-box-height, 280px) !important;
+  min-height: 0 !important;
+  max-height: var(--countdown-box-height, 280px) !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  letter-spacing: 0 !important;
+}
+#question.is-countdown .countdown-sprite {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  image-rendering: pixelated !important;
+}
+#question.is-countdown .countdown-number {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
 .is-countdown-retro .countdown-caption,
 .countdown-caption {
+  flex: 0 0 auto !important;
   display: block;
-  margin-top: 12px;
+  margin-top: 0 !important;
   max-width: min(92vw, 520px);
   margin-inline: auto;
-  font-size: clamp(1rem, 2.2vw, 1.35rem) !important;
-  line-height: 1.45;
+  font-size: clamp(0.9rem, 2.1vw, 1.25rem) !important;
+  line-height: 1.35;
   font-weight: 700;
+  letter-spacing: 0;
   word-break: keep-all;
   overflow-wrap: normal;
   text-align: center;
 }
+@media (max-width: 520px) {
+  #question.is-countdown {
+    gap: 4px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .is-countdown-retro .countdown-caption,
+  .countdown-caption {
+    font-size: clamp(0.82rem, 3.6vw, 1rem) !important;
+    line-height: 1.25;
+  }
+}
 
 /* >>> GUGUDAN_BULK_PASS_GRID >>> */
+html:has(#bulkPassDialog[open]),
+body:has(#bulkPassDialog[open]),
+body:has(#bulkPassDialog[open]) main {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
 dialog:has(.bulk-pass-days) {
   width: min(94vw, 900px) !important;
   max-width: min(94vw, 900px) !important;
@@ -3170,6 +3226,7 @@ dialog:has(.bulk-pass-days) {
   color: var(--ink) !important;
   box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18) !important;
   box-sizing: border-box !important;
+  overscroll-behavior: contain !important;
 }
 dialog:has(.bulk-pass-days)::backdrop {
   background: rgba(15, 23, 42, 0.42) !important;
@@ -3250,6 +3307,8 @@ dialog:has(.bulk-pass-days) form {
   max-height: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
   padding: 2px 4px 2px 0 !important;
   box-sizing: border-box !important;
 }
@@ -3540,3 +3599,300 @@ dialog:has(.bulk-pass-days) form {
 .btn-now:hover {
   background: #1F3F8C;
 }
+
+/* >>> APPLE_DESIGN_UX_POLISH >>> */
+/* 1. Unified background scroll lock for all open modal dialogs */
+html:has(dialog[open]),
+body:has(dialog[open]),
+body:has(dialog[open]) main {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+dialog[open] {
+  overscroll-behavior: contain;
+}
+
+/* 2. Settings modal: hide empty outfit group & duplicate exam-mode group in list view */
+body[data-learning-view="list"] #settingsPanel :is(#outfitToolsGroup, .map-exam-settings) {
+  display: none;
+}
+
+/* 3. Learning header: place list/map view switch inline with page heading to avoid stacked bars */
+@media (min-width: 761px) {
+  body[data-learning-view="list"] .page-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+  }
+  body[data-learning-view="list"] .page-intro .learning-view-switch {
+    margin: 0;
+    padding: 4px;
+    width: auto;
+    min-width: 240px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  body[data-learning-view="list"] .page-intro .learning-view-switch button {
+    min-height: 36px;
+    min-block-size: 36px;
+    padding: 6px 14px;
+    font-size: 0.875rem;
+    border-radius: 8px;
+  }
+}
+
+/* 4. Instant tactile press feedback on pointer-down (Apple Response principle) */
+body[data-learning-view="list"] button:not(.window-close) {
+  transition: transform 100ms ease-out, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+body[data-learning-view="list"] button:active:not(:disabled):not(.window-close) {
+  box-shadow: none;
+  transform: scale(0.98);
+}
+
+/* 5. Mobile translucent floating tab bar & compact bulk-pass trigger */
+@media (max-width: 760px) {
+  body[data-learning-view="list"] .view-tabs {
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-color: color-mix(in srgb, var(--line) 80%, transparent);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14), inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent);
+  }
+  body[data-learning-view="list"] .bulk-pass-dock-toolbar {
+    margin: 0 0 6px 0 !important;
+  }
+  body[data-learning-view="list"] .bulk-pass-dock-btn {
+    min-height: 40px !important;
+    min-block-size: 40px !important;
+    padding: 6px 12px !important;
+    font-size: 0.84rem !important;
+  }
+}
+
+/* 6. Reduced motion & reduced transparency accessibility */
+@media (prefers-reduced-motion: reduce) {
+  body[data-learning-view="list"] button:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body[data-learning-view="list"] .view-tabs {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  dialog::backdrop {
+    backdrop-filter: none !important;
+  }
+}
+/* <<< APPLE_DESIGN_UX_POLISH <<< */
+
+/* >>> ADVENTURE_MAP_REFINEMENTS >>> */
+.map-exit-button {
+  position: fixed;
+  z-index: 18;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  right: calc(max(8px, env(safe-area-inset-right, 0px)) + 60px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 52px;
+  min-height: 52px;
+  min-block-size: 52px;
+  padding: 0 14px;
+  border: 4px solid #382d1d;
+  border-radius: var(--radius-small);
+  background: #fff1bd;
+  color: #382d1d;
+  font-family: var(--game-font);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 #172437;
+  image-rendering: pixelated;
+}
+.map-exit-button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: currentColor;
+}
+.map-exit-button:hover:not(:disabled) {
+  background: #ffe89c;
+}
+.map-exit-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #172437;
+}
+body.testing .map-exit-button,
+.dashboard-map-card .map-exit-button,
+body[data-learning-view="map"] .bulk-pass-dock-toolbar {
+  display: none !important;
+}
+@media screen and (max-width: 1023px), screen and (pointer: coarse) and (hover: none) {
+  body[data-learning-view="map"]:not(.testing) .map-exit-button {
+    display: none !important;
+  }
+}
+@media screen and (min-width: 1024px) and (hover: hover) {
+  body[data-learning-view="map"]:not(.testing) .adventure-panel {
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  body[data-learning-view="map"]:not(.testing) .map-detail {
+    height: 72px;
+    flex: 0 0 72px;
+  }
+  body[data-learning-view="map"]:not(.testing) .adventure-map-viewport.map-accessible-scroll .adventure-map {
+    margin: 0 auto;
+  }
+}
+/* <<< ADVENTURE_MAP_REFINEMENTS <<< */
+
+/* >>> UNIFIED_MAP_CHECKPOINTS_AND_MOBILE_EDGE_TO_EDGE >>> */
+/* 1. Mobile portrait adventure map: fill left-to-right with zero side blank strips */
+@media screen and (max-width: 1023px) and (orientation: portrait),
+       screen and (pointer: coarse) and (hover: none) and (orientation: portrait) {
+  body[data-learning-view="map"]:not(.testing) .adventure-map-viewport {
+    display: block !important;
+    place-items: stretch !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body[data-learning-view="map"]:not(.testing) .adventure-map {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background-size: 100% 100% !important;
+  }
+}
+@media screen and (max-width: 600px) and (orientation: portrait) {
+  body[data-learning-view="map"]:not(.testing) .adventure-map {
+    height: 100% !important;
+    max-height: none !important;
+  }
+}
+
+/* 2. Unified checkpoint design across Web (Full Map + Home Dashboard) and Mobile:
+      wooden-rimmed stage icon on top + retro pixel number pill badge below */
+.adventure-map .map-point,
+.adventure-map .map-point.passed,
+.adventure-map button.map-point:hover:not(:disabled),
+.adventure-map button.map-point.passed:hover:not(:disabled),
+body[data-learning-view="map"] .adventure-map .map-point,
+body[data-learning-view="map"] .adventure-map .map-point.passed {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-color: transparent !important;
+  background-image: var(--checkpoint-image) !important;
+  background-position: center !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  font-family: "Galmuri11", var(--game-font) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  image-rendering: pixelated !important;
+  image-rendering: crisp-edges !important;
+  filter: drop-shadow(0 2px 0 rgba(23, 36, 55, 0.45)) !important;
+}
+.adventure-map .map-point.passed[data-stage="1"]:not([data-day="8"]),
+.adventure-map button.map-point.passed[data-stage="1"]:not([data-day="8"]):hover:not(:disabled),
+body[data-learning-view="map"] .adventure-map .map-point.passed[data-stage="1"]:not([data-day="8"]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%2312441c'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%2328a140'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+.adventure-map .map-point.passed[data-stage="2"]:not([data-day="16"]),
+.adventure-map button.map-point.passed[data-stage="2"]:not([data-day="16"]):hover:not(:disabled),
+body[data-learning-view="map"] .adventure-map .map-point.passed[data-stage="2"]:not([data-day="16"]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%230d3066'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%232274d4'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+.adventure-map .map-point.passed[data-stage="3"]:not([data-day="23"]),
+.adventure-map button.map-point.passed[data-stage="3"]:not([data-day="23"]):hover:not(:disabled),
+body[data-learning-view="map"] .adventure-map .map-point.passed[data-stage="3"]:not([data-day="23"]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%232b1d12'/%3E%3Ccircle cx='12' cy='12' r='9.4' fill='%23f3dcab'/%3E%3Ccircle cx='12' cy='12' r='8.2' fill='%23fff8e4'/%3E%3Ccircle cx='12' cy='12' r='7.2' fill='%233b1a06'/%3E%3Ccircle cx='12' cy='12' r='6.2' fill='%238c491b'/%3E%3Cpath d='M7.6 12.2l3 3.1 6.1-6.4' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+.adventure-map .map-point.active,
+body[data-learning-view="map"] .adventure-map .map-point.active {
+  filter: drop-shadow(0 0 5px #ffe552) drop-shadow(0 2px 0 rgba(23, 36, 55, 0.55)) !important;
+}
+.adventure-map button.map-point:hover:not(:disabled) {
+  filter: brightness(1.08) drop-shadow(0 2px 0 rgba(23, 36, 55, 0.5)) !important;
+}
+.adventure-map button.map-point.active:hover:not(:disabled) {
+  filter: brightness(1.06) drop-shadow(0 0 5px #ffe552) drop-shadow(0 2px 0 rgba(23, 36, 55, 0.55)) !important;
+}
+.adventure-map .map-point.locked:not([aria-pressed="true"]):not(:focus-visible)::before,
+body[data-learning-view="map"] .adventure-map .map-point.locked:not([aria-pressed="true"]):not(:focus-visible)::before {
+  content: none !important;
+}
+.adventure-map .map-point::after,
+body[data-learning-view="map"] .adventure-map .map-point::after {
+  content: attr(data-day) !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: -5px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  min-width: 20px !important;
+  height: auto !important;
+  padding: 1px 5px !important;
+  border: 1.5px solid #26292e !important;
+  border-radius: 999px !important;
+  background: #545961 !important;
+  color: #ffffff !important;
+  font-family: "Galmuri11", var(--game-font) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+  text-align: center !important;
+  text-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+.adventure-map .map-point.active::after,
+body[data-learning-view="map"] .adventure-map .map-point.active::after {
+  background: #ffcf33 !important;
+  color: #2b1d12 !important;
+  border-color: #2b1d12 !important;
+}
+.adventure-map .map-point.passed::after,
+body[data-learning-view="map"] .adventure-map .map-point.passed::after {
+  background: var(--sign-bottom, #1c8532) !important;
+  color: #ffffff !important;
+  border-color: var(--sign-outline, #12441c) !important;
+}
+.dashboard-map-card .adventure-map .map-point::after {
+  min-width: 18px !important;
+  padding: 1px 4px !important;
+  font-size: 9px !important;
+  bottom: -4px !important;
+}
+/* <<< UNIFIED_MAP_CHECKPOINTS_AND_MOBILE_EDGE_TO_EDGE <<< */

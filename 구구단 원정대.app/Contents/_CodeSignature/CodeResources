@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/base_library.zip</key>
 		<data>
-		2D0fg1y6DHrMrX3zarqPIlDDygQ=
+		a2AU9YysKQBztAguRi5izTyCQI8=
 		</data>
 		<key>Resources/dist/assets/Galmuri-OFL.txt</key>
 		<data>
@@ -132,13 +132,13 @@
 		<data>
 		og2n4RJhJpqHTR6/Nlrbmc9NaEE=
 		</data>
-		<key>Resources/dist/assets/index-C9qvFwWN.js</key>
+		<key>Resources/dist/assets/index-D_-gJI01.js</key>
 		<data>
-		MHZXthAvgGamQTC48InVAh3gpAQ=
+		UrEmFsaSse9xkCwo54NyFmWr5qo=
 		</data>
-		<key>Resources/dist/assets/main-DPbzK8Rr.js</key>
+		<key>Resources/dist/assets/main-D4jQWA9x.js</key>
 		<data>
-		ph+FFfYIKudwrrOf0kyLL8iW+YE=
+		qSrG3m16AFs5rl3NnnQJdutb0Y8=
 		</data>
 		<key>Resources/dist/assets/maps/checkpoint_coordinates.json</key>
 		<data>
@@ -356,6 +356,10 @@
 		<data>
 		/lUq11q1Gqe1o92tczI1YtZE5vc=
 		</data>
+		<key>Resources/dist/assets/styles-BeEi4enz.js</key>
+		<data>
+		G3CCybkq3k97fFmiDYt/+172jtI=
+		</data>
 		<key>Resources/dist/assets/ui/button_default.png</key>
 		<data>
 		91QYkhM5mKPJo1ZyMioEVg5tS8s=
@@ -406,7 +410,7 @@
 		</data>
 		<key>Resources/dist/index.html</key>
 		<data>
-		96jBl6YhV9HsrCJKqNqfrXEQBG0=
+		58oVDyCIMcjWUn4O5+l2k+iJcVY=
 		</data>
 		<key>Resources/dist/pair.html</key>
 		<data>
@@ -422,7 +426,7 @@
 		</data>
 		<key>Resources/runtime.json</key>
 		<data>
-		5mWikKiQxTtgNq7J7vTcRuUfhco=
+		5fznSVVy6TcWJQC/vXrK0wfaaE4=
 		</data>
 		<key>Resources/webview/js/api.js</key>
 		<data>
@@ -1439,7 +1443,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			yGB50q1kdxPOG4aUEXEVP4z/YI8v7PZYAMKZBNqI8Wc=
+			fH2elrMYthF/6VKFrDMeDcDh3/kcGMd+H3QGh9FPF0E=
 			</data>
 		</dict>
 		<key>Resources/dist/assets/Galmuri-OFL.txt</key>
@@ -1659,18 +1663,18 @@
 			OgarcFzPgb52bA6y6npJi4tBKM3lmho7ariFtibxJCc=
 			</data>
 		</dict>
-		<key>Resources/dist/assets/index-C9qvFwWN.js</key>
+		<key>Resources/dist/assets/index-D_-gJI01.js</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			4t4WjGD280XYLRsQvMlr/L+YUN65jDADtJVUhFGb7F4=
+			dzxgeinfT6Z6W6Cb3MltDk4thhhHjxZsMBFcRw+i8ew=
 			</data>
 		</dict>
-		<key>Resources/dist/assets/main-DPbzK8Rr.js</key>
+		<key>Resources/dist/assets/main-D4jQWA9x.js</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			WmqkbaMk7o7rKbQX6kqCvgMtPCfINuKUBsyLri5lGTI=
+			/M7+7ntF8fW6xVs7ZNdkKQvYCgr3954bSJm/ZPCKgf8=
 			</data>
 		</dict>
 		<key>Resources/dist/assets/maps/checkpoint_coordinates.json</key>
@@ -2051,6 +2055,13 @@
 			e9k49IBsBC+9YndCnNvyCv1M1lp/Wh3/iAK0bZYTOXc=
 			</data>
 		</dict>
+		<key>Resources/dist/assets/styles-BeEi4enz.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			7XI8qI28qJ/1pf60EYIqqjOVyqB2LiqYY+NMmZb7t2s=
+			</data>
+		</dict>
 		<key>Resources/dist/assets/ui/button_default.png</key>
 		<dict>
 			<key>hash2</key>
@@ -2139,7 +2150,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			AEUXWO8TWLvqsmxQhzSfIYEe8PRiH4EyqLVmtluwtX4=
+			X5Yj9b8hCmj4jGZnTgEdtj9cMk/GQUgvL/Yzcq1V0jw=
 			</data>
 		</dict>
 		<key>Resources/dist/pair.html</key>
@@ -2282,7 +2293,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			EmMUpomuWsQ4w8mb5AHQ5EHW7Ynx5iWWA1Ngg/4ZIKU=
+			t8DRHV0p7lNkfbSfFXKpaRO6XlysAaOyJa/5gIqIOLA=
 			</data>
 		</dict>
 		<key>Resources/webview/js/api.js</key>

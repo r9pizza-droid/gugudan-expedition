@@ -29,6 +29,8 @@ if is_mac:
                  bundle_identifier='kr.gugudan.expedition', target_arch=target_arch,
                  info_plist={'CFBundleDisplayName': '구구단 원정대',
                              'NSLocalNetworkUsageDescription': '아이폰과 학습 기록을 연결할 때 학교 내부망을 사용합니다.',
+                             'CFBundleShortVersionString': '1.1.1',
+                             'CFBundleVersion': '1.1.1',
                              'NSHighResolutionCapable': True})
 else:
     exe = EXE(pyz, analysis.scripts, analysis.binaries, analysis.datas,
