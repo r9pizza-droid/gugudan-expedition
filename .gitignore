@@ -24,3 +24,4 @@ dist/
 web-bundle.zip
 release_tmp/
 release_tmp_check/
+.DS_Store

@@ -1,0 +1,10 @@
+{
+  "VsCodeTaskButtons.tasks": [
+    {
+      "label": "$(rocket) Release",
+      "task": "Release: 패치 버전업 + 커밋 + 태그 푸시",
+      "tooltip": "패치 버전업 + 커밋 + 태그 푸시"
+    }
+  ],
+  "VsCodeTaskButtons.showCounter": true
+}
