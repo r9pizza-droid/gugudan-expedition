@@ -3,7 +3,8 @@ import { getAppVersionTag } from './appVersion.js';
 import { enhanceSelect } from './select-popover.js';
 import { createBubbleStage } from './bubble-canvas.js';
 import outfitCatalog from '../assets/characters/outfits.json';
-import { apiFetch, journalScope, cloudMode } from './session.js';
+import { apiFetch, journalScope, cloudMode, getCurrentUserId } from './session.js';
+import { fetchCloudData, commitCloudChanges } from './gugudanSync.ts';
 
 function syncAppHeight(){
  const root=document.documentElement;
@@ -96,6 +97,15 @@ function enqueueLocalChanges(){
  journal(entry);queue.push(entry);lastQueued=body;
 }
 async function requestRecord(path,options={}){
+ if(cloudMode){
+  const uid=getCurrentUserId();
+  if(!uid){const error=Error('로그인이 필요합니다.');error.status=401;throw error}
+  const remote=path==='/api/changes'
+   ?await commitCloudChanges(uid,JSON.parse(options.body||'{}'))
+   :await fetchCloudData(uid);
+  if(!validData(remote.data))throw Error('저장파일 형식 오류');
+  return remote;
+ }
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),5000);
  try{
