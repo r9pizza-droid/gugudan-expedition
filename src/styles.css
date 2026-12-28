@@ -4179,3 +4179,30 @@ body[data-learning-view=map] .game-student-options{scrollbar-width:none;padding-
 .student-scroll-track{position:fixed;z-index:100;width:7px;border:1px solid #64451e;border-radius:0;background:#efdfb8;box-shadow:1px 1px #3a2a15;pointer-events:none}
 .student-scroll-thumb{position:absolute;left:0;right:0;border:1px solid #684617;border-radius:0;background:#c58a32;box-sizing:border-box}
 .game-student-picker:not([open]) .student-scroll-track{display:none}
+
+/* Adventure controls: pixel silhouettes are centered independently of font metrics. */
+body[data-learning-view=map] :is(.game-hud>button,.map-settings-button){display:grid;place-items:center;padding:0;line-height:1}
+.game-pixel-icon{position:relative;display:block;width:22px;height:22px;background:#352716;pointer-events:none}
+.game-pixel-home{clip-path:polygon(0 40%,10% 40%,10% 30%,20% 30%,20% 20%,30% 20%,30% 10%,40% 10%,40% 0,60% 0,60% 10%,70% 10%,70% 20%,80% 20%,80% 30%,90% 30%,90% 40%,100% 40%,100% 50%,90% 50%,90% 100%,60% 100%,60% 65%,40% 65%,40% 100%,10% 100%,10% 50%,0 50%)}
+.game-pixel-settings{clip-path:polygon(35% 0,65% 0,65% 15%,80% 15%,80% 5%,95% 20%,85% 30%,85% 35%,100% 35%,100% 65%,85% 65%,85% 70%,95% 80%,80% 95%,70% 85%,65% 85%,65% 100%,35% 100%,35% 85%,30% 85%,20% 95%,5% 80%,15% 70%,15% 65%,0 65%,0 35%,15% 35%,15% 30%,5% 20%,20% 5%,30% 15%,35% 15%)}
+.game-pixel-settings::after{content:"";position:absolute;inset:7px;background:#fff2d3}
+body[data-learning-view=map] #settingsPanel #recordTools .row{grid-template-columns:1fr}
+body[data-learning-view=map] #settingsPanel #recordTools button{white-space:nowrap;font-size:clamp(12px,.875rem,17px);line-height:1.5}
+body[data-learning-view=map] #settingsPanel .select-popover{width:100%;min-width:0}
+body[data-learning-view=map] #settingsPanel .select-popover-trigger{width:100%;min-width:0;min-height:48px;height:auto;padding:8px;border-width:6px;font-size:clamp(13px,.875rem,18px);line-height:1.5}
+body[data-learning-view=map] #settingsPanel .select-popover-trigger>span:first-child{white-space:normal;word-break:keep-all}
+body[data-learning-view=map] #settingsPanel .select-popover-trigger .menu-chevron{width:12px;height:8px;border:0;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%);transform:none}
+body[data-learning-view=map] #settingsPanel .select-popover-trigger[aria-expanded=true] .menu-chevron{transform:rotate(180deg)}
+body[data-learning-view=map] #settingsPanel .select-popover-list{z-index:160;border:4px solid #68451f;border-radius:0;background:#fff2d3;color:#352716;box-shadow:4px 4px 0 #24190f;font-family:var(--game-font)}
+body[data-learning-view=map] #settingsPanel .select-popover-option{white-space:normal;word-break:keep-all;font-size:clamp(13px,.875rem,18px);line-height:1.5;min-height:44px;color:#352716}
+body[data-learning-view=map] #connectPanel[open]{border:12px solid transparent;border-radius:0;border-image:url('../assets/ui/button_default.png') 34 40 34 40 fill stretch;background:transparent;color:#292016;box-shadow:4px 8px 0 #080f20;font-family:var(--game-font);image-rendering:pixelated;padding:16px}
+body[data-learning-view=map] #connectPanel :is(h2,p,label,summary,.muted){color:#292016;line-height:1.5;overflow-wrap:anywhere}
+body[data-learning-view=map] #connectPanel :is(button,input,select){border:6px solid transparent;border-radius:0;border-image:url('../assets/ui/button_default.png') 34 40 34 40 fill stretch;background:transparent;color:#292016;font-family:var(--game-font);font-size:clamp(13px,.875rem,18px);line-height:1.5;min-height:48px;height:auto;padding:8px;image-rendering:pixelated}
+body[data-learning-view=map] #connectPanel .connect-heading{padding-bottom:8px;border-bottom:2px solid #b18b4d}
+body[data-learning-view=map] #connectPanel .window-close{min-width:48px;padding:0}
+body[data-learning-view=map] #connectPanel a{color:#214e86;overflow-wrap:anywhere}
+@media(max-width:520px){body[data-learning-view=map] #connectPanel .pair-actions{grid-template-columns:1fr}}
+
+body[data-learning-view=map] #connectPanel[open]{background:#fff2d3;background-clip:padding-box}
+body[data-learning-view=map] #connectPanel .connect-heading{background:#fff2d3}
+body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;border:2px solid #b18b4d;border-radius:0;box-shadow:none;padding:16px;backdrop-filter:none}
