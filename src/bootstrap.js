@@ -80,21 +80,33 @@ async function startCloudApp() {
       originalPage.forEach((element, index) => { element.hidden = hiddenStates[index]; });
       await import('./main.js');
       const settings = document.getElementById('settingsPanel');
-      const signOutBtn = document.createElement('button');
-      signOutBtn.type = 'button';
-      signOutBtn.textContent = '로그아웃';
-      signOutBtn.addEventListener('click', async () => {
-        if (!confirm('저장된 기록은 유지됩니다. 로그아웃할까요?')) return;
-        document.getElementById('manualSave')?.click();
-        const prefix = 'gugudan-v27-pending:' + journalScope();
-        if (Object.keys(localStorage).some(key => key.startsWith(prefix))) {
-          alert('아직 저장되지 않은 기록이 있습니다. 연결을 확인한 후 로그아웃해 주세요.');
-          return;
-        }
-        await signOut(auth);
-        location.reload();
-      });
-      settings?.append(signOutBtn);
+      const settingsContainer = settings?.querySelector('.settings-body') || settings;
+      if (settingsContainer && !settingsContainer.querySelector('#cloudAccountGroup')) {
+        const accountGroup = document.createElement('div');
+        accountGroup.id = 'cloudAccountGroup';
+        accountGroup.className = 'settings-group';
+        accountGroup.setAttribute('role', 'group');
+        accountGroup.setAttribute('aria-labelledby', 'cloudAccountTitle');
+        const label = user.email || user.displayName || '로그인됨';
+        accountGroup.innerHTML = `<h3 id="cloudAccountTitle">클라우드 계정</h3><p class="muted"></p><div class="row"></div>`;
+        accountGroup.querySelector('p').textContent = `연결된 계정: ${label}`;
+        const signOutBtn = document.createElement('button');
+        signOutBtn.type = 'button';
+        signOutBtn.textContent = '로그아웃';
+        signOutBtn.addEventListener('click', async () => {
+          if (!confirm('저장된 기록은 유지됩니다. 로그아웃할까요?')) return;
+          document.getElementById('manualSave')?.click();
+          const prefix = 'gugudan-v27-pending:' + journalScope();
+          if (Object.keys(localStorage).some(key => key.startsWith(prefix))) {
+            alert('아직 저장되지 않은 기록이 있습니다. 연결을 확인한 후 로그아웃해 주세요.');
+            return;
+          }
+          await signOut(auth);
+          location.reload();
+        });
+        accountGroup.querySelector('.row').append(signOutBtn);
+        settingsContainer.append(accountGroup);
+      }
     } catch {
       status.textContent = '학습 기록 서버 연결을 확인해 주세요.';
       signInBtn.disabled = false;

@@ -2167,7 +2167,7 @@ if(!cloudMode){
    },
    isBusy:()=>Boolean(run)
   });
-  if(isPackagedDesktopApp)desktopCloud.activate();
+  desktopCloud.activate();
  }).catch(()=>{});
 }
 const updateNotice=document.getElementById('appUpdateNotice')||document.querySelector('.app-update-notice')||document.createElement('aside');

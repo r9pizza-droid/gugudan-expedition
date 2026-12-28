@@ -99,7 +99,7 @@ def source_files(root):
         'vite.config.js', 'assets/asset_manifest.json', 'assets/sign_layout.json', 'assets/fonts/Galmuri-OFL.txt'
     )}
     files.update(path for path in (root / 'src').rglob('*')
-                 if path.is_file() and path.suffix.lower() in {'.js', '.css', '.json', '.html', '.svg', '.png', '.woff2'}
+                 if path.is_file() and path.suffix.lower() in {'.js', '.ts', '.css', '.json', '.html', '.svg', '.png', '.woff2'}
                  and not any(part.startswith('.') for part in path.relative_to(root).parts))
     files.update(path for path in (root / 'assets/fonts').glob('*.woff2') if path.is_file())
     for directory in RUNTIME_DIRS:
