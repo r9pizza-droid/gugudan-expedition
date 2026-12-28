@@ -91,6 +91,8 @@ try {
   const versionResponse = await page.request.get(url + 'api/version');
   assert.match((await versionResponse.json()).version, /^[a-f0-9]{64}$/);
   await page.locator('.bulk-pass-toolbar button').click();
+  assert.equal(await page.locator('#bulkPassDialog .bulk-pass-group').count(), 3);
+  assert.deepEqual(await page.locator('#bulkPassDialog .bulk-pass-group-grid').evaluateAll(groups => groups.map(group => group.querySelectorAll('input').length)), [8, 8, 7]);
   for (const day of [8, 9]) await page.locator(`#bulkPassDialog input[value="${day}"]`).check();
   await page.locator('#bulkPassDialog [type=submit]').click();
   await page.locator('#confirmationAccept').click();

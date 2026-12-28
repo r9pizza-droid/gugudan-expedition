@@ -417,12 +417,40 @@ function openBulkPass(){
  bulkPassDialog.querySelector('.bulk-pass-student').textContent=`${name} 학생 · 통과 처리할 일차를 선택하세요.`;
  const grid=bulkPassDialog.querySelector('.bulk-pass-days');grid.replaceChildren();
  const submit=bulkPassDialog.querySelector('[type=submit]');
- const update=()=>{const count=grid.querySelectorAll('input:checked').length;bulkPassDialog.querySelector('[data-count]').textContent=`${count}개 선택`;submit.disabled=!count};
- for(let day=1;day<=23;day++){
-  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
-  input.type='checkbox';input.value=String(day);input.disabled=record.passed.includes(day);
-  text.textContent=`${day}일차 · ${scope(day).join('·')}단${input.disabled?' · 통과 완료':''}`;
-  input.onchange=update;label.append(input,text);grid.append(label);
+ const update=()=>{const count=grid.querySelectorAll('input:checked').length,badge=bulkPassDialog.querySelector('[data-count]');badge.textContent=`${count}개 선택`;badge.dataset.active=String(count>0);submit.disabled=!count};
+ const bulkStages=[
+  {title:'1단계 · 순서대로 외우기',from:1,to:8},
+  {title:'2단계 · 각 단 랜덤 외우기',from:9,to:16},
+  {title:'3단계 · 누적 랜덤 외우기',from:17,to:23}
+ ];
+ for(const stage of bulkStages){
+  const total=stage.to-stage.from+1;
+  let doneCount=0;
+  const section=document.createElement('section');
+  section.className='bulk-pass-group';
+  const stageGrid=document.createElement('div');
+  stageGrid.className='bulk-pass-group-grid';
+  for(let day=stage.from;day<=stage.to;day++){
+   const passed=record.passed.includes(day);
+   if(passed)doneCount++;
+   const label=document.createElement('label'),input=document.createElement('input'),body=document.createElement('span'),top=document.createElement('span'),dayEl=document.createElement('strong'),scopeEl=document.createElement('span');
+   input.type='checkbox';input.value=String(day);input.disabled=passed;
+   input.onchange=update;
+   body.className='bulk-pass-card-body';
+   top.className='bulk-pass-card-top';
+   dayEl.className='bulk-pass-day';dayEl.textContent=`${day}일차`;
+   top.append(dayEl);
+   if(passed){const badge=document.createElement('span');badge.className='bulk-pass-badge';badge.textContent='통과';top.append(badge)}
+   scopeEl.className='bulk-pass-scope';scopeEl.textContent=`${scope(day).join('·')}단`;
+   body.append(top,scopeEl);
+   label.append(input,body);
+   stageGrid.append(label);
+  }
+  const head=document.createElement('div');
+  head.className='bulk-pass-group-head';
+  head.innerHTML=`<span class="bulk-pass-group-title">${stage.title}</span><span class="bulk-pass-group-count">${doneCount} / ${total} 통과</span>`;
+  section.append(head,stageGrid);
+  grid.append(section);
  }
  bulkPassDialog.querySelector('[data-select-all]').onclick=()=>{grid.querySelectorAll('input:not(:disabled)').forEach(input=>input.checked=true);update()};
  bulkPassDialog.querySelector('[data-clear]').onclick=()=>{grid.querySelectorAll('input').forEach(input=>input.checked=false);update()};
