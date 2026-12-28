@@ -1,0 +1,1471 @@
+{
+  "format": "gugudan-idle-sprites-v2-hd",
+  "description": "구구단 원정대 8bit 레트로 RPG 학생 캐릭터 고해상도(원본 화질 유지, 3.5x HiDPI 168x224px/프레임) 대기 애니메이션 스프라이트 시트 매니페스트",
+  "frameSize": {
+    "width": 168,
+    "height": 224
+  },
+  "logicalFrameSize": {
+    "width": 48,
+    "height": 64
+  },
+  "hidpiScale": 3.5,
+  "sheetLayout": {
+    "columns": 8,
+    "rows": 4,
+    "sheetWidth": 1344,
+    "sheetHeight": 896,
+    "gridMapping": [
+      {
+        "row": 0,
+        "cols": "0-3",
+        "animation": "walk_in_place",
+        "label_ko": "제자리 걷기 (4프레임)"
+      },
+      {
+        "row": 0,
+        "cols": "4-7",
+        "animation": "look_around",
+        "label_ko": "주변 둘러보기 (4프레임)"
+      },
+      {
+        "row": 1,
+        "cols": "0-7",
+        "animation": "read_book",
+        "label_ko": "책을 꺼내 읽기 (8프레임)"
+      },
+      {
+        "row": 2,
+        "cols": "0-7",
+        "animation": "study_book",
+        "label_ko": "책에 공부하기 (8프레임)"
+      },
+      {
+        "row": 3,
+        "cols": "0-3",
+        "animation": "blink_stand",
+        "label_ko": "눈 깜빡이며 자연스럽게 서 있기 (4프레임)"
+      },
+      {
+        "row": 3,
+        "cols": "4-7",
+        "animation": "stretch",
+        "label_ko": "스트레칭하기 (4프레임)"
+      }
+    ]
+  },
+  "recommendedIdlePlaylist": [
+    {
+      "animation": "blink_stand",
+      "repeats": 2,
+      "weight": 0.35
+    },
+    {
+      "animation": "look_around",
+      "repeats": 1,
+      "weight": 0.2
+    },
+    {
+      "animation": "read_book",
+      "repeats": 1,
+      "weight": 0.15
+    },
+    {
+      "animation": "study_book",
+      "repeats": 1,
+      "weight": 0.12
+    },
+    {
+      "animation": "walk_in_place",
+      "repeats": 2,
+      "weight": 0.1
+    },
+    {
+      "animation": "stretch",
+      "repeats": 1,
+      "weight": 0.08
+    }
+  ],
+  "characters": {
+    "boy": {
+      "file": "boy_idle_sprites.png",
+      "sheetWidth": 1344,
+      "sheetHeight": 896,
+      "frameWidth": 168,
+      "frameHeight": 224,
+      "logicalFrameWidth": 48,
+      "logicalFrameHeight": 64,
+      "hidpiScale": 3.5,
+      "displayScale": 0.2857,
+      "columns": 8,
+      "rows": 4,
+      "totalFrames": 32,
+      "footAnchor": {
+        "x": 84,
+        "y": 216
+      },
+      "animations": {
+        "walk_in_place": {
+          "label_ko": "제자리 걷기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 5.5,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameDurationsMs": [
+            180,
+            180,
+            180,
+            180
+          ],
+          "totalCycleDurationMs": 720,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 0,
+              "x": 0,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 30,
+                "y": 28,
+                "width": 107,
+                "height": 188
+              },
+              "description": "왼발 들기 (제자리 걸음 1)"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 0,
+              "x": 168,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "양발 중앙 정지 자세"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 0,
+              "x": 336,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 30,
+                "y": 28,
+                "width": 107,
+                "height": 188
+              },
+              "description": "오른발 들기 (제자리 걸음 2)"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 0,
+              "x": 504,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "양발 중앙 정지 자세"
+            }
+          ]
+        },
+        "read_book": {
+          "label_ko": "책을 꺼내 읽기",
+          "frameCount": 8,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            4,
+            6,
+            4,
+            5,
+            7
+          ],
+          "frameDurationsMs": [
+            220,
+            220,
+            220,
+            240,
+            520,
+            520,
+            420,
+            280,
+            480,
+            480,
+            280
+          ],
+          "totalCycleDurationMs": 3880,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 1,
+              "x": 0,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "책가방 쪽을 보며 팔 준비"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 1,
+              "x": 168,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 113,
+                "height": 187
+              },
+              "description": "오른손으로 가방 옆에서 책 꺼내기 시작"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 1,
+              "x": 336,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "닫힌 책을 가슴 옆으로 당겨오기"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 1,
+              "x": 504,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "양손으로 닫힌 책을 정면에 잡기"
+            },
+            {
+              "index": 4,
+              "col": 4,
+              "row": 1,
+              "x": 672,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "책을 활짝 펼쳐 왼쪽 페이지 읽기"
+            },
+            {
+              "index": 5,
+              "col": 5,
+              "row": 1,
+              "x": 840,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "오른쪽 페이지로 시선 이동하며 읽기"
+            },
+            {
+              "index": 6,
+              "col": 6,
+              "row": 1,
+              "x": 1008,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "오른손으로 책장 넘기기"
+            },
+            {
+              "index": 7,
+              "col": 7,
+              "row": 1,
+              "x": 1176,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "책을 덮고 옆으로 내리기 (복귀)"
+            }
+          ]
+        },
+        "study_book": {
+          "label_ko": "책에 공부하기",
+          "frameCount": 8,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "frameDurationsMs": [
+            280,
+            260,
+            260,
+            280,
+            560,
+            460,
+            320,
+            420
+          ],
+          "totalCycleDurationMs": 2840,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 2,
+              "x": 0,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 107,
+                "height": 187
+              },
+              "description": "펼친 공책을 왼손에 들고 오른손에 연필 들기"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 2,
+              "x": 168,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "공책 왼쪽 페이지에 연필 끝 대기"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 2,
+              "x": 336,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "왼쪽 페이지 필기 동작 1"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 2,
+              "x": 504,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "왼쪽 페이지 필기 동작 2 (집중 표정)"
+            },
+            {
+              "index": 4,
+              "col": 4,
+              "row": 2,
+              "x": 672,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "연필을 볼 쪽으로 들고 위를 보며 생각하기"
+            },
+            {
+              "index": 5,
+              "col": 5,
+              "row": 2,
+              "x": 840,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 128,
+                "height": 187
+              },
+              "description": "정답이 떠오른 반짝임과 환한 웃음"
+            },
+            {
+              "index": 6,
+              "col": 6,
+              "row": 2,
+              "x": 1008,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "오른쪽 페이지에 정답 필기하기"
+            },
+            {
+              "index": 7,
+              "col": 7,
+              "row": 2,
+              "x": 1176,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 110,
+                "height": 187
+              },
+              "description": "필기를 마치고 뿌듯하게 확인하기"
+            }
+          ]
+        },
+        "look_around": {
+          "label_ko": "주변 둘러보기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 2.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameDurationsMs": [
+            500,
+            650,
+            400,
+            650
+          ],
+          "totalCycleDurationMs": 2200,
+          "frames": [
+            {
+              "index": 0,
+              "col": 4,
+              "row": 0,
+              "x": 672,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "정면 바라보기"
+            },
+            {
+              "index": 1,
+              "col": 5,
+              "row": 0,
+              "x": 840,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "왼쪽 둘러보기 (시선·팔 이동)"
+            },
+            {
+              "index": 2,
+              "col": 6,
+              "row": 0,
+              "x": 1008,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "정면으로 시선 복귀"
+            },
+            {
+              "index": 3,
+              "col": 7,
+              "row": 0,
+              "x": 1176,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "오른쪽 둘러보기 (시선·팔 이동)"
+            }
+          ]
+        },
+        "blink_stand": {
+          "label_ko": "눈 깜빡이며 자연스럽게 서 있기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            3,
+            0,
+            1,
+            2,
+            1,
+            3
+          ],
+          "frameDurationsMs": [
+            900,
+            700,
+            800,
+            90,
+            140,
+            90,
+            550
+          ],
+          "totalCycleDurationMs": 3270,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 3,
+              "x": 0,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "눈을 뜨고 밝게 서 있기"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 3,
+              "x": 168,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "눈 반쯤 감기 (깜빡임 시작/복귀)"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 3,
+              "x": 336,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "눈 완전히 감고 편안하게 서 있기"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 3,
+              "x": 504,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "눈을 다시 뜨고 부드럽게 미소 짓기"
+            }
+          ]
+        },
+        "stretch": {
+          "label_ko": "스트레칭하기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 3.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            1,
+            3,
+            0
+          ],
+          "frameDurationsMs": [
+            320,
+            240,
+            620,
+            220,
+            280,
+            320
+          ],
+          "totalCycleDurationMs": 2000,
+          "frames": [
+            {
+              "index": 0,
+              "col": 4,
+              "row": 3,
+              "x": 672,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 31,
+                "y": 29,
+                "width": 106,
+                "height": 187
+              },
+              "description": "양팔을 아래로 내리고 숨 고르기"
+            },
+            {
+              "index": 1,
+              "col": 5,
+              "row": 3,
+              "x": 840,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 40,
+                "width": 111,
+                "height": 176
+              },
+              "description": "양팔을 넓게 펼치기"
+            },
+            {
+              "index": 2,
+              "col": 6,
+              "row": 3,
+              "x": 1008,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 22,
+                "y": 36,
+                "width": 123,
+                "height": 180
+              },
+              "description": "양팔을 위로 힘껏 기지개 켜기"
+            },
+            {
+              "index": 3,
+              "col": 7,
+              "row": 3,
+              "x": 1176,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 39,
+                "width": 111,
+                "height": 177
+              },
+              "description": "팔을 편안히 내리며 상쾌하게 웃기"
+            }
+          ]
+        }
+      }
+    },
+    "girl": {
+      "file": "girl_idle_sprites.png",
+      "sheetWidth": 1344,
+      "sheetHeight": 896,
+      "frameWidth": 168,
+      "frameHeight": 224,
+      "logicalFrameWidth": 48,
+      "logicalFrameHeight": 64,
+      "hidpiScale": 3.5,
+      "displayScale": 0.2857,
+      "columns": 8,
+      "rows": 4,
+      "totalFrames": 32,
+      "footAnchor": {
+        "x": 84,
+        "y": 216
+      },
+      "animations": {
+        "walk_in_place": {
+          "label_ko": "제자리 걷기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 5.5,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameDurationsMs": [
+            180,
+            180,
+            180,
+            180
+          ],
+          "totalCycleDurationMs": 720,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 0,
+              "x": 0,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 112,
+                "height": 181
+              },
+              "description": "왼발 들기 (제자리 걸음 1)"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 0,
+              "x": 168,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "양발 중앙 정지 자세"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 0,
+              "x": 336,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "오른발 들기 (제자리 걸음 2)"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 0,
+              "x": 504,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 112,
+                "height": 181
+              },
+              "description": "양발 중앙 정지 자세"
+            }
+          ]
+        },
+        "read_book": {
+          "label_ko": "책을 꺼내 읽기",
+          "frameCount": 8,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            4,
+            6,
+            4,
+            5,
+            7
+          ],
+          "frameDurationsMs": [
+            220,
+            220,
+            220,
+            240,
+            520,
+            520,
+            420,
+            280,
+            480,
+            480,
+            280
+          ],
+          "totalCycleDurationMs": 3880,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 1,
+              "x": 0,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "책가방 쪽을 보며 팔 준비"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 1,
+              "x": 168,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 116,
+                "height": 181
+              },
+              "description": "오른손으로 가방 옆에서 책 꺼내기 시작"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 1,
+              "x": 336,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "닫힌 책을 가슴 옆으로 당겨오기"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 1,
+              "x": 504,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "양손으로 닫힌 책을 정면에 잡기"
+            },
+            {
+              "index": 4,
+              "col": 4,
+              "row": 1,
+              "x": 672,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "책을 활짝 펼쳐 왼쪽 페이지 읽기"
+            },
+            {
+              "index": 5,
+              "col": 5,
+              "row": 1,
+              "x": 840,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "오른쪽 페이지로 시선 이동하며 읽기"
+            },
+            {
+              "index": 6,
+              "col": 6,
+              "row": 1,
+              "x": 1008,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "오른손으로 책장 넘기기"
+            },
+            {
+              "index": 7,
+              "col": 7,
+              "row": 1,
+              "x": 1176,
+              "y": 224,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "책을 덮고 옆으로 내리기 (복귀)"
+            }
+          ]
+        },
+        "study_book": {
+          "label_ko": "책에 공부하기",
+          "frameCount": 8,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "frameDurationsMs": [
+            280,
+            260,
+            260,
+            280,
+            560,
+            460,
+            320,
+            420
+          ],
+          "totalCycleDurationMs": 2840,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 2,
+              "x": 0,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "펼친 공책을 왼손에 들고 오른손에 연필 들기"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 2,
+              "x": 168,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "공책 왼쪽 페이지에 연필 끝 대기"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 2,
+              "x": 336,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "왼쪽 페이지 필기 동작 1"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 2,
+              "x": 504,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "왼쪽 페이지 필기 동작 2 (집중 표정)"
+            },
+            {
+              "index": 4,
+              "col": 4,
+              "row": 2,
+              "x": 672,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "연필을 볼 쪽으로 들고 위를 보며 생각하기"
+            },
+            {
+              "index": 5,
+              "col": 5,
+              "row": 2,
+              "x": 840,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 131,
+                "height": 181
+              },
+              "description": "정답이 떠오른 반짝임과 환한 웃음"
+            },
+            {
+              "index": 6,
+              "col": 6,
+              "row": 2,
+              "x": 1008,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "오른쪽 페이지에 정답 필기하기"
+            },
+            {
+              "index": 7,
+              "col": 7,
+              "row": 2,
+              "x": 1176,
+              "y": 448,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 113,
+                "height": 181
+              },
+              "description": "필기를 마치고 뿌듯하게 확인하기"
+            }
+          ]
+        },
+        "look_around": {
+          "label_ko": "주변 둘러보기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 2.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameDurationsMs": [
+            500,
+            650,
+            400,
+            650
+          ],
+          "totalCycleDurationMs": 2200,
+          "frames": [
+            {
+              "index": 0,
+              "col": 4,
+              "row": 0,
+              "x": 672,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "정면 바라보기"
+            },
+            {
+              "index": 1,
+              "col": 5,
+              "row": 0,
+              "x": 840,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "왼쪽 둘러보기 (시선·팔 이동)"
+            },
+            {
+              "index": 2,
+              "col": 6,
+              "row": 0,
+              "x": 1008,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "정면으로 시선 복귀"
+            },
+            {
+              "index": 3,
+              "col": 7,
+              "row": 0,
+              "x": 1176,
+              "y": 0,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "오른쪽 둘러보기 (시선·팔 이동)"
+            }
+          ]
+        },
+        "blink_stand": {
+          "label_ko": "눈 깜빡이며 자연스럽게 서 있기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 4.0,
+          "frameOrder": [
+            0,
+            3,
+            0,
+            1,
+            2,
+            1,
+            3
+          ],
+          "frameDurationsMs": [
+            900,
+            700,
+            800,
+            90,
+            140,
+            90,
+            550
+          ],
+          "totalCycleDurationMs": 3270,
+          "frames": [
+            {
+              "index": 0,
+              "col": 0,
+              "row": 3,
+              "x": 0,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "눈을 뜨고 밝게 서 있기"
+            },
+            {
+              "index": 1,
+              "col": 1,
+              "row": 3,
+              "x": 168,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "눈 반쯤 감기 (깜빡임 시작/복귀)"
+            },
+            {
+              "index": 2,
+              "col": 2,
+              "row": 3,
+              "x": 336,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "눈 완전히 감고 편안하게 서 있기"
+            },
+            {
+              "index": 3,
+              "col": 3,
+              "row": 3,
+              "x": 504,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "눈을 다시 뜨고 부드럽게 미소 짓기"
+            }
+          ]
+        },
+        "stretch": {
+          "label_ko": "스트레칭하기",
+          "frameCount": 4,
+          "loop": true,
+          "recommendedFps": 3.0,
+          "frameOrder": [
+            0,
+            1,
+            2,
+            1,
+            3,
+            0
+          ],
+          "frameDurationsMs": [
+            320,
+            240,
+            620,
+            220,
+            280,
+            320
+          ],
+          "totalCycleDurationMs": 2000,
+          "frames": [
+            {
+              "index": 0,
+              "col": 4,
+              "row": 3,
+              "x": 672,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 28,
+                "y": 35,
+                "width": 111,
+                "height": 181
+              },
+              "description": "양팔을 아래로 내리고 숨 고르기"
+            },
+            {
+              "index": 1,
+              "col": 5,
+              "row": 3,
+              "x": 840,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 26,
+                "y": 44,
+                "width": 116,
+                "height": 172
+              },
+              "description": "양팔을 넓게 펼치기"
+            },
+            {
+              "index": 2,
+              "col": 6,
+              "row": 3,
+              "x": 1008,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 19,
+                "y": 40,
+                "width": 130,
+                "height": 176
+              },
+              "description": "양팔을 위로 힘껏 기지개 켜기"
+            },
+            {
+              "index": 3,
+              "col": 7,
+              "row": 3,
+              "x": 1176,
+              "y": 672,
+              "width": 168,
+              "height": 224,
+              "visibleBounds": {
+                "x": 25,
+                "y": 46,
+                "width": 117,
+                "height": 170
+              },
+              "description": "팔을 편안히 내리며 상쾌하게 웃기"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
