@@ -1760,7 +1760,7 @@ panel.addEventListener('close',()=>{
   const actions=document.createElement('div');actions.className='mission-actions';
   const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.disabled=status==='locked';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day<=8?'시작':$('mode').value==='bubble'?'둥둥 선택지 시작':'시작';
   const startFromMission=mode=>{const selectedMode=mode||$('mode').value;dialog.close();if(fromDashboard)switchListView('days');start(day,selectedMode)};
-  startButton.onclick=()=>startFromMission($('mode').value);const startRow=document.createElement('div');startRow.className='mission-start-actions';const rewardsButton=document.createElement('button');rewardsButton.type='button';rewardsButton.dataset.openRewards='';rewardsButton.textContent='🏆 보상';rewardsButton.onclick=openRewards;startRow.append(startButton,rewardsButton);actions.append(startRow);
+  startButton.onclick=()=>startFromMission($('mode').value);const startRow=document.createElement('div');startRow.className='mission-start-actions';startRow.append(startButton);actions.append(startRow);
   const secondary=document.createElement('div');secondary.className='mission-secondary-actions';
 
   const record=document.createElement('button'),studentName=data.active,wasPassed=s.passed.includes(day);
@@ -1798,7 +1798,7 @@ panel.addEventListener('close',()=>{
   const heroHost=document.createElement('span');heroHost.className='avatar-reward-host reward-hero-avatar';heroHost.append(createAnimatedStudent(s).element);appendRewardEffects(heroHost,s);
   const hasAnyFx=rp[0].done===rp[0].total||rp[1].done===rp[1].total||rp[2].done===rp[2].total||Boolean(rp[3].done);
   const fxOn=()=>document.body.dataset.rewardFx!=='off',fxBtn=document.createElement('button');fxBtn.type='button';fxBtn.className='reward-fx-toggle';
-  const syncFx=()=>{const on=fxOn();fxBtn.setAttribute('aria-pressed',String(on));fxBtn.textContent=hasAnyFx?(on?'✨ 왕관·반짝이 장착 중 (클릭해 끄기)':'✨ 왕관·반짝이 숨김 (클릭해 켜기)'):(on?'✨ 보상 획득 시 캐릭터 자동 장착 켜짐':'✨ 보상 획득 시 캐릭터 장착 꺼짐')};
+  const syncFx=()=>{const on=fxOn();fxBtn.setAttribute('aria-pressed',String(on));fxBtn.textContent=hasAnyFx?(on?'✨ 왕관·반짝이 장착 중':'✨ 왕관·반짝이 숨김'):(on?'✨ 보상 자동 장착 켜짐':'✨ 보상 자동 장착 꺼짐');fxBtn.title=on?'눌러서 장착 끄기':'눌러서 장착 켜기';fxBtn.setAttribute('aria-label',fxBtn.textContent+' · '+fxBtn.title)};
   fxBtn.onclick=()=>{const next=fxOn()?'off':'on';document.body.dataset.rewardFx=next;writePreference('gugudan-v30-display-rewardFx',next);syncFx()};syncFx();
   previewWrap.append(heroHost,fxBtn);
   const defs=[
@@ -1895,7 +1895,7 @@ panel.addEventListener('close',()=>{
  function buildGameChrome(panel){
   if(!panel||panel.querySelector('.game-hud'))return;
   const s=state(),hud=document.createElement('div');hud.className='game-hud';
-  hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기">⌂</button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기">⚙︎</button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name">${escapeHTML(data.active)}</span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
+  hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기">⌂</button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기">⚙︎</button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name"><span class="game-student-label">${escapeHTML(data.active)}</span></span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
   const title=rewardTitle(s);if(title){const label=document.createElement('span');label.className='game-reward-title';label.textContent=title;hud.querySelector('.game-student-name').append(label)}
   const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');dock.innerHTML='<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary" data-game-challenge>▶<span>도전하기</span></button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>';
   const picker=hud.querySelector('.game-student-picker');

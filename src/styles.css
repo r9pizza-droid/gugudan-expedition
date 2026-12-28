@@ -4137,3 +4137,30 @@ body[data-view=days][data-learning-view=list] #home>.bulk-pass-toolbar{
  display:flex;justify-content:flex-end;align-items:center;width:100%;
  margin:0 0 var(--space-2);padding:0
 }
+
+/* Keep countdown and question geometry stable throughout a teacher-led test. */
+body.testing:not(.practice) #test{--exam-question-height:clamp(120px,22dvh,184px);--countdown-box-height:var(--exam-question-height)}
+body.testing:not(.practice) #question{height:var(--exam-question-height)!important;min-height:0!important;max-height:none!important;box-sizing:border-box}
+body.testing:not(.practice) #controls{min-height:64px}
+body[data-learning-view=map].testing:not(.practice) #controls{min-height:var(--exam-controls-height,80px)}
+body[data-learning-view=map].testing #test{box-shadow:none}
+body[data-learning-view=map].testing #test::before{content:none;display:none}
+body[data-learning-view=map].testing .adventure-test-title{box-shadow:none}
+#missionDialog[data-kind=mission] .mission-start-actions{grid-template-columns:minmax(0,1fr)}
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host{height:auto;min-height:112px;margin:16px 0 24px}
+#missionDialog[data-kind=mission][data-game="true"] .mission-sprite-host .map-character{--char-scale:1.6}
+#missionDialog[data-kind=mission][data-game="true"] .mission-actions{width:100%}
+.reward-fx-toggle{white-space:nowrap;overflow-wrap:normal;font-size:clamp(10px,2.9vw,14px)}
+@media(max-width:760px){
+ .student-progress{min-width:0;container-type:inline-size}
+ #summary{font-size:clamp(10px,4.7cqw,16px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
+ body[data-learning-view=map] .game-student-picker summary{height:auto;min-height:64px;min-block-size:64px;padding-block:8px;align-items:center}
+ body[data-learning-view=map] .game-student-name{display:flex;flex:1;min-width:0;max-width:none;flex-direction:column;gap:3px;line-height:1.15}
+ .game-student-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,17px)}
+ .game-reward-title{font-size:clamp(10px,2.7vw,12px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-learning-view=map] .game-player-row{align-items:center}
+ body[data-learning-view=map] .game-student-picker .map-character{--char-scale:.55}
+}
+
+@media(max-width:760px){body[data-learning-view=map].testing:not(.practice) #test{--exam-controls-height:72px}}
+@media(min-width:1280px){body[data-learning-view=map].testing:not(.practice) #test{--exam-controls-height:96px}}
