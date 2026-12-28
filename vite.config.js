@@ -53,6 +53,11 @@ export default defineConfig({
   ...(localModules ? {
     cacheDir: process.env.GUGUDAN_VITE_CACHE_DIR
   } : {}),
+  optimizeDeps: {
+    esbuildOptions: {
+      external: ['re2js']
+    }
+  },
   plugins: [copyRuntimeAssets()],
   server: { host: '127.0.0.1', proxy, fs: {
     deny: privatePaths, ...(localModules ? { allow: [process.cwd(), localModules] } : {})

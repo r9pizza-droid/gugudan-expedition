@@ -208,6 +208,7 @@ async function initializeRecords(){
  }finally{startup.hidden=true;document.body.classList.remove('connection-starting')}
 }
 await initializeRecords();
+let desktopCloud=null,isPackagedDesktopApp=typeof window!=='undefined'&&Boolean(window.pywebview);
 const save=()=>{enqueueLocalChanges();desktopCloud?.markLocalChange();if(queue.length){void flushQueue();return false}return diskReady};
 let refreshingRemote=false;
 async function refreshRemote(){
@@ -2153,7 +2154,6 @@ const runtimeInfo=document.createElement('p');runtimeInfo.className='muted';runt
 $('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
 const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
 $('settingsPanel').querySelector('.settings-body').append(healthInfo);
-let desktopCloud=null,isPackagedDesktopApp=typeof window!=='undefined'&&Boolean(window.pywebview);
 if(!cloudMode){
  import('./desktopCloudSync.js').then(({initDesktopCloudSync})=>{
   desktopCloud=initDesktopCloudSync({
