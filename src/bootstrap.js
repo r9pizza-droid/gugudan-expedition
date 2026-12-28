@@ -18,6 +18,26 @@ const POPUP_FALLBACK_CODES = new Set([
   'auth/cancelled-popup-request',
 ]);
 
+function formatAuthError(error) {
+  const code = error?.code || '';
+  if (code === 'auth/unauthorized-domain') {
+    return `승인되지 않은 도메인입니다(${location.hostname}). Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 추가해 주세요.`;
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Firebase 콘솔에서 Google 로그인 제공업체를 활성화해 주세요.';
+  }
+  if (code === 'auth/invalid-api-key' || code === 'auth/api-key-not-valid') {
+    return 'Firebase API 키 설정을 확인해 주세요.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return '로그인이 취소되었습니다.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return '네트워크 연결을 확인해 주세요.';
+  }
+  return code ? `로그인 연결을 확인해 주세요. (${code})` : '로그인 연결을 확인해 주세요.';
+}
+
 async function startCloudApp() {
   const originalPage = [...document.body.children].filter(element => element.tagName !== 'SCRIPT');
   const hiddenStates = originalPage.map(element => element.hidden);
@@ -97,8 +117,9 @@ async function startCloudApp() {
     if (redirectResult?.user) {
       await enter(redirectResult.user);
     }
-  } catch {
-    status.textContent = '로그인 연결을 확인해 주세요.';
+  } catch (error) {
+    console.error('[Firebase redirect auth error]', error);
+    status.textContent = formatAuthError(error);
   }
 
   signInBtn.addEventListener('click', async () => {
@@ -110,18 +131,18 @@ async function startCloudApp() {
         await enter(credential.user);
       }
     } catch (error) {
+      console.error('[Firebase signIn error]', error);
       if (POPUP_FALLBACK_CODES.has(error?.code)) {
         status.textContent = '로그인 페이지로 이동합니다…';
         try {
           await signInWithRedirect(auth, googleProvider);
           return;
-        } catch {
-          status.textContent = '로그인 연결을 확인해 주세요.';
+        } catch (redirectError) {
+          console.error('[Firebase redirect error]', redirectError);
+          status.textContent = formatAuthError(redirectError);
         }
-      } else if (error?.code === 'auth/popup-closed-by-user') {
-        status.textContent = '로그인이 취소되었습니다.';
       } else {
-        status.textContent = '로그인 연결을 확인해 주세요.';
+        status.textContent = formatAuthError(error);
       }
       signInBtn.disabled = false;
     }
