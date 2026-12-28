@@ -1905,9 +1905,13 @@ panel.addEventListener('close',()=>{
   for(const [name,record] of Object.entries(data.students)){
    const button=document.createElement('button');button.type='button';
    button.setAttribute('aria-current',String(name===data.active));
-   const label=document.createElement('span');label.textContent=name;
+   const label=document.createElement('span');label.className='game-student-option-name';label.textContent=name;
+   const stars=document.createElement('span');stars.className='game-student-option-stars';stars.setAttribute('aria-hidden','true');
+   const star=document.createElement('img');star.src=adventureMapAssets.rewards.star;star.alt='';star.width=18;star.height=18;
+   stars.append(star,document.createTextNode(String(record.passed.length)));
+   button.setAttribute('aria-label',`${name} · 별 ${record.passed.length}개`);
    if(outfitBundle(record))button.append(createAnimatedStudent(record).element);
-   button.append(label);
+   button.append(label,stars);
    button.onclick=()=>{
     picker.open=false;
     const student=document.getElementById('student');
