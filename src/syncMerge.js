@@ -263,3 +263,68 @@ export function pickInitialSnapshot(uid, storage = globalThis.localStorage) {
   }
   return null;
 }
+
+/**
+ * Resolves desktop-app vs Firestore sync direction using updatedAt timestamps.
+ * Returns { action: 'push' | 'pull' | 'noop' | 'conflict', ... }.
+ */
+export function resolveDesktopSyncAction({
+  localData,
+  localDirty = false,
+  localModifiedAtMs = 0,
+  remoteExists = false,
+  remoteData = null,
+  remoteUpdatedAtMs = 0,
+  lastSyncedUpdatedAtMs = 0,
+  preferDirection = null,
+}) {
+  if (!validData(localData)) {
+    throw new Error('로컬 학습 기록 형식이 올바르지 않습니다.');
+  }
+  if (!remoteExists || !validData(remoteData)) {
+    return { action: 'push', reason: 'remote_empty' };
+  }
+  if (deepEqual(localData, remoteData)) {
+    return { action: 'noop', reason: 'in_sync', updatedAtMs: remoteUpdatedAtMs };
+  }
+  if (preferDirection === 'pull') {
+    return {
+      action: 'pull',
+      reason: 'user_confirmed_pull',
+      data: cloneJson(remoteData),
+      updatedAtMs: remoteUpdatedAtMs,
+    };
+  }
+  if (preferDirection === 'push') {
+    return { action: 'push', reason: 'user_confirmed_push' };
+  }
+
+  const remoteChanged = remoteUpdatedAtMs > lastSyncedUpdatedAtMs;
+  if (lastSyncedUpdatedAtMs === 0) {
+    return {
+      action: 'conflict',
+      reason: remoteUpdatedAtMs >= localModifiedAtMs ? 'remote_newer' : 'local_newer',
+      remoteData: cloneJson(remoteData),
+      remoteUpdatedAtMs,
+      localModifiedAtMs,
+    };
+  }
+  if (remoteChanged && !localDirty) {
+    return {
+      action: 'pull',
+      reason: 'remote_newer',
+      data: cloneJson(remoteData),
+      updatedAtMs: remoteUpdatedAtMs,
+    };
+  }
+  if (!remoteChanged && localDirty) {
+    return { action: 'push', reason: 'local_newer' };
+  }
+  return {
+    action: 'conflict',
+    reason: remoteUpdatedAtMs >= localModifiedAtMs ? 'remote_newer' : 'local_newer',
+    remoteData: cloneJson(remoteData),
+    remoteUpdatedAtMs,
+    localModifiedAtMs,
+  };
+}

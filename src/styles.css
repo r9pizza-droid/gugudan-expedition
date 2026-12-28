@@ -435,7 +435,9 @@ body:has(#settingsPanel[open]){overflow:hidden}
 .settings-group .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--space-1);align-items:stretch}
 .settings-group .row button{display:flex;align-items:center;justify-content:center;width:100%;min-block-size:var(--control-height);padding:var(--space-1);font-size:.875rem;border-radius:8px}
 .settings-group .muted{font-size:.8125rem;overflow-wrap:anywhere}
-.settings-group.display-tools .row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.settings-group.display-tools .row,.settings-group.desktop-cloud-sync .row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#desktopCloudStatus[data-error="true"]{color:var(--danger)}
+#desktopCloudStatus[data-error="false"]{color:var(--success)}
 .settings-group label{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;color:var(--muted);font-size:.875rem;font-weight:650}
 .settings-group select{width:100%;block-size:var(--control-height);font-size:1rem;padding:var(--space-1)}
 #settingsSaveStatus[data-error="true"]{color:var(--danger)}

@@ -6,6 +6,7 @@ import {
   createDefaultData,
   mergeDocument,
   pickInitialSnapshot,
+  resolveDesktopSyncAction,
   validData,
 } from '../src/syncMerge.js';
 
@@ -161,4 +162,74 @@ test('pickInitialSnapshot prefers uid-scoped snapshot and falls back to legacy k
   const emptyStorage = { getItem: () => null };
   assert.equal(pickInitialSnapshot('user123', emptyStorage), null);
   assert.equal(validData(createDefaultData()), true);
+});
+
+test('resolveDesktopSyncAction handles push, pull, noop, and updatedAt conflicts', () => {
+  const localData = createDefaultData();
+  const remoteData = createDefaultData();
+  remoteData.students['학생 1'].passed = [1, 2];
+
+  assert.equal(
+    resolveDesktopSyncAction({ localData, remoteExists: false }).action,
+    'push'
+  );
+
+  assert.equal(
+    resolveDesktopSyncAction({
+      localData,
+      remoteExists: true,
+      remoteData: clone(localData),
+      remoteUpdatedAtMs: 2000,
+      lastSyncedUpdatedAtMs: 1000,
+    }).action,
+    'noop'
+  );
+
+  const pullDecision = resolveDesktopSyncAction({
+    localData,
+    localDirty: false,
+    remoteExists: true,
+    remoteData,
+    remoteUpdatedAtMs: 2000,
+    lastSyncedUpdatedAtMs: 1000,
+  });
+  assert.equal(pullDecision.action, 'pull');
+  assert.deepEqual(pullDecision.data.students['학생 1'].passed, [1, 2]);
+
+  assert.equal(
+    resolveDesktopSyncAction({
+      localData,
+      localDirty: true,
+      remoteExists: true,
+      remoteData,
+      remoteUpdatedAtMs: 1000,
+      lastSyncedUpdatedAtMs: 1000,
+    }).action,
+    'push'
+  );
+
+  const conflictDecision = resolveDesktopSyncAction({
+    localData,
+    localDirty: true,
+    localModifiedAtMs: 1500,
+    remoteExists: true,
+    remoteData,
+    remoteUpdatedAtMs: 2000,
+    lastSyncedUpdatedAtMs: 1000,
+  });
+  assert.equal(conflictDecision.action, 'conflict');
+  assert.equal(conflictDecision.reason, 'remote_newer');
+
+  assert.equal(
+    resolveDesktopSyncAction({
+      localData,
+      localDirty: true,
+      remoteExists: true,
+      remoteData,
+      remoteUpdatedAtMs: 2000,
+      lastSyncedUpdatedAtMs: 1000,
+      preferDirection: 'pull',
+    }).action,
+    'pull'
+  );
 });

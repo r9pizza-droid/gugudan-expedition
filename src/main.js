@@ -208,7 +208,7 @@ async function initializeRecords(){
  }finally{startup.hidden=true;document.body.classList.remove('connection-starting')}
 }
 await initializeRecords();
-const save=()=>{enqueueLocalChanges();if(queue.length){void flushQueue();return false}return diskReady};
+const save=()=>{enqueueLocalChanges();desktopCloud?.markLocalChange();if(queue.length){void flushQueue();return false}return diskReady};
 let refreshingRemote=false;
 async function refreshRemote(){
  if(run||refreshingRemote||flushingQueue||queue.length||JSON.stringify(data)!==lastQueued)return false;
@@ -2153,6 +2153,23 @@ const runtimeInfo=document.createElement('p');runtimeInfo.className='muted';runt
 $('settingsPanel').querySelector('.settings-body').append(runtimeInfo);
 const healthInfo=document.createElement('p');healthInfo.className='muted';healthInfo.id='learningUIHealth';healthInfo.setAttribute('role','status');
 $('settingsPanel').querySelector('.settings-body').append(healthInfo);
+let desktopCloud=null,isPackagedDesktopApp=typeof window!=='undefined'&&Boolean(window.pywebview);
+if(!cloudMode){
+ import('./desktopCloudSync.js').then(({initDesktopCloudSync})=>{
+  desktopCloud=initDesktopCloudSync({
+   getLocalData:()=>copy(data),
+   applyRemoteData:remote=>{
+    if(run||!validData(remote))return;
+    data=copy(remote);
+    save();
+    $('result').hidden=true;
+    render();
+   },
+   isBusy:()=>Boolean(run)
+  });
+  if(isPackagedDesktopApp)desktopCloud.activate();
+ }).catch(()=>{});
+}
 const updateNotice=document.getElementById('appUpdateNotice')||document.querySelector('.app-update-notice')||document.createElement('aside');
 updateNotice.id='appUpdateNotice';updateNotice.className='app-update-notice';updateNotice.hidden=true;
 updateNotice.innerHTML='<div class="update-notice-header"><strong class="update-title">새 업데이트가 있어요</strong></div><p class="update-version-badge"></p><p class="update-desc" role="status"></p><div class="update-actions"><button type="button" class="btn-later">나중에</button><button type="button" class="btn-now">지금 업데이트</button></div>';
@@ -2204,6 +2221,7 @@ async function checkAppUpdate(){
   const info=await response.json();
   if(info.error)return;
   appUpdateInfo=info?.update_available&&info.latest_version?info:null;
+  if(!cloudMode&&info?.can_auto_apply){isPackagedDesktopApp=true;desktopCloud?.activate()}
   renderUpdateNotice();
   if(info.checking)setTimeout(checkAppUpdate,1500);
  }catch{}finally{appChecking=false}
