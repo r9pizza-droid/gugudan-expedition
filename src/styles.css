@@ -1244,9 +1244,15 @@ body[data-learning-view="map"] #result .result-actions button{
 /* Student character and outfit selection */
 #characterSettings,#settingsOutfitButton{
   min-height:48px;
+  font-size:.875rem;
+}
+#characterSettings{
+  width:auto;
+  white-space:nowrap;
+}
+#settingsOutfitButton{
   width:100%;
   white-space:normal;
-  font-size:.875rem;
 }
 #settingsOutfitButton{margin:8px 0}
 #outfitDialog{
@@ -1760,8 +1766,8 @@ body[data-learning-view="map"] :is(#confirmationDialog,#manualPassDialog)[data-g
 /* Learning management workspace: compact settings and expandable checkpoint cards. */
 .student-panel{gap:16px;padding:24px}
 .student-summary-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:24px;align-items:center}
-.student-selection{display:flex;align-items:center;gap:16px;min-width:0}
-.student-selection label{flex:1}
+.student-selection{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;min-width:0}
+.student-selection label{flex:0 1 auto;min-width:0;white-space:nowrap}
 #learningAvatar{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:8px;background:var(--subtle)}
 #learningAvatar .map-character{--char-scale:.8}
 .student-progress{display:grid;gap:8px;padding-inline:24px;border-inline:1px solid var(--line)}
