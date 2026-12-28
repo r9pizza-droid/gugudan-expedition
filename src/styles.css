@@ -155,6 +155,7 @@ body[data-learning-view=map]:not(.testing) .map-detail{position:fixed;z-index:12
 .map-detail-actions{display:flex;gap:var(--space-1);flex-wrap:wrap}
 .map-detail-actions button{min-height:48px;font-size:.8125rem}
 .matrix-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+.matrix-head-actions{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0}
 .stats span{display:flex;flex-direction:column;gap:var(--space-1);font-size:0.8125rem;background:var(--subtle);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space-2);color:var(--muted)}
 .stats b{font-size:1.5rem;font-weight:720;color:var(--ink)}
