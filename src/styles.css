@@ -4130,3 +4130,10 @@ body[data-reward-fx="off"] .party-reward-fx { display: none !important; }
 /* Keep rewards beside Start, outside the teacher management controls. */
 #missionDialog .mission-start-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
 #missionDialog .mission-start-actions>[data-open-rewards]{min-height:48px;min-block-size:48px;padding:8px 16px;font-size:1rem;white-space:nowrap}
+
+/* Match the learning-stage spacing around the bulk-pass action. */
+#home>.bulk-pass-toolbar{display:none}
+body[data-view=days][data-learning-view=list] #home>.bulk-pass-toolbar{
+ display:flex;justify-content:flex-end;align-items:center;width:100%;
+ margin:0 0 var(--space-2);padding:0
+}
