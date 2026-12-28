@@ -1902,6 +1902,21 @@ panel.addEventListener('close',()=>{
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
   const options=picker.querySelector('.game-student-options');
   addPopupClose(picker,options,'학생 목록');
+  const scrollTrack=document.createElement('div');scrollTrack.className='student-scroll-track';scrollTrack.hidden=true;scrollTrack.setAttribute('aria-hidden','true');
+  const scrollThumb=document.createElement('div');scrollThumb.className='student-scroll-thumb';scrollTrack.append(scrollThumb);picker.append(scrollTrack);
+  const updateScrollIndicator=()=>{
+   const overflow=options.scrollHeight-options.clientHeight;
+   scrollTrack.hidden=!picker.open||overflow<=1;
+   if(scrollTrack.hidden)return;
+   const rect=options.getBoundingClientRect(),heading=options.querySelector('.popup-heading')?.getBoundingClientRect();
+   const top=(heading?.bottom||rect.top)+4,height=Math.max(0,rect.bottom-top-8);
+   const thumbHeight=Math.min(height,Math.max(16,height*options.clientHeight/options.scrollHeight));
+   scrollTrack.style.left=(rect.right-12)+'px';scrollTrack.style.top=top+'px';scrollTrack.style.height=height+'px';
+   scrollThumb.style.height=thumbHeight+'px';scrollThumb.style.top=(Math.max(0,Math.min(1,options.scrollTop/overflow))*(height-thumbHeight))+'px';
+  };
+  options.addEventListener('scroll',updateScrollIndicator,{passive:true});
+  picker.addEventListener('toggle',()=>requestAnimationFrame(()=>requestAnimationFrame(updateScrollIndicator)));
+
   for(const [name,record] of Object.entries(data.students)){
    const button=document.createElement('button');button.type='button';
    button.setAttribute('aria-current',String(name===data.active));
@@ -1932,6 +1947,7 @@ panel.addEventListener('close',()=>{
   dock.querySelector('[data-game-rewards]').onclick=openRewards;
   requestAnimationFrame(()=>centerActiveCheckpoint(panel))
  }
+ window.addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.game-student-picker[open] .game-student-options').forEach(options=>options.dispatchEvent(new Event('scroll')))));
  document.addEventListener('pointerdown',event=>{
   document.querySelectorAll('.game-student-picker[open]').forEach(picker=>{
    if(!picker.contains(event.target))picker.open=false;

@@ -4154,32 +4154,17 @@ body[data-learning-view=map].testing .adventure-test-title{box-shadow:none}
 @media(max-width:760px){
  .student-progress{min-width:0;container-type:inline-size}
  #summary{font-size:clamp(10px,4.7cqw,16px);white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
- body[data-learning-view=map] .game-student-picker summary{height:auto;min-height:64px;min-block-size:64px;padding-block:8px;align-items:center}
- body[data-learning-view=map] .game-student-name{display:flex;flex:1;min-width:0;max-width:none;flex-direction:column;gap:3px;line-height:1.15}
- .game-student-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,17px)}
- .game-reward-title{font-size:clamp(10px,2.7vw,12px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-learning-view=map] .game-student-picker summary{height:40px;min-height:40px;min-block-size:40px;border-width:4px;padding:2px 6px;align-items:center}
+ body[data-learning-view=map] .game-student-name{display:flex;flex:1;min-width:0;max-width:none;flex-direction:column;gap:1px;line-height:1.05}
+ .game-student-label{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+ .game-reward-title{font-size:9px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body[data-learning-view=map] .game-player-row{align-items:center}
  body[data-learning-view=map] .game-student-picker .map-character{--char-scale:.55}
+ body[data-learning-view=map] .game-student-picker summary .map-character{--char-scale:.42}
 }
 
 @media(max-width:760px){body[data-learning-view=map].testing:not(.practice) #test{--exam-controls-height:72px}}
 @media(min-width:1280px){body[data-learning-view=map].testing:not(.practice) #test{--exam-controls-height:96px}}
-
-/* Give the student identity more room and align both mobile HUD frames. */
-@media(max-width:760px) and (orientation:portrait){
- body[data-learning-view=map] .game-player-row{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,22%);
-  width:min(100%,420px);margin-inline:auto;gap:8px;align-items:stretch
- }
- body[data-learning-view=map] .game-student-picker{display:flex;flex-direction:column;min-width:0;align-self:stretch}
- body[data-learning-view=map] .game-student-picker summary{flex:1;height:auto;min-height:64px;padding:6px 8px}
- body[data-learning-view=map] .game-stars{
-  height:auto;min-width:0;min-height:64px;min-block-size:64px;align-self:stretch;
-  display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;
-  font-size:clamp(16px,4.2vw,18px);white-space:nowrap
- }
- body[data-learning-view=map] .game-stars img{width:24px;height:24px;flex:none}
-}
 
 body[data-learning-view=map] .game-student-options .game-student-option-name{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 body[data-learning-view=map] .game-student-options .game-student-option-stars{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex:none;min-width:44px;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
@@ -4187,22 +4172,10 @@ body[data-learning-view=map] .game-student-options .game-student-option-stars{di
 body[data-learning-view=map] .game-student-options button[aria-current=true]::after{margin-left:4px}
 
 body[data-learning-view=map] .game-student-options button[aria-current=true]::after{content:none;display:none}
-@media(max-width:760px) and (orientation:portrait){
- body[data-learning-view=map]:not(.testing) .game-hud{
-  grid-template-columns:40px minmax(0,max-content) 40px;justify-content:space-between
- }
- body[data-learning-view=map] .game-hud .game-title{grid-column:2;grid-row:1;justify-self:stretch}
- body[data-learning-view=map] .game-player-row{
-  grid-column:2;grid-row:2;contain:inline-size;width:100%;max-width:100%;margin:0;
-  grid-template-columns:minmax(0,1fr) 46px;gap:6px
- }
- body[data-learning-view=map] .game-student-picker summary,
- body[data-learning-view=map] .game-stars{min-height:48px;min-block-size:48px;height:auto;border-width:4px;padding:4px 2px;gap:3px}
- body[data-learning-view=map] .game-student-picker summary .map-character{--char-scale:.24}
- body[data-learning-view=map] .game-student-name{gap:2px}
- body[data-learning-view=map] .game-student-label{font-size:13px;line-height:1.15}
- body[data-learning-view=map] .game-reward-title{font-size:9px;line-height:1.2}
- body[data-learning-view=map] .game-student-arrow{width:6px;height:6px;flex:none}
- body[data-learning-view=map] .game-stars{font-size:12px;gap:2px}
- body[data-learning-view=map] .game-stars img{width:14px;height:14px}
-}
+
+/* Pixel scroll indicator follows the actual touch-scrollable student list. */
+body[data-learning-view=map] .game-student-options{scrollbar-width:none;padding-right:18px}
+.game-student-options::-webkit-scrollbar{display:none}
+.student-scroll-track{position:fixed;z-index:100;width:7px;border:1px solid #64451e;border-radius:0;background:#efdfb8;box-shadow:1px 1px #3a2a15;pointer-events:none}
+.student-scroll-thumb{position:absolute;left:0;right:0;border:1px solid #684617;border-radius:0;background:#c58a32;box-sizing:border-box}
+.game-student-picker:not([open]) .student-scroll-track{display:none}
