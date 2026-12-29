@@ -787,7 +787,7 @@ function buildAdventureMapV34(s,includeParty=true){
  const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);
  for(const sign of [
   {asset:'/assets/signs/stage_green.png',title:'1단계',sub:'순서대로 외우기',x:41,y:79,w:16},
-  {asset:'/assets/signs/stage_blue.png',title:'2단계',sub:'랜덤 외우기',x:49,y:63,w:17.5},
+  {asset:'/assets/signs/stage_blue.png',title:'2단계',sub:'랜덤 외우기',x:42,y:63,w:17},
   {asset:'/assets/signs/stage_gold.png',title:'3단계',sub:'누적 랜덤',x:21,y:15.5,w:17.5}
  ]){
   const el=document.createElement('div');el.className='map-portrait-sign';el.setAttribute('aria-hidden','true');
