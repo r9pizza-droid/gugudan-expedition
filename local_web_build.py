@@ -98,6 +98,10 @@ def source_files(root):
         'package.json', 'package-lock.json', 'index.html', 'pair.html',
         'vite.config.js', 'assets/asset_manifest.json', 'assets/sign_layout.json', 'assets/fonts/Galmuri-OFL.txt'
     )}
+    for env_name in ('.env', '.env.local', '.env.production', '.env.production.local'):
+        env_file = root / env_name
+        if env_file.is_file() and not env_file.is_symlink():
+            files.add(env_file)
     files.update(path for path in (root / 'src').rglob('*')
                  if path.is_file() and path.suffix.lower() in {'.js', '.ts', '.css', '.json', '.html', '.svg', '.png', '.woff2'}
                  and not any(part.startswith('.') for part in path.relative_to(root).parts))

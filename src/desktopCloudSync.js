@@ -193,8 +193,10 @@ export function initDesktopCloudSync({ getLocalData, applyRemoteData, isBusy }) 
       }
     });
 
-    getRedirectResult(auth).catch(() => {
-      setStatus('로그인에 실패했습니다. 로컬 저장은 유지됩니다.', true);
+    getRedirectResult(auth).catch((error) => {
+      console.error('[DesktopCloudSync redirect error]', error);
+      const code = error?.code ? ` (${error.code})` : '';
+      setStatus(`로그인에 실패했습니다${code}. 로컬 저장은 유지됩니다.`, true);
     });
 
     authBtn.addEventListener('click', async () => {
@@ -229,17 +231,23 @@ export function initDesktopCloudSync({ getLocalData, applyRemoteData, isBusy }) 
           await syncNow({ quiet: false });
         }
       } catch (error) {
+        console.error('[DesktopCloudSync auth error]', error);
         if (POPUP_FALLBACK_CODES.has(error?.code)) {
           try {
             await signInWithRedirect(auth, googleProvider);
             return;
-          } catch {
-            setStatus('로그인에 실패했습니다. 로컬 저장은 유지됩니다.', true);
+          } catch (redirectError) {
+            console.error('[DesktopCloudSync redirect fallback error]', redirectError);
+            const rCode = redirectError?.code ? ` (${redirectError.code})` : '';
+            setStatus(`로그인에 실패했습니다${rCode}. 로컬 저장은 유지됩니다.`, true);
           }
         } else if (error?.code === 'auth/popup-closed-by-user') {
           setStatus('로그인이 취소되었습니다.');
+        } else if (error?.code === 'auth/unauthorized-domain') {
+          setStatus('승인되지 않은 도메인입니다. Firebase Console에서 127.0.0.1을 추가하거나 브라우저에서 확인하세요.', true);
         } else {
-          setStatus('로그인에 실패했습니다. 로컬 저장은 유지됩니다.', true);
+          const code = error?.code ? ` (${error.code})` : '';
+          setStatus(`로그인에 실패했습니다${code}. 데스크톱 앱 창에서 Google 로그인이 차단된 경우 Safari/Chrome으로 접속해 보세요.`, true);
         }
       } finally {
         authBtn.disabled = false;
