@@ -234,7 +234,7 @@ async function pollRemote(){
  if(queue.length||JSON.stringify(data)!==lastQueued){enqueueLocalChanges();await flushQueue();return}
  await refreshRemote();
 }
-setInterval(pollRemote,4500);
+setInterval(pollRemote,cloudMode?20000:4500);
 $('retryConnection').onclick=async()=>{const button=$('retryConnection');button.disabled=true;button.textContent='연결 중…';status('재시도 중 · 서버 연결 확인');try{await pollRemote()}finally{button.disabled=false;button.textContent='다시 연결'}};
 $('manualSave').onclick=async()=>{enqueueLocalChanges();const confirmed=queue.length?await flushQueue():await refreshRemote();if(confirmed&&!queue.length&&JSON.stringify(data)===lastQueued)status('✓ 파일 저장 확인 · '+new Date().toLocaleTimeString('ko-KR'),false,true)};
 let pairingUrl='',pairingTimer,devicePoll,connectionInfo=null,pairAddressUsed='',pairGeneration=0;
@@ -352,7 +352,187 @@ const practiceRecord=s=>s.practice ||= {days:{},items:{}};
 function choices(a,b,n){const correct=a*b,near=[a*(b-1),a*(b+1),(a-1)*b,(a+1)*b,a*(b-2),a*(b+2),(a-2)*b,(a+2)*b];let opts=[correct,...shuffle([...new Set(near.filter(v=>v>0&&v<=81&&v!==correct))]).slice(0,n-1)];for(const v of shuffle(Array.from({length:81},(_,i)=>i+1)))if(opts.length<n&&!opts.includes(v))opts.push(v);return shuffle(opts)}
 function adaptiveNine(ds,s){const items=s.practice?.items||{};const weight=q=>{const k=q.join(','),p=items[k]||{};return 1+Math.min(12,Math.max(0,(s.wrong[k]||0)*2+(p.wrong||0)*2-(p.streak||0)*2))};const pick=pool=>{let x=Math.random()*pool.reduce((a,q)=>a+weight(q),0);let i=pool.findIndex(q=>(x-=weight(q))<0);return pool.splice(i<0?pool.length-1:i,1)[0]};let pool=pairs(ds),out=[];for(const a of ds){let g=pool.filter(q=>q[0]===a),q=pick(g);out.push(q);pool=pool.filter(x=>x.join(',')!==q.join(','))}while(out.length<9&&pool.length)out.push(pick(pool));return shuffle(out)}
 const practiceKeys=s=>[...new Set([...Object.keys(s.wrong),...Object.entries(s.practice?.items||{}).filter(([,v])=>v.wrong>0).map(([k])=>k)])];
-function buildPractice(s){let sec=document.createElement('section');sec.className='practice-panel';let h=document.createElement('h2');h.textContent='자기주도 학습 기록';sec.append(h);const p=s.practice||{days:{},items:{}};const rows=Object.entries(p.days||{});let note=document.createElement('p');note.className='muted';note.textContent='공식 통과와 별도로 저장됩니다. 연습에서 틀린 문제는 다음 혼합 연습에 우선 출제됩니다.';sec.append(note);let stats=document.createElement('p');stats.textContent=`완료한 연습 ${rows.reduce((a,[,v])=>a+v.attempts,0)}회 · 연습 오답 ${Object.values(p.items||{}).reduce((a,v)=>a+v.wrong,0)}회`;sec.append(stats);let table=document.createElement('table');table.innerHTML='<thead><tr><th>연습</th><th>완료 횟수</th><th>최고 정답률</th></tr></thead>';let tb=document.createElement('tbody');for(const [d,v] of rows){let tr=document.createElement('tr');for(const text of [d==='24'?'최종 오답':d==='25'?'오답 복습':d+'일차',v.attempts+'회',v.best+'%']){let td=document.createElement('td');td.textContent=text;tr.append(td)}tb.append(tr)}table.append(tb);sec.append(table);let list=document.createElement('p');list.textContent='연습 오답: '+(Object.entries(p.items||{}).filter(([,v])=>v.wrong).sort((a,b)=>b[1].wrong-a[1].wrong).map(([k,v])=>k.replace(',','×')+' ('+v.wrong+'회)').join(' · ')||'없음');sec.append(list);let b=document.createElement('button');b.className='danger-action';b.textContent='자기주도 기록 초기화';b.disabled=!s.practice;b.onclick=async()=>{if(!run&&await confirmAction('선택 학생의 자기주도 기록만 초기화할까요? 공식 기록은 유지됩니다.')&&!run&&state()===s){delete s.practice;refreshRecords()}};sec.append(b);return sec}
+let practiceSortMode='day';
+function formatDuration(ms){
+ if(!Number.isFinite(ms)||ms<=0)return '-';
+ const sec=ms/1000;
+ if(sec<60)return sec.toFixed(1)+'초';
+ const m=Math.floor(sec/60),rem=(sec-m*60).toFixed(1);
+ return `${m}분 ${rem}초`;
+}
+function recordTiming(student,day,elapsedMs){
+ if(!student||!Number.isInteger(day)||day<1||day>25)return;
+ const ms=Math.max(100,Math.round(elapsedMs));
+ student.timings ||= {};
+ const prev=student.timings[day]||{count:0,bestMs:ms,lastMs:ms};
+ student.timings[day]={count:(prev.count||0)+1,bestMs:prev.bestMs?Math.min(prev.bestMs,ms):ms,lastMs:ms};
+}
+function dayLabel(d){
+ const num=Number(d);
+ if(num===24)return '24일차 (최종)';
+ if(num===25)return '오답 복습';
+ if(num>=1&&num<=23)return `${num}일차 (${scope(num).join('·')}단)`;
+ return `${d}일차`;
+}
+function buildPractice(s){
+ let sec=document.createElement('section');
+ sec.className='practice-panel time-attack-home-panel';
+ let h=document.createElement('h2');
+ h.textContent='타임어택 · 학습 기록';
+ sec.append(h);
+ const p=s.practice||{days:{},items:{}};
+ const timings=s.timings||{};
+ let note=document.createElement('p');
+ note.className='muted';
+ note.textContent='공식 통과 및 자기주도 연습의 총 소요 시간을 단계별·일차별·학생 순위로 확인합니다.';
+ sec.append(note);
+
+ const stages=[
+  {title:'1단계 (1~8일차)',days:[1,2,3,4,5,6,7,8]},
+  {title:'2단계 (9~16일차)',days:[9,10,11,12,13,14,15,16]},
+  {title:'3단계 (17~23일차)',days:[17,18,19,20,21,22,23]}
+ ];
+ const stageGrid=document.createElement('div');
+ stageGrid.className='time-stage-grid';
+ for(const st of stages){
+  const recorded=st.days.map(d=>timings[d]?.bestMs).filter(v=>Number.isFinite(v)&&v>0);
+  const totalMs=recorded.reduce((a,b)=>a+b,0);
+  const avgMs=recorded.length?Math.round(totalMs/recorded.length):0;
+  const card=document.createElement('div');
+  card.className='time-stage-card';
+  card.innerHTML=`<span class="tag">${st.title}</span><strong class="time-stage-avg">${recorded.length?'평균 '+formatDuration(avgMs):'기록 없음'}</strong><span class="muted">${recorded.length?`총 ${formatDuration(totalMs)} · ${recorded.length}/${st.days.length}일차`:`0/${st.days.length}일차`}</span>`;
+  stageGrid.append(card);
+ }
+ sec.append(stageGrid);
+
+ const rankHeading=document.createElement('h3');
+ rankHeading.className='time-subhead';
+ rankHeading.textContent='학생별 타임어택 순위';
+ sec.append(rankHeading);
+
+ const rankings=Object.entries(data.students).map(([name,rec])=>{
+  const tEntries=Object.values(rec.timings||{}).filter(v=>Number.isFinite(v?.bestMs)&&v.bestMs>0);
+  const totalMs=tEntries.reduce((a,v)=>a+v.bestMs,0);
+  const avgMs=tEntries.length?Math.round(totalMs/tEntries.length):0;
+  return {name,passedCount:(rec.passed||[]).length,timedCount:tEntries.length,totalMs,avgMs};
+ }).sort((a,b)=>{
+  if(b.timedCount!==a.timedCount)return b.timedCount-a.timedCount;
+  if(a.timedCount&&b.timedCount&&a.avgMs!==b.avgMs)return a.avgMs-b.avgMs;
+  if(b.passedCount!==a.passedCount)return b.passedCount-a.passedCount;
+  return a.name.localeCompare(b.name,'ko');
+ });
+
+ const rankTableWrap=document.createElement('div');
+ rankTableWrap.className='time-table-wrap';
+ const rankTable=document.createElement('table');
+ rankTable.innerHTML='<thead><tr><th>순위</th><th>학생</th><th>기록 일차</th><th>평균 시간</th><th>총 시간</th></tr></thead><tbody></tbody>';
+ const rankTb=rankTable.querySelector('tbody');
+ rankings.forEach((row,idx)=>{
+  const tr=document.createElement('tr');
+  if(data.students[row.name]===s)tr.className='is-active-student';
+  const rankText=row.timedCount?`${idx+1}위`:'-';
+  const cells=[rankText,row.name,`${row.timedCount}개 (통과 ${row.passedCount}/23)`,row.timedCount?formatDuration(row.avgMs):'-',row.timedCount?formatDuration(row.totalMs):'-'];
+  cells.forEach((text,ci)=>{
+   const td=document.createElement('td');
+   td.textContent=text;
+   if(ci===0&&row.timedCount&&idx<3)td.className='rank-top';
+   tr.append(td);
+  });
+  rankTb.append(tr);
+ });
+ rankTableWrap.append(rankTable);
+ sec.append(rankTableWrap);
+
+ const dayHeading=document.createElement('div');
+ dayHeading.className='time-day-head';
+ const dayTitle=document.createElement('h3');
+ dayTitle.className='time-subhead';
+ dayTitle.textContent='선택 학생 일차별 기록';
+ const sortBar=document.createElement('div');
+ sortBar.className='time-sort-bar';
+ for(const [mode,label] of [['day','일차 순서대로'],['fast','빠른 시간순'],['slow','느린 시간순']]){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.textContent=label;
+  btn.setAttribute('aria-pressed',String(practiceSortMode===mode));
+  btn.onclick=()=>{practiceSortMode=mode;render()};
+  sortBar.append(btn);
+ }
+ dayHeading.append(dayTitle,sortBar);
+ sec.append(dayHeading);
+
+ const allDays=new Set([...Object.keys(p.days||{}),...Object.keys(timings)]);
+ const dayRows=[...allDays].map(d=>{
+  const num=Number(d);
+  const pv=p.days?.[d];
+  const tv=timings[d];
+  const count=(tv?.count||0)+(pv?.attempts&&!tv?.count?pv.attempts:0);
+  const bestMs=tv?.bestMs??null;
+  const lastMs=tv?.lastMs??null;
+  const passedOfficial=num>=1&&num<=23&&(s.passed||[]).includes(num)||(num===24&&s.crown);
+  return {d:num,count,bestPct:pv?.best??null,passedOfficial,bestMs,lastMs};
+ });
+
+ const fastOrder=dayRows.filter(r=>Number.isFinite(r.bestMs)).sort((a,b)=>a.bestMs-b.bestMs).map(r=>r.d);
+ dayRows.sort((a,b)=>{
+  if(practiceSortMode==='fast'){
+   if(a.bestMs!==null&&b.bestMs!==null&&a.bestMs!==b.bestMs)return a.bestMs-b.bestMs;
+   if(a.bestMs!==null&&b.bestMs===null)return -1;
+   if(a.bestMs===null&&b.bestMs!==null)return 1;
+  }else if(practiceSortMode==='slow'){
+   if(a.bestMs!==null&&b.bestMs!==null&&b.bestMs!==a.bestMs)return b.bestMs-a.bestMs;
+   if(a.bestMs!==null&&b.bestMs===null)return -1;
+   if(a.bestMs===null&&b.bestMs!==null)return 1;
+  }
+  return a.d-b.d;
+ });
+
+ const rows=Object.entries(p.days||{});
+ let stats=document.createElement('p');
+ stats.className='muted';
+ stats.textContent=`자기주도 연습 ${rows.reduce((a,[,v])=>a+v.attempts,0)}회 · 연습 오답 ${Object.values(p.items||{}).reduce((a,v)=>a+v.wrong,0)}회`;
+ sec.append(stats);
+
+ const tableWrap=document.createElement('div');
+ tableWrap.className='time-table-wrap';
+ let table=document.createElement('table');
+ table.innerHTML='<thead><tr><th>순위</th><th>학습 일차</th><th>완료</th><th>결과 / 정답률</th><th>최단 시간 (최근)</th></tr></thead>';
+ let tb=document.createElement('tbody');
+ if(!dayRows.length){
+  const tr=document.createElement('tr');
+  const td=document.createElement('td');
+  td.colSpan=5;td.className='muted';td.textContent='아직 기록된 타임어택 결과가 없습니다.';
+  tr.append(td);tb.append(tr);
+ }else{
+  for(const r of dayRows){
+   let tr=document.createElement('tr');
+   const rankIdx=fastOrder.indexOf(r.d);
+   const rankLabel=rankIdx>=0?`${rankIdx+1}위`:'-';
+   const statusLabel=r.passedOfficial&&r.bestPct!==null?`통과 · ${r.bestPct}%`:r.passedOfficial?'공식 통과':r.bestPct!==null?`${r.bestPct}%`:'-';
+   const timeLabel=r.bestMs!==null?(r.lastMs&&r.lastMs!==r.bestMs?`${formatDuration(r.bestMs)} (${formatDuration(r.lastMs)})`:formatDuration(r.bestMs)):'-';
+   for(const text of [rankLabel,dayLabel(r.d),(r.count||1)+'회',statusLabel,timeLabel]){
+    let td=document.createElement('td');td.textContent=text;tr.append(td);
+   }
+   tb.append(tr);
+  }
+ }
+ table.append(tb);
+ tableWrap.append(table);
+ sec.append(tableWrap);
+
+ let list=document.createElement('p');
+ list.className='muted';
+ list.textContent='연습 오답: '+(Object.entries(p.items||{}).filter(([,v])=>v.wrong).sort((a,b)=>b[1].wrong-a[1].wrong).map(([k,v])=>k.replace(',','×')+' ('+v.wrong+'회)').join(' · ')||'없음');
+ sec.append(list);
+
+ let b=document.createElement('button');
+ b.className='danger-action';
+ b.textContent='자기주도 기록 초기화';
+ b.disabled=!s.practice&&!s.timings;
+ b.onclick=async()=>{if(!run&&await confirmAction('선택 학생의 자기주도 및 타임어택 기록을 초기화할까요? 공식 통과 기록은 유지됩니다.')&&!run&&state()===s){delete s.practice;delete s.timings;refreshRecords()}};
+ sec.append(b);
+ return sec;
+}
 const scope=d=>d<=8?[order[d-1]]:d<=16?[order[d-9]]:order.slice(0,d-15);const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const pairs=ds=>ds.flatMap(a=>Array.from({length:9},(_,i)=>[a,i+1]));const mixedNine=ds=>{const groups=shuffle(ds.slice()).map(a=>shuffle(pairs([a])));const out=[];while(out.length<9){for(const group of groups){if(out.length===9)break;out.push(group.pop())}}return shuffle(out)};const blankRecord=(character='boy',outfitId='default')=>({passed:[],wrong:{},finalWrong:{},crown:false,character,outfitId});
 let dashboardGameOrigin=null;
 function beginDashboardGame(){
@@ -1527,7 +1707,7 @@ function playBubblePop(retro,correct){
 }
 function show(){run?.stopBubbleCanvas?.();if(run)run.canvasAnswerAt=null; $('feedback').textContent='';let r=run,[a,b]=r.q[r.i];const index=r.i;$('level').textContent=r.d===25?'오답 집중 복습':r.d===24?'최종 검사':r.d+'일차';$('count').textContent=`${r.i+1} / ${r.q.length}`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=`${a} × ${b} = ?`;$('controls').replaceChildren();if(r.mode==='bubble'){const field=document.createElement('div');field.className='bubble-stage';const canvas=document.createElement('canvas');canvas.className='bubble-canvas';canvas.setAttribute('role','group');canvas.setAttribute('aria-label','정답 숫자 비눗방울 선택지');field.append(canvas);$('controls').append(field);const values=choices(a,b,4);r.chosen=null;r.bubbleCanvas=canvas;r.retro=document.body.dataset.learningView==='map';if(r.retro)canvas.classList.add('bubble-canvas-retro');r.stopBubbleCanvas=createBubbleStage({canvas,field,values,answer:a*b,mode:r.retro?'adventure':'normal',onHit:()=>{r.canvasAnswerAt=performance.now();r.transition=true},onChoice:ok=>{if(run!==r||r.ended)return;r.transition=false;mark(ok)},onSound:ok=>playBubblePop(r.retro,ok)})}else{for(let [label,ok] of [['틀림 ✕',false],['맞음 ✓',true]]){let b=document.createElement('button');b.textContent=label;if(ok)b.className='primary';b.onclick=()=>{if(run===r&&r.i===index)mark(ok)};$('controls').append(b)}}r.questionStart=performance.now();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimer()});window.addEventListener('focus',updateTimer);function mark(ok,expired=false){if(!run||run.ended||run.transition)return;if(run.d<=8&&performance.now()-run.start>=10000){finish(true);return}if(run.d>8){const elapsed=(run.canvasAnswerAt??performance.now())-run.questionStart;run.remaining=Math.max(0,run.limit-elapsed/1000);if(expired||elapsed>=run.limit*1000){ok=false;expired=true;run.remaining=0;run.timeouts++}}if(!expired&&run.mode!=='bubble')playGameSound(ok?'correct':'wrong');let [a,b]=run.q[run.i];if(run.mode==='bubble'&&run.stopBubbleCanvas){run.stopBubbleCanvas();run.stopBubbleCanvas=null}if(run.mode==='bubble'){const r=run,k=[a,b].join(','),p=practiceRecord(state()),v=p.items[k]||={wrong:0,streak:0,correct:0};if(ok){v.correct++;v.streak++}else{v.wrong++;v.streak=0;r.bad.push([a,b])}r.transition=true;$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;r.i++;if(!ok){finish(expired,true);return}save();if(run!==r)return;r.transition=false;if(r.i===r.q.length)finish(false);else{show();updateTimer()}return}if(!ok){run.bad.push([a,b]);let k=[a,b].join(',');state().wrong[k]=(state().wrong[k]||0)+1;if(run.d===24){state().finalWrong ||= {};state().finalWrong[k]=(state().finalWrong[k]||0)+1}state().crown=false;if(run.d<=8)save()}run.i++;if(!ok&&run.d>8){finish(expired,true);return}$('feedback').textContent=ok?'정답!':`${expired?'시간 초과 · ':''}정답은 ${a*b}`;if(run.i===run.q.length)finish(false);else {show();updateTimer()}}
-function finish(timeout,failed=false){clearInterval(timer);let r=run;if(!r||r.ended)return;r.stopBubbleCanvas?.();if(timeout)playGameSound('timeout');else if(failed)playGameSound('fail',{after:true});if((timeout||failed)&&r.mode==='bubble'){r.ended=true;const p=practiceRecord(state()),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,Math.round((r.i-r.bad.length)/r.q.length*100));$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}if(timeout||failed){r.ended=true;$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}run=null;let pass=!timeout&&!r.bad.length&&r.i===r.q.length,s=state();const previousRewards=earnedRewards(s).length;if(r.mode==='bubble'){const p=practiceRecord(s),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,r.q.length?Math.round((r.i-r.bad.length)/r.q.length*100):100)}else if(pass){if(r.d===24)s.crown=true;else if(r.d<=23){if(!s.passed.includes(r.d)){s.passed.push(r.d);s.passed.sort((a,b)=>a-b)}queueAdventureAdvance(s,r.d)}}const newStageReward=earnedRewards(s).length>previousRewards;const recorded=save();unlock();render();if(pass&&!newStageReward)playGameSound(r.d===24&&r.mode!=='bubble'?'all_clear':'pass',{after:true});else if(!pass&&!timeout&&!failed)playGameSound('fail',{after:true});$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=r.mode==='bubble'?(!recorded?'연습 기록 저장 대기':pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):pass?(!recorded?'통과 기록 저장 대기':r.d===24?'곱셈구구의 왕!':'검사 통과'):'다시 도전해요!';if(!recorded&&(pass||r.mode==='bubble'))pendingPassResult={element:h,connectedText:r.mode==='bubble'?(pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):r.d===24?'곱셈구구의 왕!':'검사 통과'};let p=document.createElement('p');p.textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · ${( (performance.now()-r.start)/1000).toFixed(1)}초${timeout?' · 시간 종료':''}${r.d>8?` · 시간 초과 ${r.timeouts}문제`:''}`;const result=$('result'),canRetry=!pass||r.mode==='bubble';result.append(h,p);
+function finish(timeout,failed=false){clearInterval(timer);let r=run;if(!r||r.ended)return;r.stopBubbleCanvas?.();if(timeout)playGameSound('timeout');else if(failed)playGameSound('fail',{after:true});if((timeout||failed)&&r.mode==='bubble'){r.ended=true;const p=practiceRecord(state()),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,Math.round((r.i-r.bad.length)/r.q.length*100));$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('progress').style.width=r.i/r.q.length*100+'%';$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}if(timeout||failed){r.ended=true;$('timerPanel').classList.remove('warning');$('timerPanel').classList.add('urgent');$('timerLabel').textContent=timeout?'시간 종료':'검사 중단';$('time').textContent=timeout?'0.0초':(Math.ceil((r.remaining??Math.max(0,r.limit-(performance.now()-r.questionStart)/1000))*10)/10).toFixed(1)+'초';$('timerFill').style.width='0%';$('count').textContent=`${r.i} / ${r.q.length} 검사 완료`;$('question').textContent=timeout?'시간이 끝났어요!':'오답으로 검사가 종료되었어요!';$('controls').replaceChildren();$('feedback').textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · 미통과 · 검사 종료 버튼을 눌러 주세요.`;$('cancel').classList.add('primary');save();$('cancel').focus({preventScroll:true});return}run=null;const elapsedMs=Math.max(100,Math.round(performance.now()-r.start));let pass=!timeout&&!r.bad.length&&r.i===r.q.length,s=state();const previousRewards=earnedRewards(s).length;if(r.mode==='bubble'){const p=practiceRecord(s),v=p.days[r.d]||={attempts:0,best:0};v.attempts++;v.best=Math.max(v.best,r.q.length?Math.round((r.i-r.bad.length)/r.q.length*100):100);recordTiming(s,r.d,elapsedMs)}else if(pass){if(r.d===24)s.crown=true;else if(r.d<=23){if(!s.passed.includes(r.d)){s.passed.push(r.d);s.passed.sort((a,b)=>a-b)}queueAdventureAdvance(s,r.d)}recordTiming(s,r.d,elapsedMs)}const newStageReward=earnedRewards(s).length>previousRewards;const recorded=save();unlock();render();if(pass&&!newStageReward)playGameSound(r.d===24&&r.mode!=='bubble'?'all_clear':'pass',{after:true});else if(!pass&&!timeout&&!failed)playGameSound('fail',{after:true});$('result').hidden=false;$('result').replaceChildren();let h=document.createElement('h2');h.textContent=r.mode==='bubble'?(!recorded?'연습 기록 저장 대기':pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):pass?(!recorded?'통과 기록 저장 대기':r.d===24?'곱셈구구의 왕!':'검사 통과'):'다시 도전해요!';if(!recorded&&(pass||r.mode==='bubble'))pendingPassResult={element:h,connectedText:r.mode==='bubble'?(pass?'자기주도 연습 성공!':'연습 완료 · 다시 도전해 보세요!'):r.d===24?'곱셈구구의 왕!':'검사 통과'};let p=document.createElement('p');p.textContent=`정답 ${r.i-r.bad.length}/${r.q.length} · ${( (performance.now()-r.start)/1000).toFixed(1)}초${timeout?' · 시간 종료':''}${r.d>8?` · 시간 초과 ${r.timeouts}문제`:''}`;const result=$('result'),canRetry=!pass||r.mode==='bubble';result.append(h,p);
 if(document.body.dataset.learningView==='map'){
   const actions=document.createElement('div');actions.className='result-actions';
   const back=mapReturnButton(r.d);actions.append(back);

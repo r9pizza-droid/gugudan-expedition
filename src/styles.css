@@ -78,7 +78,7 @@ section>p{margin-top:var(--space-2)}
 .view-tabs button[aria-pressed=true]{background:var(--paper);color:var(--accent);border-color:var(--line);box-shadow:0 2px 8px #1724370b}
 .view-tabs svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nav-short{display:none}
-body[data-view=days][data-learning-view=list] #home>section:not(.stage-panel),body[data-view=days][data-learning-view=map] #home>section:not(.adventure-panel),body[data-view=wrong] #home>section:not(.wrong-panel),body[data-view=sheet] #home>section:not(#worksheet),body[data-view=practice] #home>section:not(.practice-panel){display:none}
+body[data-view=days][data-learning-view=list] #home>section:not(.stage-panel):not(.time-attack-home-panel),body[data-view=days][data-learning-view=map] #home>section:not(.adventure-panel),body[data-view=wrong] #home>section:not(.wrong-panel),body[data-view=sheet] #home>section:not(#worksheet),body[data-view=practice] #home>section:not(.practice-panel){display:none}
 .learning-view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1);padding:var(--space-1);margin:var(--space-3) 0 var(--space-2);background:var(--panel);border-radius:var(--radius)}
 .learning-view-switch button{min-height:48px;color:var(--muted);background:transparent;border-color:transparent}
 .learning-view-switch button[aria-pressed=true]{color:var(--accent);background:var(--paper);border-color:var(--line);box-shadow:0 2px 8px #1724370b}
@@ -1047,6 +1047,12 @@ body[data-learning-view="map"].testing #feedback,
 body[data-learning-view="map"] #result p{
   color:#513d26;
   line-height:1.5;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+body[data-learning-view="map"].testing #feedback{
+  font-size:clamp(0.75rem, 3.1vw, 0.875rem);
+  padding-inline:4px;
 }
 body[data-learning-view="map"].testing #testSaveStatus{
   color:#902c29;
@@ -2553,7 +2559,7 @@ body[data-learning-view=map] .adventure-map .stage-tag small{
   height:var(--app-height,100dvh);
  }
  :root.installed-web-app body[data-learning-view="map"]:not(.testing) .game-dock{
-  padding:6px 8px max(12px,calc(env(safe-area-inset-bottom,0px) * .55));
+  padding:6px 8px max(12px,calc(env(safe-area-inset-bottom,0px) + 6px));
   gap:6px;
  }
  :root.installed-web-app body[data-learning-view="map"] .game-dock button{
@@ -3157,20 +3163,29 @@ body[data-learning-view="map"] #displayTools input[type="range"]::-moz-range-thu
 }
 
 /* === Countdown Window Lock & Sprite Fit === */
-#question.is-countdown {
+#question.is-countdown,
+body[data-learning-view="map"].testing #question.is-countdown,
+body.testing:not(.practice) #question.is-countdown {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  height: var(--countdown-box-height, 280px) !important;
+  gap: 12px !important;
+  height: clamp(220px, 38dvh, 340px) !important;
   min-height: 0 !important;
-  max-height: var(--countdown-box-height, 280px) !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+  max-height: none !important;
+  padding: 8px 0 !important;
+  margin: 16px 0 !important;
+  border: 0 !important;
+  border-image: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
   letter-spacing: 0 !important;
+}
+body.testing:not(.practice) #test:has(#question.is-countdown) #controls {
+  min-height: 0 !important;
 }
 #question.is-countdown .countdown-sprite {
   flex: 1 1 0 !important;
@@ -4162,7 +4177,7 @@ body[data-view=days][data-learning-view=list] #home>.bulk-pass-toolbar{
 
 /* Keep countdown and question geometry stable throughout a teacher-led test. */
 body.testing:not(.practice) #test{--exam-question-height:clamp(120px,22dvh,184px);--countdown-box-height:var(--exam-question-height)}
-body.testing:not(.practice) #question{height:var(--exam-question-height)!important;min-height:0!important;max-height:none!important;box-sizing:border-box}
+body.testing:not(.practice) #question:not(.is-countdown){height:var(--exam-question-height)!important;min-height:0!important;max-height:none!important;box-sizing:border-box}
 body.testing:not(.practice) #controls{min-height:64px}
 body[data-learning-view=map].testing:not(.practice) #controls{min-height:var(--exam-controls-height,80px)}
 body[data-learning-view=map].testing #test{box-shadow:none}
@@ -4228,3 +4243,22 @@ body[data-learning-view=map] #connectPanel a{color:#214e86;overflow-wrap:anywher
 body[data-learning-view=map] #connectPanel[open]{background:#fff2d3;background-clip:padding-box}
 body[data-learning-view=map] #connectPanel .connect-heading{background:#fff2d3}
 body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;border:2px solid #b18b4d;border-radius:0;box-shadow:none;padding:16px;backdrop-filter:none}
+
+/* Time-attack stage summary, student ranking, and per-day sortable table */
+.time-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0}
+.time-stage-card{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--subtle)}
+.time-stage-card .tag{align-self:flex-start}
+.time-stage-avg{font-size:1.25rem;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+.time-subhead{margin-top:var(--space-3);margin-bottom:var(--space-1);font-size:1rem;font-weight:720;color:var(--ink)}
+.time-day-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
+.time-day-head .time-subhead{margin:0}
+.time-sort-bar{display:flex;gap:var(--space-1);flex-wrap:wrap}
+.time-sort-bar button{min-height:48px;font-size:.8125rem;padding:8px 12px}
+.time-sort-bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.time-table-wrap{overflow-x:auto;margin-top:var(--space-1);border:1px solid var(--line);border-radius:8px}
+.time-table-wrap table{margin-top:0;min-width:480px}
+.time-table-wrap tr.is-active-student td{background:var(--soft);font-weight:700}
+.time-table-wrap td.rank-top{color:var(--accent);font-weight:800}
+@media screen and (max-width:720px){
+  .time-stage-grid{grid-template-columns:1fr;gap:var(--space-1)}
+}

@@ -138,7 +138,8 @@ export function mergeValue(base, desired, current, path = []) {
       ((path[2] === 'wrong' || path[2] === 'finalWrong') && path.length === 4) ||
       (path[2] === 'practice' &&
         path.length === 6 &&
-        (path[5] === 'attempts' || path[5] === 'wrong' || path[5] === 'correct'));
+        (path[5] === 'attempts' || path[5] === 'wrong' || path[5] === 'correct')) ||
+      (path[2] === 'timings' && path.length === 5 && path[4] === 'count');
     if (
       isCounter &&
       Number.isInteger(desired) &&
@@ -162,6 +163,18 @@ export function mergeValue(base, desired, current, path = []) {
       desired >= base
     ) {
       return Math.max(desired, current);
+    }
+    if (
+      path[2] === 'timings' &&
+      path.length === 5 &&
+      path[4] === 'bestMs' &&
+      Number.isInteger(desired) &&
+      Number.isInteger(current)
+    ) {
+      return Math.min(desired, current);
+    }
+    if (path[2] === 'timings' && path.length === 5 && path[4] === 'lastMs') {
+      return desired;
     }
   }
   if (
