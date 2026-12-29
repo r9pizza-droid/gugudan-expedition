@@ -2172,7 +2172,7 @@ if(!cloudMode){
 }
 const updateNotice=document.getElementById('appUpdateNotice')||document.querySelector('.app-update-notice')||document.createElement('aside');
 updateNotice.id='appUpdateNotice';updateNotice.className='app-update-notice';updateNotice.hidden=true;
-updateNotice.innerHTML='<div class="update-notice-header"><strong class="update-title">새 업데이트가 있어요</strong></div><p class="update-version-badge"></p><p class="update-desc" role="status"></p><div class="update-actions"><button type="button" class="btn-later">나중에</button><button type="button" class="btn-now">지금 업데이트</button></div>';
+updateNotice.innerHTML='<div class="update-notice-header"><strong class="update-title">새 업데이트가 있어요</strong></div><p class="update-version-badge"></p><p class="update-desc" role="status"></p><div class="update-notes" hidden></div><div class="update-actions"><button type="button" class="btn-later">나중에</button><button type="button" class="btn-now">지금 업데이트</button></div>';
 document.body.append(updateNotice);
 function removeDuplicateUpdateNotices(){
  document.querySelectorAll('.app-update-notice,#webUpdateDialog,#gugudanUpdateModal').forEach(element=>{
@@ -2181,7 +2181,7 @@ function removeDuplicateUpdateNotices(){
 }
 removeDuplicateUpdateNotices();
 const nowBtn=updateNotice.querySelector('.btn-now'),laterBtn=updateNotice.querySelector('.btn-later');
-const appUpdateBadge=updateNotice.querySelector('.update-version-badge'),appUpdateDesc=updateNotice.querySelector('.update-desc');
+const appUpdateBadge=updateNotice.querySelector('.update-version-badge'),appUpdateDesc=updateNotice.querySelector('.update-desc'),appUpdateNotes=updateNotice.querySelector('.update-notes');
 let loadedWebVersion=null,serverWebVersion=null,checkingVersion=false;
 let appUpdateInfo=null,appChecking=false,applyingAppUpdate=false,dismissedAppVersion='',dismissedWebVersion='';
 function renderUpdateNotice(){
@@ -2193,10 +2193,16 @@ function renderUpdateNotice(){
  if(app){
   appUpdateBadge.textContent=`v${appUpdateInfo.current_version} → v${appUpdateInfo.latest_version}`;
   appUpdateDesc.textContent=`새 버전이 준비되었습니다. ${appUpdateInfo.can_auto_apply?'적용 후 앱이 자동으로 다시 시작됩니다.':'다운로드 페이지에서 새 앱을 받을 수 있습니다.'}`;
+  const notes=(appUpdateInfo.release_notes||'').trim();
+  appUpdateNotes.textContent=notes;
+  appUpdateNotes.hidden=!notes;
   nowBtn.textContent=appUpdateInfo.can_auto_apply?'지금 업데이트':'다운로드 페이지';
  }else if(web){
   appUpdateBadge.textContent='새 화면이 준비되었습니다';
-  appUpdateDesc.textContent='기록을 저장한 뒤 새 화면을 열 수 있습니다.';nowBtn.textContent='새 버전 열기';
+  appUpdateDesc.textContent='기록을 저장한 뒤 새 화면을 열 수 있습니다.';
+  appUpdateNotes.textContent='';
+  appUpdateNotes.hidden=true;
+  nowBtn.textContent='새 버전 열기';
  }
 }
 async function checkWebVersion(){

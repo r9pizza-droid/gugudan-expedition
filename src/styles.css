@@ -3579,6 +3579,19 @@ dialog:has(.bulk-pass-days) form {
   line-height: 1.5;
   color: #4A4A4A;
 }
+.update-notes {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-height: 120px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
 .update-actions {
   display: flex;
   gap: 10px;
