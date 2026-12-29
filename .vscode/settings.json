@@ -1,9 +1,9 @@
 {
   "VsCodeTaskButtons.tasks": [
     {
-      "label": "$(rocket) Release: 패치 버전업 + 커밋 + 태그 푸시",
+      "label": "$(rocket) Release: 동기화 + 버전업 + 커밋 + 태그 푸시",
       "task": "Release: 패치 버전업 + 커밋 + 태그 푸시",
-      "tooltip": "패치 버전업 + 커밋 + 태그 푸시"
+      "tooltip": "원격 동기화(pull --rebase) + 버전업 + 커밋 + 태그 푸시"
     }
   ],
   "VsCodeTaskButtons.showCounter": false
