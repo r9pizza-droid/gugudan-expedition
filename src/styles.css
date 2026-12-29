@@ -2559,12 +2559,15 @@ body[data-learning-view=map] .adventure-map .stage-tag small{
   height:var(--app-height,100dvh);
  }
  :root.installed-web-app body[data-learning-view="map"]:not(.testing) .game-dock{
-  padding:6px 8px max(12px,calc(env(safe-area-inset-bottom,0px) + 6px));
-  gap:6px;
+  padding-top:6px;
+  padding-right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));
+  padding-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));
+  padding-left:max(16px,calc(env(safe-area-inset-left,0px) + 12px));
+  gap:8px;
  }
  :root.installed-web-app body[data-learning-view="map"] .game-dock button{
-  min-height:54px;
-  min-block-size:54px;
+  min-height:50px;
+  min-block-size:50px;
  }
 }
 
