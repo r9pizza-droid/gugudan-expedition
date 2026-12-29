@@ -883,7 +883,7 @@ body[data-learning-view="map"] #result:not([hidden]){
   border-radius:0;
   border-image:url("../assets/ui/button_default.png") 34 48 34 48 fill stretch;
   background:transparent;
-  box-shadow:0 0 0 4px #315a9a,0 8px 0 #080f20;
+  box-shadow:0 12px 32px rgba(8,15,32,.45);
   color:#292016;
   line-height:1.5;
   image-rendering:pixelated;
@@ -895,7 +895,7 @@ body[data-learning-view="map"].testing main{
 }
 body[data-learning-view="map"].testing #test{
   padding:24px 32px 24px;
-  box-shadow:0 0 0 4px #0a1024,0 0 0 8px #315a9a,0 12px 0 #080f20;
+  box-shadow:0 12px 32px rgba(8,15,32,.45);
   color:#111a35;
 }
 body[data-learning-view="map"].testing #test::before{
@@ -923,7 +923,7 @@ body[data-learning-view="map"].testing .adventure-test-title{
   border:12px solid transparent;
   border-image:url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
   background:transparent;
-  box-shadow:0 0 0 4px #315a9a,0 4px 0 #10162d;
+  box-shadow:0 4px 12px rgba(8,15,32,.25);
   color:#111a35;
   text-align:center;
   font-family:ui-monospace,Menlo,monospace;
@@ -2645,7 +2645,7 @@ body[data-learning-view="map"] #settingsPanel[open] {
   border-image: url("../assets/ui/button_default.png") 34 40 34 40 fill stretch;
   background: transparent;
   color: #292016;
-  box-shadow: 0 0 0 4px #315a9a, 0 10px 0 #080f20;
+  box-shadow: 0 12px 32px rgba(8, 15, 32, 0.45);
   image-rendering: pixelated;
   font-family: var(--game-font);
 }
@@ -4415,3 +4415,5 @@ body[data-learning-view="map"] .game-dock button.time-attack-dock-btn span,
   font-size:clamp(16px,4.5vw,20px);line-height:1.2;white-space:nowrap;
 }
 #missionDialog[data-kind="timeattack"][data-game="true"] .mission-close{top:6px;right:6px}
+
+dialog:focus:not(:focus-visible),dialog :focus:not(:focus-visible){outline:none}
