@@ -26,6 +26,17 @@ export async function fetchCloudData(uid: string): Promise<SyncResponse> {
   const db = getFirebaseDb();
   const ref = progressDocRef(uid);
 
+  const fastSnap = await getDoc(ref);
+  if (fastSnap.exists()) {
+    const remote = fastSnap.data();
+    if (remote && validData(remote.data)) {
+      return {
+        data: remote.data as Record<string, unknown>,
+        revision: String(remote.revision ?? 1),
+      };
+    }
+  }
+
   return runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     if (snap.exists()) {

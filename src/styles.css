@@ -4249,19 +4249,29 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
 
 /* Time-attack stage summary, student ranking, and per-day sortable table */
 .time-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0}
-.time-stage-card{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--subtle)}
-.time-stage-card .tag{align-self:flex-start}
-.time-stage-avg{font-size:1.25rem;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+.time-stage-card{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius);background:var(--subtle);min-width:0}
+.time-stage-card .tag{align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time-stage-avg{font-size:1.125rem;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .time-subhead{margin-top:var(--space-3);margin-bottom:var(--space-1);font-size:1rem;font-weight:720;color:var(--ink)}
 .time-day-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
 .time-day-head .time-subhead{margin:0}
-.time-sort-bar{display:flex;gap:var(--space-1);flex-wrap:wrap}
-.time-sort-bar button{min-height:48px;font-size:.8125rem;padding:8px 12px}
-.time-sort-bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
-.time-table-wrap{overflow-x:auto;margin-top:var(--space-1);border:1px solid var(--line);border-radius:8px}
-.time-table-wrap table{margin-top:0;min-width:480px}
+.time-sort-bar{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--panel);border-radius:999px;max-width:100%}
+.time-sort-bar button{min-height:32px;min-block-size:32px;padding:4px 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:.75rem;font-weight:650;white-space:nowrap}
+.time-sort-bar button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:0 1px 4px #17243718}
+.time-table-wrap{overflow:auto;max-height:320px;margin-top:var(--space-1);border:1px solid var(--line);border-radius:8px}
+.time-table-wrap table{margin-top:0;width:100%}
+.time-table-wrap th{position:sticky;top:0;z-index:1;white-space:nowrap}
+.time-table-wrap td,.time-table-wrap th{padding:8px 10px;font-size:.8125rem}
 .time-table-wrap tr.is-active-student td{background:var(--soft);font-weight:700}
 .time-table-wrap td.rank-top{color:var(--accent);font-weight:800}
 @media screen and (max-width:720px){
-  .time-stage-grid{grid-template-columns:1fr;gap:var(--space-1)}
+  .time-stage-grid{gap:var(--space-1)}
+  .time-stage-card{padding:8px;border-radius:12px}
+  .time-stage-card .tag{font-size:.6875rem;padding:2px 6px}
+  .time-stage-avg{font-size:.9375rem}
+  .time-stage-card .muted{font-size:.6875rem}
+  .time-table-wrap{max-height:240px}
+  .time-table-wrap td,.time-table-wrap th{padding:6px 4px;font-size:.75rem}
+  .time-day-head{gap:var(--space-1)}
+  .time-sort-bar button{padding:4px 8px;font-size:.7rem}
 }
