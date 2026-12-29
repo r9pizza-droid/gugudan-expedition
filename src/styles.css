@@ -4375,3 +4375,18 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
 
 .map-character{width:calc(48px * var(--char-scale,2));height:calc(64px * var(--char-scale,2))}
 .map-character img{image-rendering:pixelated;image-rendering:crisp-edges}
+
+.game-dock.has-timeattack{grid-template-columns:1fr 1.25fr 1.1fr 1fr!important}
+.time-attack-dock-btn,.time-attack-btn{background:linear-gradient(180deg,#ff7b54 0%,#e63946 100%)!important;border-color:#5a0e16!important;color:#fff!important;box-shadow:inset 0 -3px #b91c1c,0 2px #5a0e16}
+.time-attack-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.time-attack-unlock-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin:8px 0 16px;border:2px solid #f59e0b;border-radius:12px;background:#fffbeb}
+.time-attack-unlock-card strong{display:block;font-size:1rem;color:#78350f}
+.time-attack-unlock-card p{margin:4px 0 0;font-size:.8125rem}
+.ta-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.ta-mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;cursor:pointer}
+.ta-mode-card strong{font-size:.95rem;color:var(--ink)}
+.ta-mode-card span{font-size:.8rem;color:var(--muted);line-height:1.4}
+.ta-mode-card small{margin-top:4px;font-size:.75rem;font-weight:700;color:#b45309}
+.ta-mode-card.selected{border-color:#e63946;background:#fff5f5;box-shadow:0 0 0 3px rgba(230,57,70,.16)}
+.ta-start-btn{width:100%;min-height:48px;font-size:1rem;font-weight:700}
+@media (max-width:600px){.ta-mode-grid{grid-template-columns:1fr}}

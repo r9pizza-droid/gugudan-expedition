@@ -380,6 +380,15 @@ function buildPractice(s){
  let h=document.createElement('h2');
  h.textContent='타임어택 · 학습 기록';
  sec.append(h);
+ if(s.passed.length>=23){
+  const taCard=document.createElement('div');taCard.className='time-attack-unlock-card';
+  const ta=s.timeAttack||{};
+  const s60=ta.sprint60?.bestCorrect?`60초 최고 ${ta.sprint60.bestCorrect}문제 (${ta.sprint60.bestCombo||0}콤보)`:'60초 미도전';
+  const s20=ta.speed20?.bestMs?`20문제 최고 ${formatDuration(ta.speed20.bestMs)}`:'20문제 미도전';
+  taCard.innerHTML=`<div><strong>⏱ 타임어택 모드 해금됨!</strong><p class="muted">${s60} · ${s20}</p></div><button type="button" class="primary time-attack-btn" data-open-timeattack>⏱ 타임어택 도전</button>`;
+  taCard.querySelector('[data-open-timeattack]').onclick=()=>triggerTimeAttackModal?.();
+  sec.append(taCard);
+ }
  const p=s.practice||{days:{},items:{}};
  const timings=s.timings||{};
  let note=document.createElement('p');
@@ -767,6 +776,11 @@ function buildAdventureMapV34(s,includeParty=true){
    finalBtn.innerHTML=`<img src="${adventureMapAssets.rewards.crown}" alt=""><span>${s.crown?'최종 재도전':'최종 검사'}</span>`;
    finalBtn.onclick=()=>triggerFinalMission?.();
    actions.append(finalBtn);
+   const taBtn=document.createElement('button');taBtn.type='button';
+   taBtn.className='time-attack-btn';taBtn.dataset.openTimeattack='';
+   taBtn.innerHTML='⏱ <span>타임어택</span>';
+   taBtn.onclick=()=>triggerTimeAttackModal?.();
+   actions.append(taBtn);
   }
   const recordButton=document.createElement('button');recordButton.type='button';
   if(s.passed.includes(day)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,day)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,day)}
@@ -1268,7 +1282,7 @@ $('applyOutfitAll').onclick=()=>{
  save();outfitDialog.close();render();
 };
 outfitDialog.addEventListener('close',()=>{outfitTarget=null});
-let triggerFinalMission=null;
+let triggerFinalMission=null,triggerTimeAttackModal=null;
 function buildAdventureMapV35(s){
  const bundle=outfitBundle(s),sec=buildAdventureMapV34(s,!bundle),map=sec.querySelector('.adventure-map'),detail=sec.querySelector('.map-detail');updateCharacterSettings(s);if(!map||!bundle)return sec;map.dataset.assetSet='v35';
  sec.querySelector('.map-party')?.remove();
@@ -1875,7 +1889,107 @@ if(document.body.dataset.learningView==='map'){
 }else if(canRetry){
  const retry=document.createElement('button');retry.textContent='다시 도전';
  retry.onclick=()=>r.mode==='bubble'?start(r.d,'bubble'):prepare(r.d);result.append(retry);
-}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}$('cancel').onclick=()=>{if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;writePreference(activeStudentPreference,data.active);$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;writePreference(activeStudentPreference,data.active);refreshRecords()};render();
+}$('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'})}function unlock(){clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();document.body.classList.remove('testing','practice');$('practiceLimit').disabled=false;characterSettings.disabled=false;settingsOutfitButton.disabled=false;$('cancel').classList.remove('primary');$('test').hidden=true;$('home').hidden=false;$('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=false;$('recordTools').hidden=false;$('importData').disabled=false;$('feedback').textContent=''}function startTimeAttack(variant='sprint60'){
+ if(run||state().passed.length<23)return;
+ if(queue.length)save();else refreshRemote();
+ if(conflict||!diskReady){alert('저장 연결을 확인하고 다시 시도하세요.');return}
+ const isSprint=variant==='sprint60';
+ const isMap=document.body.dataset.learningView==='map';
+ document.body.classList.add('testing');
+ $('student').disabled=$('add').disabled=$('mode').disabled=$('randomLimit').disabled=true;
+ $('practiceLimit').disabled=true;characterSettings.disabled=true;settingsOutfitButton.disabled=true;
+ $('recordTools').hidden=true;$('importData').disabled=true;$('home').hidden=$('result').hidden=true;$('test').hidden=false;
+ const deck=shuffle(pairs(order).slice());
+ const r={timeAttack:variant,d:26,q:isSprint?deck:deck.slice(0,20),i:0,correct:0,wrong:0,combo:0,maxCombo:0,start:performance.now(),ended:false,fromMap:isMap};
+ run=r;
+ $('level').textContent=isSprint?'⏱ 60초 스프린트':'⚡ 20문제 스피드런';
+ $('timerPanel').classList.remove('elapsed','urgent','warning');
+ $('timerPanel').classList.toggle('random',isSprint);
+ $('timerPanel').classList.toggle('elapsed',!isSprint);
+
+ const finishTA=()=>{
+  if(run!==r||r.ended)return;
+  r.ended=true;clearInterval(timer);run=null;
+  const elapsedMs=Math.max(100,Math.round(performance.now()-r.start));
+  const total=r.correct+r.wrong,acc=total?Math.round(r.correct/total*100):0;
+  const s=state();
+  s.timeAttack ||= {sprint60:{attempts:0,bestCorrect:0,bestCombo:0,bestAccuracy:0},speed20:{attempts:0,bestMs:0,bestCombo:0,bestAccuracy:0}};
+  let isNew=false;
+  if(isSprint){
+   const prev=s.timeAttack.sprint60 ||= {attempts:0,bestCorrect:0,bestCombo:0,bestAccuracy:0};
+   prev.attempts=(prev.attempts||0)+1;
+   if(r.correct>(prev.bestCorrect||0)){prev.bestCorrect=r.correct;isNew=true}
+   prev.bestCombo=Math.max(prev.bestCombo||0,r.maxCombo);
+   prev.bestAccuracy=Math.max(prev.bestAccuracy||0,acc);
+  }else{
+   const prev=s.timeAttack.speed20 ||= {attempts:0,bestMs:0,bestCombo:0,bestAccuracy:0};
+   prev.attempts=(prev.attempts||0)+1;
+   if(!prev.bestMs||elapsedMs<prev.bestMs){prev.bestMs=elapsedMs;isNew=true}
+   prev.bestCombo=Math.max(prev.bestCombo||0,r.maxCombo);
+   prev.bestAccuracy=Math.max(prev.bestAccuracy||0,acc);
+  }
+  save();unlock();render();
+  playGameSound(isNew?'all_clear':'pass',{after:true});
+  $('result').hidden=false;$('result').replaceChildren();
+  const h=document.createElement('h2');h.textContent=isSprint?'⏱ 60초 스프린트 완료!':'⚡ 20문제 스피드런 완료!';
+  const p=document.createElement('p');
+  p.textContent=isNew?`🎉 신기록 달성! 정답 ${r.correct}/${total} (${acc}%) · 최대 ${r.maxCombo}콤보 · ${formatDuration(elapsedMs)}`:`정답 ${r.correct}/${total} (${acc}%) · 최대 ${r.maxCombo}콤보 · ${formatDuration(elapsedMs)}`;
+  const actions=document.createElement('div');actions.className='result-actions';
+  const retry=document.createElement('button');retry.type='button';retry.className='primary';retry.textContent='다시 도전하기';retry.onclick=()=>startTimeAttack(variant);
+  const back=document.createElement('button');back.type='button';back.textContent=r.fromMap?'모험 맵으로':'닫기';back.onclick=()=>{$('result').hidden=true;if(r.fromMap)focusGameCheckpoint(23)};
+  actions.append(back,retry);$('result').append(h,p,actions);
+  $('result').focus({preventScroll:true});$('result').scrollIntoView({behavior:'smooth',block:'center'});
+ };
+
+ const tickTA=()=>{
+  if(run!==r||r.ended)return;
+  const elapsed=(performance.now()-r.start)/1000;
+  if(isSprint){
+   const left=Math.max(0,60-elapsed);
+   $('timerLabel').textContent='남은 시간';
+   $('time').textContent=`${left.toFixed(1)}초 · ${r.correct}정답`;
+   $('timerFill').style.width=(left/60*100)+'%';
+   $('timerPanel').classList.toggle('urgent',left<=10);
+   $('timerPanel').classList.toggle('warning',left<=20&&left>10);
+   if(left<=0){finishTA()}
+  }else{
+   $('timerLabel').textContent='경과 시간';
+   $('time').textContent=`${elapsed.toFixed(1)}초`;
+   $('timerFill').style.width=(r.i/20*100)+'%';
+  }
+ };
+
+ const showTA=()=>{
+  if(run!==r||r.ended)return;
+  if(isSprint&&r.i>=r.q.length)r.q.push(...shuffle(pairs(order).slice()));
+  const [a,b]=r.q[r.i];
+  $('count').textContent=isSprint?`${r.i+1}번째 · 정답 ${r.correct}`:`${r.i+1} / 20`;
+  $('progress').style.width=isSprint?(Math.min(100,r.correct*2.5)+'%'):(r.i/20*100+'%');
+  $('question').textContent=`${a} × ${b} = ?`;
+  $('feedback').textContent=r.combo>=2?`🔥 ${r.combo}연속 콤보!`:'';
+  $('controls').replaceChildren();
+  const idx=r.i;
+  for(const [label,ok] of [['틀림 ✕',false],['맞음 ✓',true]]){
+   const btn=document.createElement('button');btn.textContent=label;if(ok)btn.className='primary';
+   btn.onclick=()=>{
+    if(run!==r||r.ended||r.i!==idx)return;
+    playGameSound(ok?'correct':'wrong');
+    if(ok){r.correct++;r.combo++;r.maxCombo=Math.max(r.maxCombo,r.combo)}
+    else{r.wrong++;r.combo=0}
+    r.i++;
+    if(!isSprint&&r.i>=20){finishTA();return}
+    showTA();
+   };
+   $('controls').append(btn);
+  }
+ };
+
+ showTA();tickTA();
+ timer=setInterval(tickTA,50);
+ $('question').focus({preventScroll:true});
+ $('test').scrollIntoView({block:'center'});
+}
+$('cancel').onclick=()=>{if(run?.timeAttack){clearInterval(timer);run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(23,fromDashboard);return}if(run&&!run.ended&&!run.transition&&run.d>8&&performance.now()-run.questionStart>=run.limit*1000){mark(false,true);return}clearInterval(timer);clearTimeout(run?.countdownTimer);$('question').classList.remove('is-countdown','is-countdown-retro');run?.stopBubbleCanvas?.();const day=run?.d;run=null;unlock();const fromDashboard=endDashboardGame();render();if(fromDashboard||document.body.dataset.learningView==='map')focusGameCheckpoint(day,fromDashboard);else{const target=document.querySelector(`.day-tile[data-day="${day}"]>button`)||document.querySelector('.view-tabs button[aria-pressed=true]');target?.focus({preventScroll:true})}};$('student').onchange=()=>{data.active=$('student').value;writePreference(activeStudentPreference,data.active);$('result').hidden=true;render()};$('add').onclick=()=>{if(run)return;const n=requestStudentName();if(!n)return;Object.defineProperty(data.students,n,{value:blankRecord(),enumerable:true,writable:true,configurable:true});data.active=n;writePreference(activeStudentPreference,data.active);refreshRecords()};render();
 ;
 (()=>{const tabs=[...document.querySelectorAll('.view-tabs button')];function selectView(view){document.body.dataset.view=view;document.querySelector('.page-intro h2').textContent=mobileDisplay.matches&&view==='days'?'학습 목록':'학습 관리';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));}tabs.forEach(b=>b.addEventListener('click',()=>{selectView(b.dataset.view);document.getElementById('result').hidden=true;}));selectView('days');document.getElementById('connectShortcut').addEventListener('click',()=>{const panel=document.getElementById('connectPanel');if(!panel.open){panel.showModal();openDeviceConnection()}});const panel=document.getElementById('connectPanel');document.getElementById('closeConnect').addEventListener('click',()=>panel.close());panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});panel.addEventListener('close',()=>{document.getElementById('passwordForm').reset();const target=document.body.dataset.learningView==='map'?[...document.querySelectorAll('[data-game-settings],.map-settings-button')].find(el=>el.getClientRects().length):document.getElementById('connectShortcut');target?.focus({preventScroll:true});});})();
 ;
@@ -2154,6 +2268,38 @@ panel.addEventListener('close',()=>{
  }
  triggerFinalMission=openFinalMission;
 
+ function openTimeAttackModal(){
+  const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
+  const s=state();if(s.passed.length<23)return;
+  const ta=s.timeAttack||{},s60=ta.sprint60||{},s20=ta.speed20||{};
+  dialog.querySelector('.mission-close').setAttribute('aria-label','타임어택 창 닫기');
+  dialog.dataset.kind='timeattack';dialog.dataset.game=String(fullAdventureView());
+  dialog.querySelector('.mission-title').textContent='⏱ 타임어택 모드';
+  content.replaceChildren();
+  let selected='sprint60';
+  const info=document.createElement('p');info.className='mission-status';
+  info.textContent='23단계 완주를 축하해요! 원하는 타임어택 규칙을 선택해 기록에 도전하세요. (교사 채점)';
+  const grid=document.createElement('div');grid.className='ta-mode-grid';
+  const opts=[
+   {id:'sprint60',title:'🔥 60초 스프린트',desc:'60초 동안 2~9단 문제를 최대한 많이 맞히기',best:s60.bestCorrect?`최고 ${s60.bestCorrect}문제 · ${s60.bestCombo||0}콤보`:'아직 기록 없음'},
+   {id:'speed20',title:'⚡ 20문제 스피드런',desc:'20문제를 가장 빠른 시간 안에 풀기',best:s20.bestMs?`최고 ${formatDuration(s20.bestMs)} · ${s20.bestAccuracy||0}%`:'아직 기록 없음'}
+  ];
+  const cards=[];
+  for(const o of opts){
+   const card=document.createElement('button');card.type='button';card.className='ta-mode-card'+(o.id===selected?' selected':'');
+   card.setAttribute('aria-pressed',String(o.id===selected));
+   card.innerHTML=`<strong>${o.title}</strong><span>${o.desc}</span><small>${o.best}</small>`;
+   card.onclick=()=>{selected=o.id;cards.forEach((c,idx)=>{const on=opts[idx].id===selected;c.classList.toggle('selected',on);c.setAttribute('aria-pressed',String(on))})};
+   cards.push(card);grid.append(card);
+  }
+  const startBtn=document.createElement('button');startBtn.type='button';startBtn.className='primary ta-start-btn';
+  startBtn.textContent='⏱ 타임어택 시작하기';
+  startBtn.onclick=()=>{dialog.close();startTimeAttack(selected)};
+  content.append(info,grid,startBtn);
+  if(!dialog.open)dialog.showModal();startBtn.focus({preventScroll:true});
+ }
+ triggerTimeAttackModal=openTimeAttackModal;
+
  function openRewards(){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
   dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';dialog.dataset.game=String(fullAdventureView());
@@ -2277,8 +2423,9 @@ panel.addEventListener('close',()=>{
   hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기"><span class="game-pixel-icon game-pixel-home" aria-hidden="true"></span></button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기"><span class="game-pixel-icon game-pixel-settings" aria-hidden="true"></span></button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name"><span class="game-student-label">${escapeHTML(data.active)}</span></span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
   const title=rewardTitle(s);if(title){const label=document.createElement('span');label.className='game-reward-title';label.textContent=title;hud.querySelector('.game-student-name').append(label)}
   const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');
-  const readyForFinal=s.passed.length>=23&&!s.crown;
-  dock.innerHTML=`<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary${readyForFinal?' final-ready':''}" data-game-challenge>${readyForFinal?'<img src="/assets/rewards/crown.png" alt=""><span>최종 검사</span>':'▶<span>도전하기</span>'}</button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>`;
+  const unlockedTA=s.passed.length>=23,readyForFinal=unlockedTA&&!s.crown;
+  if(unlockedTA)dock.classList.add('has-timeattack');
+  dock.innerHTML=`<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary${readyForFinal?' final-ready':''}" data-game-challenge>${readyForFinal?'<img src="/assets/rewards/crown.png" alt=""><span>최종 검사</span>':'▶<span>도전하기</span>'}</button>${unlockedTA?'<button type="button" class="time-attack-dock-btn" data-game-timeattack>⏱<span>타임어택</span></button>':''}<button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>`;
   const picker=hud.querySelector('.game-student-picker');
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
   const options=picker.querySelector('.game-student-options');
@@ -2328,6 +2475,8 @@ panel.addEventListener('close',()=>{
    if(point)navigatePoint(point,true);
   };
   dock.querySelector('[data-game-rewards]').onclick=openRewards;
+  const taDockBtn=dock.querySelector('[data-game-timeattack]');
+  if(taDockBtn)taDockBtn.onclick=openTimeAttackModal;
   requestAnimationFrame(()=>centerActiveCheckpoint(panel))
  }
  window.addEventListener('resize',()=>requestAnimationFrame(()=>document.querySelectorAll('.game-student-picker[open] .game-student-options').forEach(options=>options.dispatchEvent(new Event('scroll')))));
