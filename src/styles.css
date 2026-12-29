@@ -4378,9 +4378,15 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
 
 .game-dock.has-timeattack{grid-template-columns:1fr 1.25fr 1.1fr 1fr!important}
 body[data-learning-view="map"] .game-dock button.time-attack-dock-btn,
+body[data-learning-view="map"]:not(.testing) .map-detail-actions button.time-attack-btn,
 .map-detail-actions button.time-attack-btn,
 .time-attack-unlock-card button.time-attack-btn,
 .ta-start-btn{
+  border-image:none!important;
+  border-image-source:none!important;
+  border-style:solid!important;
+  border-width:2.5px!important;
+  border-radius:10px!important;
   background:linear-gradient(180deg,#ff6b5b 0%,#dc2626 100%)!important;
   border-color:#7f1d1d!important;
   color:#ffffff!important;
