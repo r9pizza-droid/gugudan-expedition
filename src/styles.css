@@ -4406,3 +4406,12 @@ body[data-learning-view="map"] .game-dock button.time-attack-dock-btn span,
 .ta-mode-card.selected{border-color:#e63946;background:#fff5f5;box-shadow:0 0 0 3px rgba(230,57,70,.16)}
 .ta-start-btn{width:100%;min-height:48px;font-size:1rem;font-weight:700}
 @media (max-width:600px){.ta-mode-grid{grid-template-columns:1fr}}
+
+#missionDialog[data-kind="timeattack"][data-game="true"]{overflow:visible}
+#missionDialog[data-kind="timeattack"][data-game="true"] .mission-window{padding:38px 16px 20px}
+#missionDialog[data-kind="timeattack"][data-game="true"] .mission-title{
+  top:-22px;left:50%;transform:translateX(-50%);
+  max-width:calc(100% - 72px);padding:8px 20px;
+  font-size:clamp(16px,4.5vw,20px);line-height:1.2;white-space:nowrap;
+}
+#missionDialog[data-kind="timeattack"][data-game="true"] .mission-close{top:6px;right:6px}
