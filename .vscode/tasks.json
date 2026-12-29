@@ -4,7 +4,7 @@
     {
       "label": "Release: 패치 버전업 + 커밋 + 태그 푸시",
       "type": "shell",
-      "command": "set -e && msg=\"${input:commitMsg}\" && git add -A && (git diff --cached --quiet || git commit -m \"$msg\") && npm version patch -m \"v%s: $msg\" && git push origin main --follow-tags",
+      "command": "set -e && msg=\"${input:commitMsg}\" && git add -A && (git diff --cached --quiet || git commit -m \"$msg\") && ver=$(node -p \"const [a,b,c]=require('./package.json').version.split('.').map(Number); c>=9 ? a+'.'+(b+1)+'.0' : a+'.'+b+'.'+(c+1)\") && npm version \"$ver\" -m \"v%s: $msg\" && git push origin main --follow-tags",
       "problemMatcher": []
     }
   ],
