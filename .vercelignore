@@ -1,0 +1,11 @@
+구구단 원정대.app
+backups
+release
+gugudan_8bit_assets
+*.zip
+api
+desktop.py
+server.py
+app_updater.py
+web_updater.py
+packaging
