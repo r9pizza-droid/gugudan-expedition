@@ -4275,3 +4275,88 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
   .time-day-head{gap:var(--space-1)}
   .time-sort-bar button{padding:4px 8px;font-size:.7rem}
 }
+
+.reward-final-exam-btn{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:8px 16px;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer}
+.reward-final-exam-btn img{width:22px;height:22px;image-rendering:pixelated}
+.reward-final-exam-btn.primary{background:linear-gradient(180deg,#ffe270 0%,#f5b922 100%);border:2.5px solid #6b4300;color:#3a2200;box-shadow:0 3px 0 #6b4300}
+.game-dock button.final-ready{background:linear-gradient(180deg,#ffe270 0%,#f5b922 100%);border-color:#6b4300;color:#3a2200}
+.game-dock button.final-ready img{width:20px;height:20px;image-rendering:pixelated}
+
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine){
+  body[data-learning-view="map"]:not(.testing) .game-hud{
+    position:fixed;z-index:19;top:max(8px,env(safe-area-inset-top,0px));
+    left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:0;border:0;background:transparent;box-shadow:none;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-hud>[data-game-home],
+  body[data-learning-view="map"]:not(.testing) .game-hud>[data-game-settings]{display:none}
+  body[data-learning-view="map"]:not(.testing) .game-hud .game-title{
+    padding:5px 22px 7px;border-radius:10px;
+    background:linear-gradient(180deg,#b87b39 0%,#8a521f 100%);
+    border:3px solid #3c220c;
+    box-shadow:inset 0 2px #dca35d,inset 0 -3px #6b3b11,0 3px #2b1808;
+    font-family:"Galmuri11",var(--game-font);font-size:1.25rem;font-weight:900;line-height:1.2;
+    color:#fff8c7;text-shadow:0 2px #401e0a,2px 0 #401e0a,-2px 0 #401e0a,0 -2px #401e0a;white-space:nowrap;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-player-row{
+    display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-student-picker{position:relative;color:#291c10}
+  body[data-learning-view="map"]:not(.testing) .game-student-picker summary{
+    list-style:none;display:flex;align-items:center;gap:8px;height:44px;min-height:44px;padding:2px 10px;
+    border:3px solid #2b2116;border-radius:8px;background:linear-gradient(#fff9df,#ffebbe);
+    box-shadow:inset 0 0 0 2px #e6be6c,0 3px #2b2116;cursor:pointer;font-weight:800;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-student-picker summary::-webkit-details-marker{display:none}
+  body[data-learning-view="map"]:not(.testing) .game-student-picker summary .map-character{--char-scale:.5;flex:none}
+  body[data-learning-view="map"]:not(.testing) .game-student-name{
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.1;white-space:nowrap;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-student-label{font-size:.95rem;font-weight:900;color:#1f2433}
+  body[data-learning-view="map"]:not(.testing) .game-reward-title{font-size:.65rem;font-weight:700;color:#5a3d12;line-height:1.1}
+  body[data-learning-view="map"]:not(.testing) .game-student-options{
+    position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;min-width:220px;max-width:300px;max-height:min(50dvh,320px);overflow:auto;
+    background:#fff2cf;border:3px solid #38291b;border-radius:12px;padding:6px;
+    box-shadow:0 5px #38291b,0 10px 24px rgba(0,0,0,0.35);z-index:25;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-student-options>button{
+    width:100%;height:auto;min-height:44px;display:flex;align-items:center;justify-content:flex-start;gap:6px;
+    padding:4px 8px;margin:0 0 4px;font-size:.95rem;border:0;border-radius:8px;box-shadow:none;background:transparent;color:#291c10;text-align:left;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-student-options>button[aria-current="true"]{background:#ffe091;box-shadow:inset 0 0 0 2px #bc8436}
+  body[data-learning-view="map"]:not(.testing) .game-student-options>button[aria-current="true"]::after{content:"✓";margin-left:auto}
+  body[data-learning-view="map"]:not(.testing) .game-student-options .map-character{--char-scale:.55;flex:none}
+  body[data-learning-view="map"]:not(.testing) .game-stars{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    height:44px;min-height:44px;padding:0 12px;border:3px solid #2b2116;border-radius:8px;
+    background:linear-gradient(#fff9df,#ffebbe);color:#1f2433;font-size:1rem;font-weight:900;
+    box-shadow:inset 0 0 0 2px #e6be6c,0 3px #2b2116;
+  }
+  body[data-learning-view="map"]:not(.testing) .game-stars img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;flex:none}
+  body[data-learning-view="map"]:not(.testing) .map-detail-actions .final-exam-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  body[data-learning-view="map"]:not(.testing) .map-detail-actions .final-exam-btn img{
+    width:20px;height:20px;object-fit:contain;image-rendering:pixelated;flex:none;
+  }
+  body[data-learning-view="map"]:not(.testing) .map-detail-actions .final-exam-btn.final-ready{
+    background:linear-gradient(180deg,#ffe270 0%,#f5b922 100%);border-color:#6b4300;color:#3a2200;font-weight:800;
+  }
+}
+
+.map-portrait-sign{display:none}
+@media screen and (max-width:1023px) and (orientation:portrait),screen and (pointer:coarse) and (hover:none) and (orientation:portrait){
+  .map-portrait-sign{
+    position:absolute;left:var(--sign-x);top:var(--sign-y);width:var(--sign-w);
+    transform:translate(-50%,-50%);display:block;z-index:1;pointer-events:none;
+  }
+  .map-portrait-sign img{width:100%;height:auto;display:block;image-rendering:pixelated}
+  .map-portrait-sign span{
+    position:absolute;inset:8% 8% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;font-family:"Galmuri11",var(--game-font);color:#fffef2;
+    text-shadow:0 1px 0 #1f2433,1px 0 0 #1f2433,-1px 0 0 #1f2433,0 -1px 0 #1f2433;
+  }
+  .map-portrait-sign strong{font-size:clamp(10px,3vw,13px);line-height:1.15;font-weight:900}
+  .map-portrait-sign small{font-size:clamp(7.5px,2.1vw,10px);line-height:1.15;font-weight:700;white-space:nowrap}
+}

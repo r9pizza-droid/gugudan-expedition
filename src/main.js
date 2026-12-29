@@ -761,6 +761,13 @@ function buildAdventureMapV34(s,includeParty=true){
   const actions=document.createElement('div');actions.className='map-detail-actions';
   const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=status==='locked'?adventureLockLabel(s,day):day>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.disabled=status==='locked';startButton.onclick=()=>start(day);actions.append(startButton);
   const rewards=document.createElement('button');rewards.type='button';rewards.dataset.openRewards='';rewards.textContent='🏆 보상';rewards.onclick=()=>document.querySelector('#home .game-dock [data-game-rewards]')?.click();actions.append(rewards);
+  if(s.passed.length>=23){
+   const finalBtn=document.createElement('button');finalBtn.type='button';
+   finalBtn.className='final-exam-btn'+(s.crown?'':' final-ready');
+   finalBtn.innerHTML=`<img src="${adventureMapAssets.rewards.crown}" alt=""><span>${s.crown?'최종 재도전':'최종 검사'}</span>`;
+   finalBtn.onclick=()=>triggerFinalMission?.();
+   actions.append(finalBtn);
+  }
   const recordButton=document.createElement('button');recordButton.type='button';
   if(s.passed.includes(day)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,day)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,day)}
   actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})
@@ -778,6 +785,16 @@ function buildAdventureMapV34(s,includeParty=true){
  }
  const activeDay=adventureMapLayout.find(point=>adventureCheckpointState(s,point.day)==='active')?.day||23,activePoint=adventureMapLayout[activeDay-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',activePoint.x+'%');party.style.setProperty('--map-y',activePoint.y+'%');if(includeParty){party.append(characterSprite('boy'),characterSprite('girl'));map.append(party)}
  const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);
+ for(const sign of [
+  {asset:'/assets/signs/stage_green.png',title:'1단계',sub:'순서대로 외우기',x:26.481,y:87.812,w:19.5},
+  {asset:'/assets/signs/stage_blue.png',title:'2단계',sub:'랜덤 외우기',x:54.074,y:61.146,w:19.5},
+  {asset:'/assets/signs/stage_gold.png',title:'3단계',sub:'누적 랜덤',x:52.778,y:22.917,w:19.5}
+ ]){
+  const el=document.createElement('div');el.className='map-portrait-sign';el.setAttribute('aria-hidden','true');
+  el.style.setProperty('--sign-x',sign.x+'%');el.style.setProperty('--sign-y',sign.y+'%');el.style.setProperty('--sign-w',sign.w+'%');
+  el.innerHTML=`<img src="${sign.asset}" alt=""><span><strong>${sign.title}</strong><small>${sign.sub}</small></span>`;
+  map.append(el);
+ }
  viewport.append(map);select(activeDay);sec.append(viewport,detail);return sec
 }
 const studentCharacter=s=>s.character==='girl'?'girl':'boy';
@@ -1114,6 +1131,7 @@ $('applyOutfitAll').onclick=()=>{
  save();outfitDialog.close();render();
 };
 outfitDialog.addEventListener('close',()=>{outfitTarget=null});
+let triggerFinalMission=null;
 function buildAdventureMapV35(s){
  const bundle=outfitBundle(s),sec=buildAdventureMapV34(s,!bundle),map=sec.querySelector('.adventure-map'),detail=sec.querySelector('.map-detail');updateCharacterSettings(s);if(!map||!bundle)return sec;map.dataset.assetSet='v35';
  sec.querySelector('.map-party')?.remove();
@@ -1973,6 +1991,32 @@ panel.addEventListener('close',()=>{
   if(!dialog.open)dialog.showModal();startButton.focus({preventScroll:true})
  }
 
+ function openFinalMission(){
+  const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
+  const s=state();if(s.passed.length<23)return;
+  const fromDashboard=document.body.classList.contains('dashboard-home')&&document.body.dataset.learningView==='list';
+  dialog.querySelector('.mission-close').setAttribute('aria-label','최종 미션 창 닫기');
+  dialog.dataset.kind='mission';dialog.dataset.origin=fromDashboard?'dashboard':'map';dialog.dataset.status='active';
+  const game=fullAdventureView();dialog.dataset.game=String(game);
+  if(game)dialog.querySelector('.mission-title').innerHTML='<img src="/assets/rewards/crown.png" alt=""> 최종 미션 <img src="/assets/rewards/flag_gold.png" alt="">';
+  else dialog.querySelector('.mission-title').textContent='최종 랜덤 검사';
+  content.replaceChildren();
+  const dayLabel=document.createElement('span');dayLabel.className='mission-day';dayLabel.textContent='최종 미션';
+  const heading=document.createElement('h2');heading.textContent='전체 구구단 랜덤 검사';
+  const desc=document.createElement('p');desc.className='mission-status';desc.textContent=`지금까지 틀렸던 모든 오답 문제를 랜덤으로 검사해요. 한 문제당 ${randomSeconds()}초, 모두 통과하면 황금 왕관을 획득합니다!`;
+  const host=document.createElement('div');host.className='mission-sprite-host';if(game){const sprite=createAnimatedStudent(s);sprite.setFrame('celebrate',2);host.append(sprite.element)}
+  const actions=document.createElement('div');actions.className='mission-actions';
+  const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent='최종 랜덤 검사 시작';
+  startButton.onclick=()=>{dialog.close();if(fromDashboard)switchListView('days');start(24,'oral')};
+  const startRow=document.createElement('div');startRow.className='mission-start-actions';startRow.append(startButton);actions.append(startRow);
+  const info=document.createElement('div');info.className='mission-info';
+  const infoHead=document.createElement('div');infoHead.className='mission-info-head';infoHead.append(dayLabel,heading);
+  info.append(infoHead,desc);
+  content.append(info);if(game)content.append(host);content.append(actions);
+  if(!dialog.open)dialog.showModal();startButton.focus({preventScroll:true});
+ }
+ triggerFinalMission=openFinalMission;
+
  function openRewards(){
   const dialog=document.getElementById('missionDialog'),content=dialog?.querySelector('.mission-content');if(!dialog||!content)return;
   dialog.querySelector('.mission-close').setAttribute('aria-label','보상 창 닫기');dialog.dataset.kind='rewards';dialog.dataset.game=String(fullAdventureView());
@@ -2005,7 +2049,14 @@ panel.addEventListener('close',()=>{
    const top=document.createElement('div');top.className='reward-card-top';const nm=document.createElement('strong');nm.textContent=d.name;const st=document.createElement('span');st.className='reward-card-state';st.textContent=done?'획득 완료!':(i===3?(s.passed.length>=23?'최종 검사 도전!':'최종 미션'):`${p.done} / ${p.total}`);top.append(nm,st);
    const how=document.createElement('p');how.className='reward-card-how';how.textContent='획득 조건 · '+d.how;const eff=document.createElement('p');eff.className='reward-card-effect';eff.textContent='보상 효과 · '+d.effect;
    const bar=document.createElement('div');bar.className='reward-card-bar';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',d.name+' 진행률');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(p.total));bar.setAttribute('aria-valuenow',String(p.done));const fill=document.createElement('i');fill.style.width=Math.round(p.done/p.total*100)+'%';bar.append(fill);
-   body.append(top,how,eff,bar);card.append(icons,body);list.append(card)});
+   body.append(top,how,eff,bar);
+   if(i===3&&s.passed.length>=23){
+    const finalBtn=document.createElement('button');finalBtn.type='button';finalBtn.className='reward-final-exam-btn'+(done?' secondary':' primary');
+    finalBtn.innerHTML=`<img src="${done?r.crown:r.flagGold}" alt=""><span>${done?'최종 검사 다시 도전':'최종 랜덤 검사 시작'}</span>`;
+    finalBtn.onclick=()=>triggerFinalMission?.();
+    body.append(finalBtn);
+   }
+   card.append(icons,body);list.append(card)});
   const note=document.createElement('p');note.className='mission-status';note.textContent=`23개 미션 중 ${s.passed.length}개를 통과했어요.`;content.append(heading,titleLine,goal,previewWrap,list,note);if(!dialog.open)dialog.showModal()
  }
 
@@ -2088,7 +2139,9 @@ panel.addEventListener('close',()=>{
   const s=state(),hud=document.createElement('div');hud.className='game-hud';
   hud.innerHTML=`<button type="button" data-game-home aria-label="학습 목록으로 돌아가기"><span class="game-pixel-icon game-pixel-home" aria-hidden="true"></span></button><strong class="game-title">구구단 원정대</strong><button type="button" data-game-settings aria-label="모험 맵 설정 열기"><span class="game-pixel-icon game-pixel-settings" aria-hidden="true"></span></button><div class="game-player-row"><details class="game-student-picker"><summary aria-label="학생 선택"><span class="game-student-name"><span class="game-student-label">${escapeHTML(data.active)}</span></span><span aria-hidden="true" class="game-student-arrow menu-chevron"></span></summary><div class="game-student-options" role="group" aria-label="학생 목록"></div></details><span class="game-stars" aria-label="통과 미션 수"><img src="/assets/rewards/star.png" alt="">${s.passed.length}</span></div>`;
   const title=rewardTitle(s);if(title){const label=document.createElement('span');label.className='game-reward-title';label.textContent=title;hud.querySelector('.game-student-name').append(label)}
-  const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');dock.innerHTML='<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary" data-game-challenge>▶<span>도전하기</span></button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>';
+  const dock=document.createElement('nav');dock.className='game-dock';dock.setAttribute('aria-label','모험 맵 메뉴');
+  const readyForFinal=s.passed.length>=23&&!s.crown;
+  dock.innerHTML=`<button type="button" data-game-list>📖<span>학습 목록</span></button><button type="button" class="primary${readyForFinal?' final-ready':''}" data-game-challenge>${readyForFinal?'<img src="/assets/rewards/crown.png" alt=""><span>최종 검사</span>':'▶<span>도전하기</span>'}</button><button type="button" data-game-rewards><img src="/assets/rewards/trophy.png" alt=""><span>보상</span></button>`;
   const picker=hud.querySelector('.game-student-picker');
   if(outfitBundle(s))picker.querySelector('summary').prepend(createAnimatedStudent(s).element);
   const options=picker.querySelector('.game-student-options');
@@ -2131,7 +2184,9 @@ panel.addEventListener('close',()=>{
   hud.querySelector('[data-game-settings]').onclick=()=>document.getElementById('settingsShortcut')?.click();
   dock.querySelector('[data-game-list]').onclick=()=>switchListView('days');
   dock.querySelector('[data-game-challenge]').onclick=()=>{
-   const selectedDay=Number(panel.querySelector('.map-detail')?.dataset.day)||nextDay(state());
+   const current=state();
+   if(current.passed.length>=23&&!current.crown){openFinalMission();return}
+   const selectedDay=Number(panel.querySelector('.map-detail')?.dataset.day)||nextDay(current);
    const point=panel.querySelector(`.map-point[data-day="${selectedDay}"]`);
    if(point)navigatePoint(point,true);
   };
