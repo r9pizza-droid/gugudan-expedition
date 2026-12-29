@@ -4353,10 +4353,25 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
   }
   .map-portrait-sign img{width:100%;height:auto;display:block;image-rendering:pixelated}
   .map-portrait-sign span{
-    position:absolute;inset:8% 8% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:absolute;inset:10% 10% 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;font-family:"Galmuri11",var(--game-font);color:#fffef2;
     text-shadow:0 1px 0 #1f2433,1px 0 0 #1f2433,-1px 0 0 #1f2433,0 -1px 0 #1f2433;
   }
-  .map-portrait-sign strong{font-size:clamp(10px,3vw,13px);line-height:1.15;font-weight:900}
-  .map-portrait-sign small{font-size:clamp(7.5px,2.1vw,10px);line-height:1.15;font-weight:700;white-space:nowrap}
+  .map-portrait-sign strong{font-size:clamp(8px,2.3vw,10px);line-height:1.1;font-weight:900}
+  .map-portrait-sign small{font-size:clamp(5.2px,1.45vw,7px);letter-spacing:-0.04em;line-height:1.1;font-weight:700;white-space:nowrap}
 }
+
+@media screen and (max-width:1023px),screen and (pointer:coarse) and (hover:none){
+  body[data-learning-view="map"]:not(.testing) .game-dock{
+    padding-top:8px;
+    padding-bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 14px));
+  }
+}
+@media screen and (max-width:760px){
+  body[data-learning-view="list"] .view-tabs{
+    bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 18px));
+  }
+}
+
+.map-character{width:calc(48px * var(--char-scale,2));height:calc(64px * var(--char-scale,2))}
+.map-character img{image-rendering:pixelated;image-rendering:crisp-edges}

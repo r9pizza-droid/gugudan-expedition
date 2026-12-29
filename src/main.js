@@ -673,7 +673,7 @@ async function deleteDayPass(s,d,name=data.active){
  s.passed=s.passed.filter(x=>x!==d);s.crown=false;refreshRecords();
 }
 // Final artwork can replace these URLs without changing progress or checkpoint behavior.
-const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map_planted_signs_3172x1984.png',portraitMap:'/assets/maps/school_map_portrait_planted_signs.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
+const adventureMapAssets={manifest:'/assets/asset_manifest.json',map:'/assets/maps/school_map_planted_signs_3172x1984.png',portraitMap:'/assets/maps/school_map_portrait_1080x1920.png',checkpoints:{unpassed:'/assets/checkpoints/unpassed.png',active:'/assets/checkpoints/active.png',passed:'/assets/checkpoints/passed.png',locked:'/assets/checkpoints/locked.png',stageFlag:'/assets/checkpoints/stage_flag.png',finalTrophy:'/assets/checkpoints/final_trophy.png'},characters:{boy:{sheet:'/assets/characters/student_sprite_assets/boy_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/boy_idle_sprites.png',image:[1586,1192],visible:{x:270,y:13,width:106,height:187}},girl:{sheet:'/assets/characters/student_sprite_assets/girl_sprites.png',idleSheet:'/assets/characters/student_sprite_assets/girl_idle_sprites.png',image:[1586,1192],visible:{x:263,y:15,width:111,height:181}}},rewards:{flagGreen:'/assets/rewards/flag_green.png',flagBlue:'/assets/rewards/flag_blue.png',flagGold:'/assets/rewards/flag_gold.png',star:'/assets/rewards/star.png',medalGold:'/assets/rewards/medal_gold.png',medalSilver:'/assets/rewards/medal_silver.png',medalBronze:'/assets/rewards/medal_bronze.png',trophy:'/assets/rewards/trophy.png',crown:'/assets/rewards/crown.png',sparkleSingle:'/assets/rewards/sparkle_single.png',sparklePair:'/assets/rewards/sparkle_pair.png',sparkleCluster:'/assets/rewards/sparkle_cluster.png'},ui:{missionPanel:'/assets/ui/mission_panel.png',dialogPanel:'/assets/ui/dialog_panel.png',speechBubble:'/assets/ui/speech_bubble.png',resultPanel:'/assets/ui/result_panel.png',buttonDefault:'/assets/ui/button_default.png',buttonSelected:'/assets/ui/button_selected.png',buttonDisabled:'/assets/ui/button_disabled.png',buttonPressed:'/assets/ui/button_pressed.png',rewardFrame:'/assets/ui/reward_frame.png',progressTrack:'/assets/ui/progress_track.png',progressFill:'/assets/ui/progress_fill.png',completionBadge:'/assets/ui/completion_badge.png'}};
 function buildAdventureMap(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div');const h=document.createElement('h2');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';const intro=document.createElement('p');intro.textContent='체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet=adventureMapAssets.backgroundImage||adventureMapAssets.checkpointImage?'custom':'temporary';map.setAttribute('aria-label','23개 학습 체크포인트 경로');if(adventureMapAssets.backgroundImage)map.style.setProperty('--map-background-image',`url("${adventureMapAssets.backgroundImage}")`);if(adventureMapAssets.checkpointImage)map.style.setProperty('--checkpoint-image',`url("${adventureMapAssets.checkpointImage}")`);const coords=[];for(let row=0;row<6;row++){const count=row===5?3:4,xs=count===3?[25,50,75]:[12,37,63,88],ordered=row%2?xs.slice().reverse():xs;for(const x of ordered)coords.push([x,90-row*16])}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','map-route');svg.setAttribute('viewBox','0 0 1000 1400');svg.setAttribute('aria-hidden','true');const route=document.createElementNS('http://www.w3.org/2000/svg','path');route.setAttribute('d',coords.map(([x,y],i)=>`${i?'L':'M'} ${x*10} ${y*14}`).join(' '));svg.append(route);map.append(svg);const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});select(next);sec.append(head,map,detail);return sec}
 function characterSprite(kind){const asset=adventureMapAssets.characters[kind],scale=.28,visible=asset.visible,frame=document.createElement('span'),img=document.createElement('img');frame.className='map-character';frame.setAttribute('aria-hidden','true');img.src=asset.sheet;img.alt='';img.style.width=`calc(${(asset.image[0]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.height=`calc(${(asset.image[1]*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.left=`calc(${(24-(visible.x+visible.width/2)*scale).toFixed(3)}px * var(--char-scale,2))`;img.style.top=`calc(${(62-(visible.y+visible.height)*scale).toFixed(3)}px * var(--char-scale,2))`;frame.append(img);return frame}
 function buildAdventureMapV33(s){const sec=document.createElement('section');sec.className='adventure-panel';sec.setAttribute('aria-labelledby','adventureTitle');const head=document.createElement('div');head.className='adventure-head';const copy=document.createElement('div'),h=document.createElement('h2'),intro=document.createElement('p');h.id='adventureTitle';h.textContent='구구단 학교 모험 맵';intro.textContent='가로 맵의 체크포인트를 눌러 검사하거나 기록을 관리하세요.';copy.append(h,intro);const summary=document.createElement('span');summary.className='adventure-summary';summary.textContent=`${data.active} · ${s.passed.length}/23 통과 · 오답 ${Object.keys(s.wrong).length}개`;head.append(copy,summary);const viewport=document.createElement('div');viewport.className='adventure-map-viewport';viewport.setAttribute('role','region');viewport.setAttribute('aria-label','학교 모험 맵');viewport.tabIndex=0;const map=document.createElement('div');map.className='adventure-map';map.dataset.assetSet='v33';map.style.setProperty('--map-background-image',`url("${adventureMapAssets.map}")`);const coords=[[9,88],[17,89],[25,89],[34,89],[43,89],[52,88],[60,86],[58,78],[52,73],[45,70],[38,69],[33,65],[39,61],[48,59],[58,60],[68,62],[75,56],[82,50],[84,42],[78,35],[74,27],[82,22],[90,18]];const next=Array.from({length:23},(_,i)=>i+1).find(d=>!s.passed.includes(d))||23;const detail=document.createElement('div');detail.className='map-detail';detail.tabIndex=-1;function checkpointAsset(d){if(d===23)return adventureMapAssets.checkpoints.finalTrophy;if(s.passed.includes(d)&&(d===8||d===16))return adventureMapAssets.checkpoints.stageFlag;if(s.passed.includes(d))return adventureMapAssets.checkpoints.passed;if(d===next)return adventureMapAssets.checkpoints.active;return adventureMapAssets.checkpoints.unpassed}function select(d,move=false){map.querySelectorAll('.map-point').forEach(point=>point.setAttribute('aria-pressed',String(Number(point.dataset.day)===d)));detail.replaceChildren();const text=document.createElement('div');text.className='map-detail-copy';const title=document.createElement('h3');title.textContent=`${d}일차 · ${scope(d).join('·')}단`;const stateText=document.createElement('p');stateText.textContent=s.passed.includes(d)?'통과 완료 · 다시 검사하거나 기록을 삭제할 수 있습니다.':'아직 통과하지 않은 지점입니다.';text.append(title,stateText);const actions=document.createElement('div');actions.className='map-detail-actions';const startButton=document.createElement('button');startButton.type='button';startButton.className='primary';startButton.textContent=d>8&&$('mode').value==='bubble'?'자기주도 시작':'검사 시작';startButton.onclick=()=>start(d);actions.append(startButton);if(d>8){const alt=document.createElement('button');alt.type='button';alt.textContent=$('mode').value==='bubble'?'교사 검사':'자기주도';alt.onclick=()=>start(d,$('mode').value==='bubble'?'oral':'bubble');actions.append(alt)}const recordButton=document.createElement('button');recordButton.type='button';if(s.passed.includes(d)){recordButton.className='danger-action';recordButton.textContent='기록 삭제';recordButton.onclick=()=>deleteDayPass(s,d)}else{recordButton.textContent='통과 처리';recordButton.onclick=()=>manualPass(s,d)}actions.append(recordButton);detail.append(text,actions);if(move)detail.scrollIntoView({block:'nearest',behavior:'smooth'})}coords.forEach(([x,y],i)=>{const d=i+1,point=document.createElement('button');point.type='button';point.className='map-point'+(s.passed.includes(d)?' done':'')+(d===next?' next':'');point.dataset.day=String(d);point.style.setProperty('--map-x',x+'%');point.style.setProperty('--map-y',y+'%');point.style.setProperty('--checkpoint-image',`url("${checkpointAsset(d)}")`);point.textContent=String(d);point.setAttribute('aria-label',`${d}일차 ${scope(d).join('·')}단 · ${s.passed.includes(d)?'통과 완료':'미통과'}`);point.onclick=()=>select(d,true);map.append(point)});const [nextX,nextY]=coords[next-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',nextX+'%');party.style.setProperty('--map-y',nextY+'%');party.append(characterSprite('boy'),characterSprite('girl'));map.append(party);const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);viewport.append(map);select(next);sec.append(head,viewport,detail);return sec}
@@ -786,9 +786,9 @@ function buildAdventureMapV34(s,includeParty=true){
  const activeDay=adventureMapLayout.find(point=>adventureCheckpointState(s,point.day)==='active')?.day||23,activePoint=adventureMapLayout[activeDay-1],party=document.createElement('div');party.className='map-party';party.style.setProperty('--map-x',activePoint.x+'%');party.style.setProperty('--map-y',activePoint.y+'%');if(includeParty){party.append(characterSprite('boy'),characterSprite('girl'));map.append(party)}
  const rewards=document.createElement('div');rewards.className='map-rewards';const earned=[];if(s.passed.includes(8))earned.push(adventureMapAssets.rewards.flagGreen);if(s.passed.includes(16))earned.push(adventureMapAssets.rewards.flagBlue);if(s.passed.includes(23))earned.push(adventureMapAssets.rewards.flagGold);if(s.crown)earned.push(adventureMapAssets.rewards.crown);for(const src of earned){const img=document.createElement('img');img.src=src;img.alt='';rewards.append(img)}if(earned.length)map.append(rewards);
  for(const sign of [
-  {asset:'/assets/signs/stage_green.png',title:'1단계',sub:'순서대로 외우기',x:26.481,y:87.812,w:19.5},
-  {asset:'/assets/signs/stage_blue.png',title:'2단계',sub:'랜덤 외우기',x:54.074,y:61.146,w:19.5},
-  {asset:'/assets/signs/stage_gold.png',title:'3단계',sub:'누적 랜덤',x:52.778,y:22.917,w:19.5}
+  {asset:'/assets/signs/stage_green.png',title:'1단계',sub:'순서대로 외우기',x:41,y:79,w:16},
+  {asset:'/assets/signs/stage_blue.png',title:'2단계',sub:'랜덤 외우기',x:49,y:63,w:17.5},
+  {asset:'/assets/signs/stage_gold.png',title:'3단계',sub:'누적 랜덤',x:21,y:15.5,w:17.5}
  ]){
   const el=document.createElement('div');el.className='map-portrait-sign';el.setAttribute('aria-hidden','true');
   el.style.setProperty('--sign-x',sign.x+'%');el.style.setProperty('--sign-y',sign.y+'%');el.style.setProperty('--sign-w',sign.w+'%');
@@ -802,11 +802,44 @@ const studentOutfit=s=>outfitCatalog.find(outfit=>outfit.id===s.outfitId)?.id||'
 const outfitDefinitions=new Map(outfitCatalog.map(outfit=>[outfit.id,outfit]));
 const outfitBundles=new Map();
 const movementActions=['walk_front','walk_back','walk_left','walk_right','run_front','run_back','run_left','run_right','jump','celebrate','idle_front','idle_back'];
+const MEDAL_TIERS=['none','bronze','silver','gold'];
+function studentMedalTier(record){
+ const passed=Array.isArray(record?.passed)?record.passed:[];
+ const complete=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i).every(day=>passed.includes(day));
+ if(complete(17,23))return 'gold';
+ if(complete(9,16))return 'silver';
+ if(complete(1,8))return 'bronze';
+ return 'none';
+}
+function normalizedSpriteUrl(kind,outfitKey,medal,idle=false){
+ return `/assets/characters/normalized/${kind}_${idle?'idle_sprites':'sprites'}_${outfitKey}_${medal}.png`;
+}
 function loadStudentSpriteManifest(path){
  try{
   const request=new XMLHttpRequest();request.open('GET',path,false);request.send();
   if(request.status!==200)throw Error('스프라이트 응답 오류');
   const manifest=JSON.parse(request.responseText);
+  if(manifest.format==='gugudan-normalized-v1'){
+   if(!Number.isInteger(manifest.sheetWidth)||!Number.isInteger(manifest.sheetHeight)||manifest.frameSize?.width!==192||manifest.frameSize?.height!==256)throw Error('정규화 스프라이트 규격 오류');
+   for(const kind of ['boy','girl']){
+    for(const outfitKey of ['original','uniform']){
+     for(const medal of MEDAL_TIERS){
+      const animations=manifest.characters?.[kind]?.[outfitKey]?.[medal];
+      if(!animations)throw Error('정규화 스프라이트 키 오류');
+      for(const action of movementActions){
+       const frames=animations[action];
+       if(frames?.length!==4||frames.some(frame=>{
+        const r=frame.sourceRect,b=frame.visibleBounds;
+        return !r||!b||![r.x,r.y,r.width,r.height,b.x,b.y,b.width,b.height].every(Number.isInteger)||
+         r.width!==192||r.height!==256||r.x<0||r.y<0||r.x+r.width>manifest.sheetWidth||r.y+r.height>manifest.sheetHeight||
+         b.x<r.x||b.y<r.y||b.width<=0||b.height<=0||b.x+b.width>r.x+r.width||b.y+b.height>r.y+r.height;
+       }))throw Error('정규화 스프라이트 프레임 오류');
+      }
+     }
+    }
+   }
+   return manifest;
+  }
   for(const kind of ['boy','girl']){
    const character=manifest.characters?.[kind];
    if(!character||!Number.isInteger(character.image_width)||!Number.isInteger(character.image_height))throw Error('스프라이트 규격 오류');
@@ -850,12 +883,33 @@ function scheduleAdventureAdvance(retry=0){
 }
 document.addEventListener('close',scheduleAdventureAdvance,true);
 const idleActions=['walk_in_place','read_book','study_book','look_around','blink_stand','stretch'];
+const defaultIdlePlaylist=[
+ {animation:'blink_stand',weight:3,repeats:1},
+ {animation:'look_around',weight:2,repeats:1},
+ {animation:'walk_in_place',weight:2,repeats:2},
+ {animation:'stretch',weight:1,repeats:1},
+ {animation:'read_book',weight:2,repeats:1},
+ {animation:'study_book',weight:1,repeats:1}
+];
 function loadIdleManifest(path){
  try{
   const request=new XMLHttpRequest();
   request.open('GET',path,false);request.send();
   if(request.status!==200)throw Error('대기 스프라이트 응답 오류');
-  const manifest=JSON.parse(request.responseText),playlist=manifest.recommendedIdlePlaylist;
+  const manifest=JSON.parse(request.responseText);
+  if(manifest.format==='gugudan-normalized-idle-v1'){
+   if(!Number.isInteger(manifest.sheetWidth)||!Number.isInteger(manifest.sheetHeight)||manifest.frameSize?.width!==192||manifest.frameSize?.height!==256)throw Error('정규화 대기 시트 규격 오류');
+   for(const action of idleActions){
+    const animation=manifest.animations?.[action];
+    if(!animation||!Array.isArray(animation.frames)||!Array.isArray(animation.frameOrder)||!animation.frameOrder.length||
+     animation.frameOrder.length!==animation.frameDurationsMs?.length||
+     !animation.frameDurationsMs.every(ms=>Number.isFinite(ms)&&ms>0)||
+     !animation.frameOrder.every(index=>animation.frames.some(frame=>frame.index===index)))throw Error('정규화 대기 프레임 오류');
+   }
+   manifest.recommendedIdlePlaylist ||= defaultIdlePlaylist;
+   return manifest;
+  }
+  const playlist=manifest.recommendedIdlePlaylist;
   if(!Array.isArray(playlist)||playlist.length!==idleActions.length||
     idleActions.some(action=>!playlist.some(item=>item.animation===action&&Number.isFinite(item.weight)&&item.weight>0&&Number.isInteger(item.repeats)&&item.repeats>0)))throw Error('대기 재생 목록 오류');
   for(const kind of ['boy','girl']){
@@ -903,14 +957,104 @@ function outfitBundle(record){return loadOutfitBundle(studentOutfit(record))||lo
 const defaultBundle=loadOutfitBundle('default');
 function createAnimatedStudent(record,enableIdle=false,preview=false){
  const kind=studentCharacter(record),bundle=outfitBundle(record);
- const character=bundle.movement.characters[kind];
- const idleCharacter=enableIdle?bundle.idle?.characters[kind]:null;
- const defaultCharacter=defaultBundle.movement.characters[kind],defaultIdle=defaultBundle.idle?.characters[kind];
- const assets=bundle.definition.characters[kind];
  const frame=document.createElement('span'),img=document.createElement('img');
  frame.className='map-character';frame.setAttribute('aria-hidden','true');
  if(enableIdle)frame.classList.add('has-idle');
  frame.dataset.outfit=bundle.definition.id;
+ const medal=studentMedalTier(record);
+ frame.dataset.medal=medal;
+ const scaled=value=>`calc(${value.toFixed(6)}px * var(--char-scale,2))`;
+ const sizeImage=(image,width,height,factor)=>{
+  image.alt='';image.style.width=scaled(width*factor);image.style.height=scaled(height*factor);
+ };
+ function clipImage(image,x,y,width,height,sheetWidth,sheetHeight){
+  image.style.clipPath=`inset(${100*y/sheetHeight}% ${100*(sheetWidth-x-width)/sheetWidth}% ${100*(sheetHeight-y-height)/sheetHeight}% ${100*x/sheetWidth}%)`;
+ }
+
+ if(bundle.movement.format==='gugudan-normalized-v1'){
+  const outfitKey=bundle.definition.normalizedOutfitKey||(bundle.definition.id==='school'?'uniform':'original');
+  const movementAnimations=bundle.movement.characters[kind][outfitKey][medal];
+  const sheetW=bundle.movement.sheetWidth,sheetH=bundle.movement.sheetHeight;
+  const moveAnchor=bundle.movement.footAnchor||{x:96,y:248};
+  const logicalWidth=48,logicalHeight=64,scale=logicalWidth/bundle.movement.frameSize.width;
+  const anchorX=moveAnchor.x*scale,anchorY=moveAnchor.y*scale;
+  frame.style.width=scaled(logicalWidth);frame.style.height=scaled(logicalHeight);
+  sizeImage(img,sheetW,sheetH,scale);
+  img.src=normalizedSpriteUrl(kind,outfitKey,medal,false);
+  frame.append(img);
+
+  const idleManifest=enableIdle&&bundle.idle?.format==='gugudan-normalized-idle-v1'?bundle.idle:null;
+  let idleImage=null,idleFailed=false,idleTimer=null,idleRequested=false,lastIdleAction=null;
+  if(idleManifest){
+   const idleScale=logicalWidth/idleManifest.frameSize.width;
+   idleImage=document.createElement('img');
+   sizeImage(idleImage,idleManifest.sheetWidth,idleManifest.sheetHeight,idleScale);
+   idleImage.style.visibility='hidden';
+   idleImage.addEventListener('error',()=>{idleFailed=true;if(idleRequested)setFrame('walk_front',1)});
+   idleImage.src=normalizedSpriteUrl(kind,outfitKey,medal,true);
+   frame.append(idleImage);
+  }
+  function showMovement(action,index=0){
+   const frames=movementAnimations[action],frameIndex=((index%frames.length)+frames.length)%frames.length;
+   const entry=frames[frameIndex],rect=entry.sourceRect,bounds=entry.visibleBounds,fa=entry.footAnchor||moveAnchor;
+   img.style.left=scaled(anchorX-(rect.x+fa.x)*scale);
+   img.style.top=scaled(anchorY-(rect.y+fa.y)*scale);
+   clipImage(img,bounds.x,bounds.y,bounds.width,bounds.height,sheetW,sheetH);
+   img.style.visibility='visible';if(idleImage)idleImage.style.visibility='hidden';
+   frame.dataset.action=action;frame.dataset.frame=String(frameIndex);frame.dataset.sheet='movement';
+  }
+  function stopIdle(){idleRequested=false;if(idleTimer!==null){clearTimeout(idleTimer);idleTimer=null}}
+  function setFrame(action,index=0){stopIdle();showMovement(action,index)}
+  function showIdle(action,index){
+   const cell=idleManifest.animations[action].frames.find(item=>item.index===index);
+   const idleScale=logicalWidth/idleManifest.frameSize.width,fa=idleManifest.footAnchor||moveAnchor;
+   idleImage.style.left=scaled(anchorX-(cell.x+fa.x)*idleScale);
+   idleImage.style.top=scaled(anchorY-(cell.y+fa.y)*idleScale);
+   const bounds=cell.visibleBounds;
+   clipImage(idleImage,cell.x+bounds.x,cell.y+bounds.y,bounds.width,bounds.height,idleManifest.sheetWidth,idleManifest.sheetHeight);
+   idleImage.style.visibility='visible';img.style.visibility='hidden';
+   frame.dataset.action=action;frame.dataset.frame=String(index);frame.dataset.sheet='idle';
+  }
+  function nextIdle(){
+   const playlist=(idleManifest.recommendedIdlePlaylist||defaultIdlePlaylist).filter(item=>item.animation!==lastIdleAction);
+   let choice=Math.random()*playlist.reduce((sum,item)=>sum+item.weight,0);
+   for(const item of playlist){choice-=item.weight;if(choice<0)return item}
+   return playlist[playlist.length-1];
+  }
+  function startIdle(){
+   stopIdle();showMovement('walk_front',1);
+   if(!idleImage||idleFailed)return;
+   idleRequested=true;
+   let selected=null,sequenceIndex=0,repeatIndex=0;
+   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+   function schedule(ms){idleTimer=setTimeout(tick,ms)}
+   function tick(){
+    idleTimer=null;
+    if(!idleRequested||!frame.isConnected||idleFailed){stopIdle();return}
+    if(!frame.getClientRects().length||document.hidden){schedule(500);return}
+    if(!idleImage.complete||!idleImage.naturalWidth){schedule(80);return}
+    if(idleImage.naturalWidth!==idleManifest.sheetWidth||idleImage.naturalHeight!==idleManifest.sheetHeight){idleFailed=true;stopIdle();return}
+    if(reduce.matches){showIdle('blink_stand',0);return}
+    if(!selected){selected=nextIdle();lastIdleAction=selected.animation;sequenceIndex=0;repeatIndex=0}
+    const animation=idleManifest.animations[selected.animation];
+    showIdle(selected.animation,animation.frameOrder[sequenceIndex]);
+    const duration=animation.frameDurationsMs[sequenceIndex];
+    sequenceIndex++;
+    if(sequenceIndex===animation.frameOrder.length){sequenceIndex=0;repeatIndex++;if(repeatIndex===selected.repeats)selected=null}
+    schedule(duration);
+   }
+   schedule(0);
+  }
+  const initAction=preview?(bundle.definition.characters[kind].preview?.action||'walk_front'):'walk_front';
+  const initFrame=preview?(bundle.definition.characters[kind].preview?.frame??1):1;
+  setFrame(initAction,initFrame);
+  return {element:frame,setFrame,startIdle,stopIdle,anchorY,logicalHeight};
+ }
+
+ const character=bundle.movement.characters[kind];
+ const idleCharacter=enableIdle?bundle.idle?.characters[kind]:null;
+ const defaultCharacter=defaultBundle.movement.characters[kind],defaultIdle=defaultBundle.idle?.characters[kind];
+ const assets=bundle.definition.characters[kind];
  const defaultIdleHeight=defaultIdle?defaultIdle.animations.blink_stand.frames.find(item=>item.index===0).visibleBounds.height/defaultIdle.hidpiScale:defaultCharacter.animations.walk_front[1].visibleBounds.height*.28;
  const idleStanding=idleCharacter?.animations.blink_stand.frames.find(item=>item.index===0);
  const idleDisplayScale=idleStanding?defaultIdleHeight/idleStanding.visibleBounds.height:1;
@@ -921,14 +1065,7 @@ function createAnimatedStudent(record,enableIdle=false,preview=false){
  const standingFrame=character.animations.walk_front[1].visibleBounds;
  const targetHeight=enableIdle?defaultIdleHeight:defaultCharacter.animations.walk_front[1].visibleBounds.height*.28;
  const scale=targetHeight/standingFrame.height;
- const scaled=value=>`calc(${value.toFixed(6)}px * var(--char-scale,2))`;
  if(enableIdle){frame.style.width=scaled(logicalWidth);frame.style.height=scaled(logicalHeight)}
- const sizeImage=(image,width,height,factor)=>{
-  image.alt='';image.style.width=scaled(width*factor);image.style.height=scaled(height*factor);
- };
- function clipImage(image,x,y,width,height,sheetWidth,sheetHeight){
-  image.style.clipPath=`inset(${100*y/sheetHeight}% ${100*(sheetWidth-x-width)/sheetWidth}% ${100*(sheetHeight-y-height)/sheetHeight}% ${100*x/sheetWidth}%)`;
- }
  // Render the school name as real vector text over the supplied shirt print.
  // The rectangles travel with each visible frame; covered or rear-facing prints have no overlay.
  const wordmarkLines=bundle.definition.wordmark;
@@ -1929,8 +2066,8 @@ panel.addEventListener('close',()=>{
   }
   const brandTitle=document.querySelector('.brand h1');
   if(brandTitle&&!brandTitle.querySelector('small')){const version=document.createElement('small');const qVer=new URLSearchParams(window.location.search).get('app_version');const ver=window.__GUGUDAN_APP_VERSION__||window.__APP_VERSION__||qVer||document.querySelector('meta[name="app-version"]')?.content||getAppVersionTag();version.setAttribute('data-app-version','');version.textContent=' '+String(ver).replace(/^v?v/i,'v');version.style.color='var(--muted)';brandTitle.append(version)}
-  const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state());
-  if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
+  const brandSymbol=document.querySelector('.brand-symbol'),brandCharacter=studentCharacter(state()),brandOutfit=studentOutfit(state()),brandMedal=studentMedalTier(state());
+  if(brandSymbol&&(brandSymbol.dataset.character!==brandCharacter||brandSymbol.dataset.outfit!==brandOutfit||brandSymbol.dataset.medal!==brandMedal)){brandSymbol.dataset.character=brandCharacter;brandSymbol.dataset.outfit=brandOutfit;brandSymbol.dataset.medal=brandMedal;brandSymbol.replaceChildren();const sprite=createAnimatedStudent(state());sprite.element.style.setProperty('--char-scale','.62');brandSymbol.append(sprite.element)}
   const menu=$('teacherAdminMenu');
   if(menu&&!menu.dataset.bound){
    menu.dataset.bound='true';

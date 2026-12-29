@@ -4,23 +4,24 @@
     "name": "기본 의상",
     "available": true,
     "unlockCondition": null,
-    "movementManifest": "/assets/characters/default/sprite_manifest.json",
-    "idleManifest": "/assets/characters/default/idle_manifest.json",
+    "normalizedOutfitKey": "original",
+    "movementManifest": "/assets/characters/normalized/sprite_manifest.json",
+    "idleManifest": "/assets/characters/normalized/idle_manifest.json",
     "characters": {
       "boy": {
-        "movement": "/assets/characters/default/boy_sprites.png",
-        "idle": "/assets/characters/default/boy_idle_sprites.png",
+        "movement": "/assets/characters/normalized/boy_sprites_original_none.png",
+        "idle": "/assets/characters/normalized/boy_idle_sprites_original_none.png",
         "preview": {
-          "image": "/assets/characters/default/boy_sprites.png",
+          "image": "/assets/characters/normalized/boy_sprites_original_none.png",
           "action": "walk_front",
           "frame": 1
         }
       },
       "girl": {
-        "movement": "/assets/characters/default/girl_sprites.png",
-        "idle": "/assets/characters/default/girl_idle_sprites.png",
+        "movement": "/assets/characters/normalized/girl_sprites_original_none.png",
+        "idle": "/assets/characters/normalized/girl_idle_sprites_original_none.png",
         "preview": {
-          "image": "/assets/characters/default/girl_sprites.png",
+          "image": "/assets/characters/normalized/girl_sprites_original_none.png",
           "action": "walk_front",
           "frame": 1
         }
@@ -29,34 +30,31 @@
   },
   {
     "id": "school",
-    "name": "학교 의상",
+    "name": "초록색 의상",
     "available": true,
     "unlockCondition": null,
-    "movementManifest": "/assets/characters/school/sprite_manifest.json",
-    "idleManifest": "/assets/characters/school/idle_manifest.json",
+    "normalizedOutfitKey": "uniform",
+    "movementManifest": "/assets/characters/normalized/sprite_manifest.json",
+    "idleManifest": "/assets/characters/normalized/idle_manifest.json",
     "characters": {
       "boy": {
-        "movement": "/assets/characters/school/boy_sprites.png",
-        "idle": "/assets/characters/school/boy_idle_sprites.png",
+        "movement": "/assets/characters/normalized/boy_sprites_uniform_none.png",
+        "idle": "/assets/characters/normalized/boy_idle_sprites_uniform_none.png",
         "preview": {
-          "image": "/assets/characters/school/boy_sprites.png",
+          "image": "/assets/characters/normalized/boy_sprites_uniform_none.png",
           "action": "walk_front",
           "frame": 1
         }
       },
       "girl": {
-        "movement": "/assets/characters/school/girl_sprites.png",
-        "idle": "/assets/characters/school/girl_idle_sprites.png",
+        "movement": "/assets/characters/normalized/girl_sprites_uniform_none.png",
+        "idle": "/assets/characters/normalized/girl_idle_sprites_uniform_none.png",
         "preview": {
-          "image": "/assets/characters/school/girl_sprites.png",
+          "image": "/assets/characters/normalized/girl_sprites_uniform_none.png",
           "action": "walk_front",
           "frame": 1
         }
       }
-    },
-    "wordmark": [
-      "GRACE",
-      "SAEMMUL"
-    ]
+    }
   }
 ]

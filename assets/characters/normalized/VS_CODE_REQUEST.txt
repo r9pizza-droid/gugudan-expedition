@@ -1,0 +1,9 @@
+구구단 원정대에 이 폴더의 스프라이트를 적용해 주세요.
+기존 스프라이트 로더와 애니메이션 코드를 먼저 확인하고 백업해 주세요.
+PNG 파일명에서 성별, sprites/idle_sprites, original/uniform, none/bronze/silver/gold를 선택하도록 연결해 주세요.
+이동은 8열 6행, 대기는 8열 4행이며 프레임은 192×256입니다.
+sprite_manifest.json의 캐릭터·의상·메달별 sourceRect를 사용하세요.
+대기는 idle_manifest.json의 frameOrder를 사용하세요.
+기존 좌표를 하드코딩한 부분을 교체하고 표시 크기 48×64 CSS px와 image-rendering: pixelated를 적용해 주세요.
+모든 동작에서 기준점 (96,248)을 같은 화면 위치에 맞춰 전환 시 흔들림을 점검해 주세요.
+남녀, 의상, 메달 전환, 걷기·달리기·점프·축하·책 펼치기와 아이폰 레티나 화면을 테스트해 주세요.
