@@ -2559,15 +2559,16 @@ body[data-learning-view=map] .adventure-map .stage-tag small{
   height:var(--app-height,100dvh);
  }
  :root.installed-web-app body[data-learning-view="map"]:not(.testing) .game-dock{
-  padding-top:6px;
-  padding-right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));
-  padding-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));
-  padding-left:max(16px,calc(env(safe-area-inset-left,0px) + 12px));
-  gap:8px;
+  padding-top:8px;
+  padding-right:max(12px,calc(env(safe-area-inset-right,0px) + 10px));
+  padding-bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 18px));
+  padding-left:max(12px,calc(env(safe-area-inset-left,0px) + 10px));
+  gap:6px;
  }
  :root.installed-web-app body[data-learning-view="map"] .game-dock button{
-  min-height:50px;
-  min-block-size:50px;
+  min-height:56px;
+  min-block-size:56px;
+  height:56px;
  }
 }
 
@@ -4376,7 +4377,37 @@ body[data-learning-view=map] #connectPanel #pairControls{background:#fff2d3;bord
 .map-character{width:calc(48px * var(--char-scale,2));height:calc(64px * var(--char-scale,2))}
 .map-character img{image-rendering:pixelated;image-rendering:crisp-edges}
 
-.game-dock.has-timeattack{grid-template-columns:1fr 1.25fr 1.1fr 1fr!important}
+.game-dock.has-timeattack{grid-template-columns:1.05fr 1.15fr 1.05fr 0.85fr!important}
+body[data-learning-view="map"] .game-dock button{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  height:56px;
+  min-height:56px;
+  min-block-size:56px;
+  padding:4px 2px!important;
+}
+body[data-learning-view="map"] .game-dock button .dock-icon{
+  width:22px;
+  height:22px;
+  flex:0 0 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  line-height:1;
+  object-fit:contain;
+  image-rendering:pixelated;
+}
+body[data-learning-view="map"] .game-dock button .dock-label{
+  display:block;
+  font-size:12px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  letter-spacing:-0.02em;
+}
 body[data-learning-view="map"] .game-dock button.time-attack-dock-btn,
 body[data-learning-view="map"]:not(.testing) .map-detail-actions button.time-attack-btn,
 .map-detail-actions button.time-attack-btn,
