@@ -1,5 +1,12 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  getAuth,
+  GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  setPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -36,10 +43,13 @@ export function getFirebaseApp(): FirebaseApp {
   return cachedApp;
 }
 
-/** Returns the singleton Firebase Auth instance. */
+/** Returns the singleton Firebase Auth instance with persistent login enabled. */
 export function getFirebaseAuth(): Auth {
   if (!cachedAuth) {
     cachedAuth = getAuth(getFirebaseApp());
+    void setPersistence(cachedAuth, indexedDBLocalPersistence)
+      .catch(() => setPersistence(cachedAuth!, browserLocalPersistence))
+      .catch(() => {});
   }
   return cachedAuth;
 }
