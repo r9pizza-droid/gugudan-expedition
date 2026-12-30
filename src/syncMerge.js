@@ -139,7 +139,8 @@ export function mergeValue(base, desired, current, path = []) {
       (path[2] === 'practice' &&
         path.length === 6 &&
         (path[5] === 'attempts' || path[5] === 'wrong' || path[5] === 'correct')) ||
-      (path[2] === 'timings' && path.length === 5 && path[4] === 'count');
+      (path[2] === 'timings' && path.length === 5 && path[4] === 'count') ||
+      (path[2] === 'timeAttack' && path.length === 5 && path[4] === 'attempts');
     if (
       isCounter &&
       Number.isInteger(desired) &&
@@ -163,6 +164,26 @@ export function mergeValue(base, desired, current, path = []) {
       desired >= base
     ) {
       return Math.max(desired, current);
+    }
+    if (
+      path[2] === 'timeAttack' &&
+      path.length === 5 &&
+      (path[4] === 'bestCorrect' || path[4] === 'bestCombo' || path[4] === 'bestAccuracy') &&
+      Number.isInteger(desired) &&
+      Number.isInteger(current)
+    ) {
+      return Math.max(desired, current);
+    }
+    if (
+      path[2] === 'timeAttack' &&
+      path.length === 5 &&
+      path[4] === 'bestMs' &&
+      Number.isInteger(desired) &&
+      Number.isInteger(current)
+    ) {
+      if (current === 0) return desired;
+      if (desired === 0) return current;
+      return Math.min(desired, current);
     }
     if (
       path[2] === 'timings' &&

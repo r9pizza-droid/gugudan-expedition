@@ -352,7 +352,7 @@ const practiceRecord=s=>s.practice ||= {days:{},items:{}};
 function choices(a,b,n){const correct=a*b,near=[a*(b-1),a*(b+1),(a-1)*b,(a+1)*b,a*(b-2),a*(b+2),(a-2)*b,(a+2)*b];let opts=[correct,...shuffle([...new Set(near.filter(v=>v>0&&v<=81&&v!==correct))]).slice(0,n-1)];for(const v of shuffle(Array.from({length:81},(_,i)=>i+1)))if(opts.length<n&&!opts.includes(v))opts.push(v);return shuffle(opts)}
 function adaptiveNine(ds,s){const items=s.practice?.items||{};const weight=q=>{const k=q.join(','),p=items[k]||{};return 1+Math.min(12,Math.max(0,(s.wrong[k]||0)*2+(p.wrong||0)*2-(p.streak||0)*2))};const pick=pool=>{let x=Math.random()*pool.reduce((a,q)=>a+weight(q),0);let i=pool.findIndex(q=>(x-=weight(q))<0);return pool.splice(i<0?pool.length-1:i,1)[0]};let pool=pairs(ds),out=[];for(const a of ds){let g=pool.filter(q=>q[0]===a),q=pick(g);out.push(q);pool=pool.filter(x=>x.join(',')!==q.join(','))}while(out.length<9&&pool.length)out.push(pick(pool));return shuffle(out)}
 const practiceKeys=s=>[...new Set([...Object.keys(s.wrong),...Object.entries(s.practice?.items||{}).filter(([,v])=>v.wrong>0).map(([k])=>k)])];
-let practiceSortMode='day';
+let practiceSortMode='day',timeRankMode='sprint60';
 function formatDuration(ms){
  if(!Number.isFinite(ms)||ms<=0)return '-';
  const sec=ms/1000;
@@ -414,41 +414,108 @@ function buildPractice(s){
  }
  sec.append(stageGrid);
 
+ const rankHead=document.createElement('div');
+ rankHead.className='time-day-head';
  const rankHeading=document.createElement('h3');
  rankHeading.className='time-subhead';
  rankHeading.textContent='학생별 타임어택 순위';
- sec.append(rankHeading);
-
- const rankings=Object.entries(data.students).map(([name,rec])=>{
-  const tEntries=Object.values(rec.timings||{}).filter(v=>Number.isFinite(v?.bestMs)&&v.bestMs>0);
-  const totalMs=tEntries.reduce((a,v)=>a+v.bestMs,0);
-  const avgMs=tEntries.length?Math.round(totalMs/tEntries.length):0;
-  return {name,passedCount:(rec.passed||[]).length,timedCount:tEntries.length,totalMs,avgMs};
- }).sort((a,b)=>{
-  if(b.timedCount!==a.timedCount)return b.timedCount-a.timedCount;
-  if(a.timedCount&&b.timedCount&&a.avgMs!==b.avgMs)return a.avgMs-b.avgMs;
-  if(b.passedCount!==a.passedCount)return b.passedCount-a.passedCount;
-  return a.name.localeCompare(b.name,'ko');
- });
+ const rankTabs=document.createElement('div');
+ rankTabs.className='time-sort-bar';
+ for(const [mode,label] of [['sprint60','🔥 60초 스프린트'],['speed20','⚡ 20문제 스피드런'],['days','📅 일차별']]){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.textContent=label;
+  btn.setAttribute('aria-pressed',String(timeRankMode===mode));
+  btn.onclick=()=>{timeRankMode=mode;render()};
+  rankTabs.append(btn);
+ }
+ rankHead.append(rankHeading,rankTabs);
+ sec.append(rankHead);
 
  const rankTableWrap=document.createElement('div');
  rankTableWrap.className='time-table-wrap';
  const rankTable=document.createElement('table');
- rankTable.innerHTML='<thead><tr><th>순위</th><th>학생</th><th>기록 일차</th><th>평균 시간</th><th>총 시간</th></tr></thead><tbody></tbody>';
- const rankTb=rankTable.querySelector('tbody');
- rankings.forEach((row,idx)=>{
-  const tr=document.createElement('tr');
-  if(data.students[row.name]===s)tr.className='is-active-student';
-  const rankText=row.timedCount?`${idx+1}위`:'-';
-  const cells=[rankText,row.name,`${row.timedCount}개 (통과 ${row.passedCount}/23)`,row.timedCount?formatDuration(row.avgMs):'-',row.timedCount?formatDuration(row.totalMs):'-'];
-  cells.forEach((text,ci)=>{
-   const td=document.createElement('td');
-   td.textContent=text;
-   if(ci===0&&row.timedCount&&idx<3)td.className='rank-top';
-   tr.append(td);
+ if(timeRankMode==='sprint60'){
+  const rows60=Object.entries(data.students).map(([name,rec])=>{
+   const sp=rec.timeAttack?.sprint60||{};
+   return {name,bestCorrect:sp.bestCorrect||0,bestCombo:sp.bestCombo||0,bestAccuracy:sp.bestAccuracy||0,attempts:sp.attempts||0};
+  }).sort((a,b)=>{
+   if(b.bestCorrect!==a.bestCorrect)return b.bestCorrect-a.bestCorrect;
+   if(b.bestCombo!==a.bestCombo)return b.bestCombo-a.bestCombo;
+   if(b.bestAccuracy!==a.bestAccuracy)return b.bestAccuracy-a.bestAccuracy;
+   return a.name.localeCompare(b.name,'ko');
   });
-  rankTb.append(tr);
- });
+  rankTable.innerHTML='<thead><tr><th>순위</th><th>학생</th><th>최고 정답</th><th>콤보</th><th>정확도 (도전)</th></tr></thead><tbody></tbody>';
+  const rankTb=rankTable.querySelector('tbody');
+  rows60.forEach((row,idx)=>{
+   const tr=document.createElement('tr');
+   if(data.students[row.name]===s)tr.className='is-active-student';
+   const hasRecord=row.attempts>0||row.bestCorrect>0;
+   const rankText=hasRecord?`${idx+1}위`:'-';
+   const cells=[rankText,row.name,hasRecord?`${row.bestCorrect}문제`:'-',hasRecord?`${row.bestCombo}콤보`:'-',hasRecord?`${row.bestAccuracy}% (${row.attempts}회)`:'-'];
+   cells.forEach((text,ci)=>{
+    const td=document.createElement('td');
+    td.textContent=text;
+    if(ci===0&&hasRecord&&idx<3)td.className='rank-top';
+    tr.append(td);
+   });
+   rankTb.append(tr);
+  });
+ }else if(timeRankMode==='speed20'){
+  const rows20=Object.entries(data.students).map(([name,rec])=>{
+   const sp=rec.timeAttack?.speed20||{};
+   return {name,bestMs:sp.bestMs||0,bestCombo:sp.bestCombo||0,bestAccuracy:sp.bestAccuracy||0,attempts:sp.attempts||0};
+  }).sort((a,b)=>{
+   if(a.bestMs>0&&b.bestMs>0&&a.bestMs!==b.bestMs)return a.bestMs-b.bestMs;
+   if(a.bestMs>0&&!b.bestMs)return -1;
+   if(!a.bestMs&&b.bestMs>0)return 1;
+   if(b.bestAccuracy!==a.bestAccuracy)return b.bestAccuracy-a.bestAccuracy;
+   return a.name.localeCompare(b.name,'ko');
+  });
+  rankTable.innerHTML='<thead><tr><th>순위</th><th>학생</th><th>최단 시간</th><th>정확도</th><th>콤보 (도전)</th></tr></thead><tbody></tbody>';
+  const rankTb=rankTable.querySelector('tbody');
+  rows20.forEach((row,idx)=>{
+   const tr=document.createElement('tr');
+   if(data.students[row.name]===s)tr.className='is-active-student';
+   const hasRecord=row.bestMs>0;
+   const rankText=hasRecord?`${idx+1}위`:'-';
+   const cells=[rankText,row.name,hasRecord?formatDuration(row.bestMs):'-',hasRecord?`${row.bestAccuracy}%`:'-',hasRecord?`${row.bestCombo}콤보 (${row.attempts}회)`:'-'];
+   cells.forEach((text,ci)=>{
+    const td=document.createElement('td');
+    td.textContent=text;
+    if(ci===0&&hasRecord&&idx<3)td.className='rank-top';
+    tr.append(td);
+   });
+   rankTb.append(tr);
+  });
+ }else{
+  const rankings=Object.entries(data.students).map(([name,rec])=>{
+   const tEntries=Object.values(rec.timings||{}).filter(v=>Number.isFinite(v?.bestMs)&&v.bestMs>0);
+   const totalMs=tEntries.reduce((a,v)=>a+v.bestMs,0);
+   const avgMs=tEntries.length?Math.round(totalMs/tEntries.length):0;
+   return {name,passedCount:(rec.passed||[]).length,timedCount:tEntries.length,totalMs,avgMs};
+  }).sort((a,b)=>{
+   if(b.timedCount!==a.timedCount)return b.timedCount-a.timedCount;
+   if(a.timedCount&&b.timedCount&&a.avgMs!==b.avgMs)return a.avgMs-b.avgMs;
+   if(b.passedCount!==a.passedCount)return b.passedCount-a.passedCount;
+   return a.name.localeCompare(b.name,'ko');
+  });
+  rankTable.innerHTML='<thead><tr><th>순위</th><th>학생</th><th>기록 일차</th><th>평균 시간</th><th>총 시간</th></tr></thead><tbody></tbody>';
+  const rankTb=rankTable.querySelector('tbody');
+  rankings.forEach((row,idx)=>{
+   const tr=document.createElement('tr');
+   if(data.students[row.name]===s)tr.className='is-active-student';
+   const rankText=row.timedCount?`${idx+1}위`:'-';
+   const cells=[rankText,row.name,`${row.timedCount}개 (통과 ${row.passedCount}/23)`,row.timedCount?formatDuration(row.avgMs):'-',row.timedCount?formatDuration(row.totalMs):'-'];
+   cells.forEach((text,ci)=>{
+    const td=document.createElement('td');
+    td.textContent=text;
+    if(ci===0&&row.timedCount&&idx<3)td.className='rank-top';
+    tr.append(td);
+   });
+   rankTb.append(tr);
+  });
+ }
  rankTableWrap.append(rankTable);
  sec.append(rankTableWrap);
 

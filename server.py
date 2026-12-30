@@ -65,7 +65,7 @@ def merge(base,desired,current,path=()):
     if len(path)==3 and path[:1]==('students',) and path[-1]=='passed' and all(isinstance(x,list) for x in (base,desired,current)):
         return sorted((set(current)-(set(base)-set(desired))) | (set(desired)-set(base)))
     if len(path)>=4 and path[0]=='students':
-        counter=(path[2] in ('wrong','finalWrong') and len(path)==4) or (path[2]=='practice' and len(path)==6 and path[-1] in ('attempts','wrong','correct')) or (path[2]=='timings' and len(path)==5 and path[-1]=='count')
+        counter=(path[2] in ('wrong','finalWrong') and len(path)==4) or (path[2]=='practice' and len(path)==6 and path[-1] in ('attempts','wrong','correct')) or (path[2]=='timings' and len(path)==5 and path[-1]=='count') or (path[2]=='timeAttack' and len(path)==5 and path[-1]=='attempts')
         if counter and type(desired) is int and (base is MISSING or type(base) is int) and (current is MISSING or type(current) is int):
             b=0 if base is MISSING else base
             c=0 if current is MISSING else current
@@ -73,6 +73,11 @@ def merge(base,desired,current,path=()):
                 if current is MISSING and base is not MISSING: raise MergeConflict('삭제된 기록')
                 return c+desired-b
         if path[-1]=='best' and all(type(x) is int for x in (base,desired,current)) and desired>=base: return max(desired,current)
+        if path[2]=='timeAttack' and len(path)==5 and path[-1] in ('bestCorrect','bestCombo','bestAccuracy') and all(type(x) is int for x in (base,desired,current)): return max(desired,current)
+        if path[2]=='timeAttack' and len(path)==5 and path[-1]=='bestMs' and all(type(x) is int for x in (base,desired,current)):
+            if current==0: return desired
+            if desired==0: return current
+            return min(desired,current)
         if path[2]=='timings' and len(path)==5 and path[-1]=='bestMs' and all(type(x) is int for x in (base,desired,current)): return min(desired,current)
         if path[2]=='timings' and len(path)==5 and path[-1]=='lastMs': return desired
     if isinstance(desired,dict) and isinstance(current,dict) and (isinstance(base,dict) or base is MISSING):
